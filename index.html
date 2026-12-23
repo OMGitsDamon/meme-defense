@@ -1974,18 +1974,17 @@ for (let u of roster){
   u.note=notes[u.id]
 }
 
-// Overall slot value with the same trait on the whole roster. Order breaks ties.
+// Rank units that deal direct damage. Order breaks ties within each tier.
 const mgRanks={
- all:[[12,3,1,10,16],[27,29,6,47,25,23],[30,8,21,14,32,22],[20,5,18,9,46,35],[38,33,34,7,37,36]],
- '15':[[12,16,1,27,3],[6,29,32,25,46,30],[10,23,21,8,22,47],[5,9,18,20,35,34],[38,33,14,7,37,36]],
- '20':[[12,1,3,16,27],[10,29,6,47,25,23],[30,21,8,32,22,14],[46,20,5,18,9,35],[38,33,34,7,37,36]],
- inf:[[12,3,1,10,14,29],[16,27,47,6,23,25],[30,21,8,22,20,32],[18,5,9,35,33,34],[38,46,7,37,36]]
+ all:[[12,3,1,10,16],[27,29,25,23],[30,8,21,14,32,22],[20,5,18,9,35],[38,33,34,7,37,36]],
+ '15':[[12,16,1,27,3],[29,32,25,30],[10,23,21,8,22],[5,9,18,20,35,34],[38,33,14,7,37,36]],
+ '20':[[12,1,3,16,27],[10,29,25,23],[30,21,8,32,22,14],[20,5,18,9,35],[38,33,34,7,37,36]],
+ inf:[[12,3,1,10,14,29],[16,27,23,25],[30,21,8,22,20,32],[18,5,9,35,33,34],[38,7,37,36]]
 }
 const mgReasons={
  1:'Gowjo already has one placement. Black Flash and Hollow Nuke scale with his damage, and Domain buys time for the other five slots. He stops attacking during the freeze.',
  3:'The highest raw DPS in the roster, even before Slash and Misfortune. The exact stacking rule for Misfortune is unclear, so the estimate gives it no extra damage.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
- 6:'Her map-wide boost affects several powerful attackers at once. The trait adds reach around farms, but a unit with zero attack damage gains no direct DPS. Her buffs and payouts keep their listed values.',
  7:'One placement gives up half his usual coverage. Conqueror has no passive to add damage, control or team utility to his basic attack.',
  8:'Each stronger hit also feeds a guaranteed Slash. Rupture makes him especially valuable beside physical carries, provided Slashed enemies die in his range.',
  9:'He still finishes low-health bosses well, but he loses the second placement. His doubled Emperor bonuses do not apply with Meme God equipped.',
@@ -2009,14 +2008,12 @@ const mgReasons={
  36:'Long shots help on straight paths. Losing two of three placements leaves him with the lowest max-upgrade raw DPS among attackers.',
  37:'He loses two of three placements. Voting depends on nearby units, but the tooltip does not identify the boosted stat, so the calculation gives it no damage bonus.',
  38:'She keeps her usual single placement and summons skeletons. Hex summons more of them, offers a debuff and costs less to finish.',
- 46:'Meme God cuts his farm limit from two copies to one. Upgrade 2 still earns ¥2,750 per wave for ¥3,850 total, but his max income per slot falls from ¥7,000 to ¥3,500 before challenges.',
- 47:'He already has a one-copy limit, so his ¥9,000 per wave stays intact. The ¥30,000 investment fits longer runs, with Fever rolls as a bonus. Meme God adds no listed income boost.'
 }
 const mgWaveText={
  all:'Ranks weigh damage, support and cost across all three modes.',
  '15':'Cheap openings and early boss damage matter most in 15 waves.',
  '20':'For 20 waves, ranks favor affordable upgrades and boss damage.',
- inf:'Stacking bonuses, control and late income matter most in Infinite.'
+ inf:'Stacking bonuses, control and sustained damage matter most in Infinite.'
 }
 const mgEffects={damage:4,spa:.95,range:1.05}
 function mgStats(u,row=u.rows.at(-1)){
@@ -2114,27 +2111,28 @@ const isMG=()=>page==='meme-god'
 let mgMode='all',mgView='tiers',mgRole=''
 const mgBoardGrade=id=>mgRanks[mgMode].findIndex(t=>t.includes(id))
 const mgNum=n=>n==null?'—':Number(n.toFixed(4)).toString()
-const mgIncome=n=>yen(n)+'/wave'
+const mgEligible=u=>mgStats(u).dps>0
+const mgUnits=roster.filter(mgEligible)
+const mgRoles=Object.fromEntries(Object.entries(roles).filter(([key])=>key!=='dps'&&mgUnits.some(u=>u.roles.includes(key))))
+const savedHere=()=>isMG()?favs.filter(id=>mgEligible(byId(id))):favs
 function mgTile(id){
  const u=byId(id),s=mgStats(u)
- const stat=u.farm?mgIncome(s.income):s.dps?num(s.dps)+' DPS':'Team buff'
- return `<button class="tile" data-unit="${id}" aria-label="${u.name}, ${stat}, open Meme God details" title="${u.name} · ${stat}">${portrait(u)}<span class="name">${u.short}</span><small class="${u.farm?'gold':''}">${stat}</small></button>`
+ const stat=num(s.dps)+' DPS'
+ return `<button class="tile" data-unit="${id}" aria-label="${u.name}, ${stat}, open Meme God details" title="${u.name} · ${stat}">${portrait(u)}<span class="name">${u.short}</span><small>${stat}</small></button>`
 }
 function mgTable(list){
- const units=list.filter(u=>mgStats(u).dps).sort((a,b)=>mgStats(b).dps-mgStats(a).dps)
- const others=list.filter(u=>!mgStats(u).dps)
+ const units=[...list].sort((a,b)=>mgStats(b).dps-mgStats(a).dps)
  return `<div class="panel mg-table">
  ${units.length?`<div class="mg-row mg-head"><span>Unit</span><span>Normal DPS</span><span>Meme God</span><span>Slot gain</span></div>`:''}
  ${units.map(u=>{
    const s=mgStats(u)
    return `<button class="mg-row" data-unit="${u.id}"><span class="unitName">${portrait(u)}<span>${u.name}<small>Max ${u.cap} → 1</small></span></span><span>${num(s.baseDps)}</span><b>${num(s.dps)}</b><span>${(s.dps/(s.baseDps*u.cap)).toFixed(2)}×</span></button>`
  }).join('')}
- ${others.length?`<h3>Non-attacking units</h3>${others.map(u=>`<button class="mg-row mg-support" data-unit="${u.id}"><span class="unitName">${portrait(u)}${u.name}</span><span>${u.farm?mgIncome(mgStats(u).income):'Global buffs'}</span></button>`).join('')}`:''}
  </div>`
 }
 function mgPage(){
  const filters=!!(rarity||damage||onlySaved||mgRole)
- const matches=u=>(!rarity||u.rarity===rarity)&&(!damage||u.type===damage)&&(!onlySaved||favs.includes(u.id))&&(!mgRole||u.roles.includes(mgRole))
+ const matches=u=>mgEligible(u)&&(!rarity||u.rarity===rarity)&&(!damage||u.type===damage)&&(!onlySaved||favs.includes(u.id))&&(!mgRole||u.roles.includes(mgRole))
  const groups=mgRanks[mgMode].map(group=>group.filter(id=>matches(byId(id))))
  const list=groups.flat().map(byId),isBoard=mgView==='tiers'
  const rows=groups.map((ids,i)=>ids.length?`<section class="tier t${i}" aria-label="${tierColors[i]} tier"><h2 class="grade">${lettering(tierColors[i])}</h2><div class="cards">${ids.map(mgTile).join('')}</div></section>`:'').join('')
@@ -2144,15 +2142,15 @@ function mgPage(){
  <button data-mg-view="dps" aria-pressed="${!isBoard}">${icon('dps')}Raw DPS</button></div>
  <div class="tools">${isBoard?select('wave','Rank by wave count',waves,mgMode):''}
  <button class="square ${filters?'marked':''}" data-filters title="Filter units" aria-label="Filter units">${icon('filter',19)}</button></div></div>
- <div class="mg-caption"><span>${isBoard?`${mgWaveText[mgMode]} Figures show max-upgrade raw DPS or farm income.`:'Max-upgrade DPS per copy, before passives. Slot gain compares one Meme God unit with all allowed copies without traits.'}</span><button data-help aria-label="How Meme God rankings work">${icon('info',19)}</button></div>
+ <div class="mg-caption"><span>${isBoard?`${mgWaveText[mgMode]} Figures show raw DPS at max upgrade.`:'Max-upgrade DPS per copy, before passives. Slot gain compares one Meme God unit with all allowed copies without traits.'}</span><button data-help aria-label="How Meme God rankings work">${icon('info',19)}</button></div>
  ${filters?`<div class="applied">${[roles[mgRole],rarity,damage,onlySaved?'Saved only':''].filter(Boolean).join(' · ')} <button class="link" data-reset>Clear filters</button></div>`:''}
  ${!list.length?'<div class="empty">No matching units.<button class="action" data-reset>Clear filters</button></div>':isBoard?`<div id="rows">${rows}</div>`:mgTable(list)}
- <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>Lv 50 combat · Lv 1 farms</span></div></div>
+ <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>Lv 50 · Attackers only</span></div></div>
  <aside>
  <section class="panel mg-trait">
  <div class="flexBetween"><h2>${traitTag('Meme God')}</h2><span class="dim">Mythical</span></div>
  <div class="mg-bonuses"><div><b>+300%</b>Damage</div><div><b>−5%</b>SPA</div><div><b>+5%</b>Range</div></div>
- <p>Every unit has Meme God. You can place <strong>one copy of each</strong>. The game doesn’t describe the special passive, so these estimates exclude it.</p>
+ <p>Every attacker has Meme God. You can place <strong>one copy of each</strong>. The game doesn’t describe the special passive, so these estimates exclude it.</p>
  <button data-help class="infoLink">How rankings work ${icon('info',16)}</button>
  </section>
  <section class="panel mg-impact"><h2>${icon('team',22)}Placement impact</h2>
@@ -2163,31 +2161,29 @@ function mgPage(){
  </aside></div>`
 }
 function mgHelp(){
- return `<div class="explain"><p>All 29 units use Meme God in this hypothetical lineup comparison. Ranks reflect what each unit contributes to a six-slot team, even if you would normally choose a different trait.</p>
+ return `<div class="explain"><p>These rankings cover the ${mgUnits.length} units with direct attack damage. Each has Meme God and one placement. Ranks reflect what each unit contributes to a six-slot team.</p>
  <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic judgments on a neutral map, without live match testing.</p>
  <h3>Direct damage</h3><p>+300% damage means 4× the original hit. Multiply seconds per attack (SPA) by 0.95 and range by 1.05. Divide the boosted hit by the new SPA to estimate raw DPS. Values use the wiki’s rounded stats and exclude additional targets, buffs, abilities, burns and other passive damage.</p>
  <h3>One placement per unit</h3><p>Slot gain compares a single boosted unit against all its usual copies at the same upgrade. Buying one copy also costs less than buying two or three. A non-stacking aura keeps its strength, but protecting separate lanes gets harder.</p>
- <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, economy, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
- <h3>Limits of the estimate</h3><p>Meme God lists no income or buff bonus. Farms keep their base payout for one copy. The game lists a special passive without describing it, so the model gives it no additional effect.</p></div>`
+ <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
+ <h3>Limits of the estimate</h3><p>Meme God lists a special passive without describing it, so the estimates exclude it.</p></div>`
 }
 function mgPanel(u){
  const s=mgStats(u),level=mgBoardGrade(u.id)
- const stats=u.farm?[['Yen / wave',yen(s.income)],['Normal slot',yen(s.income*u.cap)],['Placement',yen(u.rows[0][0])],['Max cost',yen(u.full)]]:
- s.dps?[['Raw DPS',num(s.dps)],['Damage',num(s.damage)],['SPA',mgNum(s.spa)+'s'],['Range',mgNum(s.range)]]:
- [['Role','Buffer'],['Range',mgNum(s.range)],['Placement',yen(u.rows[0][0])],['Max cost',yen(u.full)]]
- const comparison=s.dps?`One copy without traits deals ${num(s.baseDps)} raw DPS. With Meme God, one copy deals <strong>${(s.dps/(s.baseDps*u.cap)).toFixed(2)}×</strong> the raw DPS of ${u.cap>1?`all ${u.cap} normal copies together`:'the regular single placement'}.`:u.farm?'Income assumes one maxed farm with no challenge rewards, rolls or other bonuses.':'Only the extra range and placement limit apply to her listed stats.'
+ const stats=[['Raw DPS',num(s.dps)],['Damage',num(s.damage)],['SPA',mgNum(s.spa)+'s'],['Range',mgNum(s.range)]]
+ const comparison=`One copy without traits deals ${num(s.baseDps)} raw DPS. With Meme God, one copy deals <strong>${(s.dps/(s.baseDps*u.cap)).toFixed(2)}×</strong> the raw DPS of ${u.cap>1?`all ${u.cap} normal copies together`:'the regular single placement'}.`
  return `<div class="dialogHead">${traitTag('Meme God')}<div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
  <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${u.type} · ${u.element} · Max 1 placed</div></div></div>
  <div class="scores"><span><span class="tiny t${level}">${tierColors[level]}</span>Overall · ${waves[mgMode]}</span><small>Normal limit ${u.cap} · Meme God limit 1</small></div>
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
  <p class="tip">${mgReasons[u.id]}</p>
  <p class="dim">${comparison}</p>
- <details><summary>Meme God upgrades · Lv ${u.farm?1:50} ${icon('down',18)}</summary><div class="overflow">
- <table><thead><tr><th>Level</th><th>Cost</th><th>Total</th>${u.farm?'<th>¥ / wave</th>':s.dps?'<th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th>':'<th>Range</th>'}</tr></thead><tbody>
+ <details><summary>Meme God upgrades · Lv 50 ${icon('down',18)}</summary><div class="overflow">
+ <table><thead><tr><th>Level</th><th>Cost</th><th>Total</th><th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th></tr></thead><tbody>
  ${u.rows.map((row,i)=>{
    const r=mgStats(u,row)
    const total=u.rows.slice(0,i+1).reduce((sum,a)=>sum+a[0],0)
-   return `<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r.cost)}</td><td>${yen(total)}</td>${u.farm?`<td>${yen(r.income)}</td>`:r.dps?`<td>${num(r.damage)}</td><td>${mgNum(r.spa)}</td><td>${mgNum(r.range)}</td><td>${num(r.dps)}</td>`:`<td>${mgNum(r.range)}</td>`}</tr>`
+   return `<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r.cost)}</td><td>${yen(total)}</td><td>${num(r.damage)}</td><td>${mgNum(r.spa)}</td><td>${mgNum(r.range)}</td><td>${num(r.dps)}</td></tr>`
  }).join('')}</tbody></table></div></details>
  <h3>Unit passives</h3><p>${u.passive}</p>
  <small class="qualifier">Figures use max-upgrade stats and the listed +300% damage, −5% SPA and +5% range. Raw DPS excludes passives. Meme God’s special passive is unspecified.</small>`
@@ -2206,11 +2202,12 @@ function banner(){
  const [, ,title]=pages[page]
  document.title=`Meme Defense | ${title}`
  const sub={tiers:`${icon('team',17)} 29 units <i></i> ${icon('calendar',16)} Updated Dec 23, 2026`,teams:`${icon('team',17)} 6 slots <i></i> ${icon('farm',17)} 1 or 2 farms`,traits:`${icon('team',17)} 29 units <i></i> ${icon('gem',16)} 49 traits`}
- sub['meme-god']=`${icon('team',17)} 29 units <i></i> ${icon('target',16)} 1 placement each`
+ sub['meme-god']=`${icon('team',17)} ${mgUnits.length} attackers <i></i> ${icon('target',16)} 1 placement each`
+ const count=savedHere().length
  $('.mast').innerHTML=`<a class="logo" href="#tiers" aria-label="Meme Defense home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTExIDMyIDMyKSI+PHBhdGggZmlsbD0iI2MxZmMzNiIgc3Ryb2tlPSIjMGMwZTExIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjMuNSIgZD0iTTcgOGwxMiA5TDMxIDNsMTIgMTQgMTQtOS01IDIwIDMgMjJxMCA5LTkgMTBIMTVxLTggMC04LTlsMi0yNHoiLz48cGF0aCBkPSJNMTEgMjRoNDFsLTEgM0gxMXptNSA2IDEwIDQtMSA0LTctMXptMjkgMC0xMCA0IDEgNCA3LTF6TTE0IDQwcTE4IDcgMzQtMS02IDE2LTE5IDE2LTExLTItMTUtMTUiIGZpbGw9IiMwYjBkMTAiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTkgNDRxMTMgNCAyNS0xLTExIDEzLTI1IDFaIi8+PHBhdGggZD0ibTI5IDE1IDMtNSAzIDUtMyA1eiIgZmlsbD0iIzBlMTQxMCIvPjwvZz48L3N2Zz4K" width="44" height="44" alt="">${lettering('Meme Defense',1)}</a>
  <nav>${Object.entries(pages).map(([k,[title,ic]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${ic==='mg'?traitTag(title):icon(ic)+title}</a>`).join('')}</nav>
  <div class="actions"><button class="searchBtn" data-search aria-label="Search units">${icon('search',19)} <span>Search units...</span><kbd>/</kbd></button>
- <button data-saved class="square savedBtn" aria-label="Saved units" title="Saved units">${icon('book',20)}<span class="count" ${favs.length?'':'hidden'}>${favs.length}</span></button></div>`
+ <button data-saved class="square savedBtn" aria-label="Saved units" title="Saved units">${icon('book',20)}<span class="count" ${count?'':'hidden'}>${count}</span></button></div>`
  $('#hero').innerHTML=`<div class="art"></div><div class="heroText"><h1>${lettering(title,1)}</h1><div class="meta">${sub[page]}</div></div>`
 }
 function option(value,title,current){return `<option value="${value}"${value===current?' selected':''}>${title}</option>`}
@@ -2319,7 +2316,7 @@ function showDialog(key){
  <p>Buffers improve allies. Debuffers weaken enemies or mark them for the team. Crowd control slows, stuns, freezes or displaces. Reliability and uptime matter more than damage in these roles.</p>
  <h3>Trait choices</h3><p>Recommendations use the displayed effects and each unit’s role. The game does not spell out every interaction, including which passive buffs scale with Origin. Meme God gets no credit for its unspecified extra passive.</p></div>`
  if(key==='econ')html=farmComparison()
- if(isMG()&&key==='filters')html='<div class="field"><strong>Role</strong>'+select('mgFilter','Role',{'':'All roles',...roles},mgRole)+'</div>'+html
+ if(isMG()&&key==='filters')html='<div class="field"><strong>Role</strong>'+select('mgFilter','Role',{'':'All attackers',...mgRoles},mgRole)+'</div>'+html
  if(isMG()&&key==='help'){titles.help='Meme God rankings';html=mgHelp()}
  modal.className=key
  modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">${titles[key]}</h2>${btnClose}</div>${html}`
@@ -2330,7 +2327,7 @@ function showDialog(key){
 }
 function searchResults(){
  const q=lower($('#query')?.value||'')
- const results=dialogPage==='saved'?favs.map(byId):rankOrder().filter(u=>[u.short,u.name,u.element,u.type,u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
+ const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
  $('#results').innerHTML=results.map(u=>`<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${u.rarity} · ${u.element} · ${u.type}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(u.trait)}</button>`).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
@@ -2387,7 +2384,8 @@ document.addEventListener('click',e=>{
    favs=favs.includes(activeUnit)?favs.filter(n=>n!==activeUnit):[...favs,activeUnit]
    try{localStorage.setItem('md-saved-1',JSON.stringify(favs))}catch{}
    bookmark()
-   $('.count').hidden=!favs.length;$('.count').textContent=favs.length
+   const count=savedHere().length
+   $('.count').hidden=!count;$('.count').textContent=count
    if(modal.open&&dialogPage==='saved')searchResults()
    if(onlySaved&&(page==='tiers'||isMG()))body()
  }
