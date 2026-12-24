@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101116">
-<meta name="description" content="Find Meme Defense DPS, buffs, debuffs and crowd control. Compare six-slot teams, traits, farm costs and unit upgrades for 15 waves, 20 waves or Infinite.">
+<meta name="description" content="Find Meme Defense DPS, buffs, debuffs and crowd control. Compare six-slot teams, traits, curses, farm costs and unit upgrades for 15 waves, 20 waves or Infinite.">
 <title>Meme Defense | Unit Tier List</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTE4LjYgMi44YTMgMyAwIDAgMSAyLjggMGwxNS4xIDcuOGExLjU1IDEuNTUgMCAwIDEgMCAyLjhsLTE1LjEgNy44YTMgMyAwIDAgMS0yLjggMEwzLjUgMTMuNGExLjU1IDEuNTUgMCAwIDEgMC0yLjhaIiBmaWxsPSIjQzFCMEZGIi8+CiAgPHBhdGggZD0ibTcuNiAxOCAxMSA1LjdhMyAzIDAgMCAwIDIuOCAwbDExLTUuNyA0LjEgMi4xYTEuNTUgMS41NSAwIDAgMSAwIDIuOGwtMTUuMSA3LjhhMyAzIDAgMCAxLTIuOCAwTDMuNSAyMi45YTEuNTUgMS41NSAwIDAgMSAwLTIuOFoiIGZpbGw9IiM5OTc5RjciLz4KICA8cGF0aCBkPSJtNy42IDI3LjMgMTEgNS43YTMgMyAwIDAgMCAyLjggMGwxMS01LjcgMy43IDEuOWExLjI1IDEuMjUgMCAwIDEgMCAyLjJsLTE0LjcgNy40YTMgMyAwIDAgMS0yLjggMEwzLjkgMzEuNGExLjI1IDEuMjUgMCAwIDEgMC0yLjJaIiBmaWxsPSIjNzU1NUREIi8+Cjwvc3ZnPgo=">
 <style>*{box-sizing:border-box}
@@ -599,6 +599,86 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
   @keyframes vsGrow{from{transform:scaleX(.25);opacity:.35}}
   @keyframes vsEnter{from{transform:translateY(4px) scale(.92);opacity:.45}}
 }
+</style>
+<style>.curseBar{margin-bottom:12px}
+.curseBar .textInput{min-width:0}
+.curseIntro{display:flex;align-items:center;gap:9px;margin:0 1px 16px;color:var(--muted)}
+.curseIntro p,.curseIntro .link{font-size:.915rem;line-height:1.48}
+.curseIntro p{color:var(--sub)}
+.curseIntro .link{margin-left:auto;white-space:nowrap;font-weight:600;color:var(--accent)}
+.curseIntro .link:hover{text-decoration:underline}
+.curseTag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.91rem;line-height:1.35;font-weight:680;padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums}
+.curseTag.benefit{color:#8ee5c2;background:#17322f}
+.curseTag.penalty{color:#ffb6a6;background:#38252a}
+.curseBoard .unitName{min-width:0;overflow-wrap:anywhere}
+.curseBoard .why{line-height:1.52}
+.cursePanel h3{display:flex;align-items:center;gap:8px;margin-top:20px}
+.cursePanel h3 .icon{color:var(--accent)}
+.curseCallout{background:#11121a;padding:14px 16px;border:1px solid var(--edge);border-radius:12px}
+.curseLabels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.curseLabels small{display:block;margin-bottom:6px}
+.curseCallout p{font-size:.94rem;line-height:1.5;margin-top:12px}
+.cursePair{display:flex;flex-wrap:wrap;gap:4px;justify-content:start}
+#compare .vs-curses>:last-child{justify-content:end}
+#compare .vs-curses .curseTag{font-size:.82rem;padding:3px 6px}
+#compare .vs-curses .icon{display:none}
+#compare .vs-curses{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);padding:9px 0}
+@media(min-width:1021px){
+ .curseBoard .pickRow{grid-template-columns:minmax(0,1.45fr) minmax(115px,.78fr) minmax(115px,.78fr) minmax(0,2.8fr)}
+}
+@media(min-width:741px) and (max-width:1020px){
+ .curseBoard .pickRow{grid-template-columns:minmax(0,1.75fr) 1fr 1fr;gap:10px}
+ .curseBar .tabs button{padding:0 9px}
+ .curseBar .textInput{width:155px}
+}
+@media(min-width:741px) and (max-width:1360px){
+ .mast{gap:2.45vw}
+ .mast nav{gap:1.72vw}
+}
+@media(min-width:741px) and (max-width:990px){
+ .mast nav a .icon{display:none}
+}
+@media(min-width:741px) and (max-width:850px){
+ .mast nav a{font-size:.84rem}
+ .mast nav{gap:1.6vw}
+ .mast{gap:2vw}
+ .curseBar .tabs button{padding:0 8px}
+ .curseBar .tabs .icon{display:none}
+}
+@media(max-width:740px){
+ .curseBar .tabs{display:flex;justify-content:space-between;gap:3px}
+ .curseBar .tabs button{padding:0 7px;justify-content:center}
+ .curseBar .tools{display:flex}
+ .curseIntro{display:grid;align-items:start;grid-template-columns:17px minmax(0,1fr);gap:4px 9px;margin:0 0 13px}
+ .curseIntro .icon{margin-top:2px}
+ .curseIntro .link{grid-column:2;justify-self:start;margin:0}
+ .curseIntro p,.curseIntro .link{font-size:.875rem}
+ .curseBoard .pickRow{gap:12px}
+ .curseBoard .pickRow .why{line-height:1.48}
+}
+@media(max-width:565px){
+ .mast nav a .icon{display:none}
+ .curseBar .tabs button{font-size:.88rem;padding:0 6px}
+ .curseBar .tabs .icon{display:none}
+}
+@media(max-width:410px){
+ .mast nav a{font-size:.785rem}
+ .curseBar .tabs button{padding:0 3px;font-size:.845rem}
+ .curseBar .textInput{padding:0 9px;gap:6px}
+ .curseBar .select select{font-size:.835rem}
+ .curseCallout{padding:12px}
+ .curseLabels{gap:6px}
+ .curseTag{padding:5px 7px;font-size:.875rem}
+}
+@media(max-width:355px){
+ .mast nav a{font-size:.75rem}
+ .curseBar .tabs{gap:0}
+ .curseBar .tabs button{font-size:.8rem;padding:0 2px}
+ .curseBar .select{min-width:116px}
+ .curseBar .textInput .icon,.curseLabels .icon{display:none}
+ .curseBar .textInput{font-size:.89rem}
+}
+
 </style>
 </head>
 <body>
@@ -2496,7 +2576,7 @@ const modal=$('#modal'), detail=$('#detail')
 const num=n=>Math.round(n).toLocaleString('en-US')
 const yen=n=>'¥'+num(n)
 const lower=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
-const pages={tiers:['Tier Lists','ranking','Unit tier list'],'meme-god':['Meme God','mg','Meme God tier list'],teams:['Best Teams','team','Best teams'],traits:['Traits','gem','Trait guide']}
+const pages={tiers:['Tier Lists','ranking','Unit tier list'],'meme-god':['Meme God','mg','Meme God tier list'],teams:['Best Teams','team','Best teams'],traits:['Traits','gem','Trait guide'],curses:['Curses','curse','Curse guide']}
 const tierColors=['S','A','B','C','D']
 const labels=['Top picks','Strong choices','Good with support','Situational','Low priority']
 const grades=(r,m)=>idsByRole[r][m]
@@ -2513,7 +2593,7 @@ const mgNum=n=>n==null?'—':Number(n.toFixed(4)).toString()
 const mgEligible=u=>mgStats(u).dps>0
 const mgUnits=roster.filter(mgEligible)
 const mgRoles=Object.fromEntries(Object.entries(roles).filter(([key])=>key!=='dps'&&mgUnits.some(u=>u.roles.includes(key))))
-const savedHere=()=>isMG()?favs.filter(id=>mgEligible(byId(id))):favs
+const savedHere=()=>isMG()?favs.filter(id=>mgEligible(byId(id))):isCurses()?favs.filter(id=>hasCurse(byId(id))):favs
 function mgTile(id){
  const u=byId(id),s=mgStats(u)
  const stat=num(s.dps)+' DPS'
@@ -2567,6 +2647,7 @@ function mgPanel(u){
  <div class="scores"><span><span class="tiny t${level}">${tierColors[level]}</span>Overall · ${waves[mgMode]}</span><small>Normal limit ${u.cap} · Meme God limit 1</small></div>
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
  <p class="tip">${mgReasons[u.id]}</p>
+ ${cursePanel(u)}
  <p class="dim">${comparison}</p>
  <details><summary>Meme God upgrades · Lv 50 ${icon('down',18)}</summary><div class="overflow">
  <table><thead><tr><th>Level</th><th>Cost</th><th>Total</th><th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th></tr></thead><tbody>
@@ -2576,7 +2657,7 @@ function mgPanel(u){
    return `<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r.cost)}</td><td>${yen(total)}</td><td>${num(r.damage)}</td><td>${mgNum(r.spa)}</td><td>${mgNum(r.range)}</td><td>${num(r.dps)}</td></tr>`
  }).join('')}</tbody></table></div></details>
  <h3>Unit passives</h3><p>${u.passive}</p>
- <small class="qualifier">Figures use max-upgrade stats and the listed +300% damage, −5% SPA and +5% range. Raw DPS excludes passives. Meme God’s special passive is unspecified.</small>`
+ <small class="qualifier">Figures use max-upgrade stats and the listed +300% damage, −5% SPA and +5% range. Raw DPS excludes passives and curses. Meme God’s special passive is unspecified.</small>`
 }
 let traitTab='picks',traitQuery='',traitFilter='',activeUnit=null,dialogPage=''
 const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -2591,8 +2672,9 @@ function tile(id,mini=false){
 function banner(){
  const [, ,title]=pages[page]
  document.title=`Meme Defense | ${title}`
- const sub={tiers:`${icon('team',17)} 29 units <i></i> ${icon('calendar',16)} Updated Dec 23, 2026`,teams:`${icon('team',17)} 6 slots <i></i> ${icon('farm',17)} 1 or 2 farms`,traits:`${icon('team',17)} 29 units <i></i> ${icon('gem',16)} 49 traits`}
+ const sub={tiers:`${icon('team',17)} 29 units <i></i> ${icon('calendar',16)} Updated Dec 24, 2026`,teams:`${icon('team',17)} 6 slots <i></i> ${icon('farm',17)} 1 or 2 farms`,traits:`${icon('team',17)} 29 units <i></i> ${icon('gem',16)} 49 traits`}
  sub['meme-god']=`${icon('team',17)} ${mgUnits.length} attackers <i></i> ${icon('target',16)} 1 placement each`
+ sub.curses=`${icon('team',17)} ${curseUnits.length} units <i></i> ${icon('curse',16)} Cursed Fingers`
  const count=savedHere().length
  $('.mast').innerHTML=`<a class="logo" href="#tiers" aria-label="Meme Defense home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTE4LjYgMi44YTMgMyAwIDAgMSAyLjggMGwxNS4xIDcuOGExLjU1IDEuNTUgMCAwIDEgMCAyLjhsLTE1LjEgNy44YTMgMyAwIDAgMS0yLjggMEwzLjUgMTMuNGExLjU1IDEuNTUgMCAwIDEgMC0yLjhaIiBmaWxsPSIjQzFCMEZGIi8+CiAgPHBhdGggZD0ibTcuNiAxOCAxMSA1LjdhMyAzIDAgMCAwIDIuOCAwbDExLTUuNyA0LjEgMi4xYTEuNTUgMS41NSAwIDAgMSAwIDIuOGwtMTUuMSA3LjhhMyAzIDAgMCAxLTIuOCAwTDMuNSAyMi45YTEuNTUgMS41NSAwIDAgMSAwLTIuOFoiIGZpbGw9IiM5OTc5RjciLz4KICA8cGF0aCBkPSJtNy42IDI3LjMgMTEgNS43YTMgMyAwIDAgMCAyLjggMGwxMS01LjcgMy43IDEuOWExLjI1IDEuMjUgMCAwIDEgMCAyLjJsLTE0LjcgNy40YTMgMyAwIDAgMS0yLjggMEwzLjkgMzEuNGExLjI1IDEuMjUgMCAwIDEgMC0yLjJaIiBmaWxsPSIjNzU1NUREIi8+Cjwvc3ZnPgo=" width="32" height="32" alt="">Meme Defense</a>
  <nav>${Object.entries(pages).map(([k,[title,ic]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(ic,18)}${title}</a>`).join('')}</nav>
@@ -2609,6 +2691,7 @@ function body(){
  if(page==='tiers')tierPage()
  else if(isMG())mgPage()
  else if(page==='teams')teamPage()
+ else if(isCurses())cursePage()
  else traitsPage()
 }
 function route(){
@@ -2632,6 +2715,10 @@ function route(){
  }else if(page==='teams'){
    strategy=Object.hasOwn(strategies,p)?p:'15'
    farm=['0','1','2'].includes(q)?Number(q):strategies[strategy].best
+ }else if(isCurses()){
+   curseFocus=Object.hasOwn(curseStats,params.get('target'))?params.get('target'):''
+   curseRole=curseRoles.includes(params.get('role'))?params.get('role'):''
+   curseQuery=(params.get('search')||'').slice(0,80)
  }else if(page==='traits'){
    traitTab=p==='library'?'library':'picks'
    const allowed=traitTab==='library'?['Mythical','Legendary','Epic','Rare']:Object.keys(roles)
@@ -2644,7 +2731,7 @@ function route(){
  banner();body();window.scrollTo({top:0,behavior:'instant'})
  decorate()
  const id=Number(params.get('unit'))
- if(byId(id)&&(!isMG()||mgEligible(byId(id))))unitPanel(id)
+ if(byId(id)&&(!isMG()||mgEligible(byId(id)))&&(!isCurses()||hasCurse(byId(id))))unitPanel(id)
 }
 function refreshMG(){
  refreshBoard(mgPage)
@@ -2724,7 +2811,7 @@ function showDialog(key){
  if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit name, element or trait" aria-label="Unit name, element or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
  if(key==='filters')html=[['Rarity','rare',rarity,rarityList],['Damage type','damage',damage,['Physical','Magical','True']]].map(([label,id,val,opts])=>`<div class="field"><strong>${label}</strong>${select(id,label,Object.fromEntries(['',...opts].map(v=>[v,v||'All'])),val)}</div>`).join('')+`<label class="savedOnly"><input id="onlySaved" type="checkbox" ${onlySaved?'checked':''}>Saved units only</label><div class="flexBetween"><button class="link" data-reset>Reset</button><button class="action" data-apply>Apply filters</button></div>`
  if(key==='help')html=`<div class="explain"><p>These are strategy picks based on 29 normal units in the Dec 23, 2026 screenshots. They have not been tested in live matches. Assume a neutral map and no trait bonuses when comparing numbers.</p>
- <h3>Read the board</h3><p>Each row runs from the strongest pick on the left to the most situational on the right. S is the highest tier, D the lowest. Only units relevant to a role appear. Select a portrait to see the full variant, upgrade costs and trait choices.</p>
+ <h3>Read the board</h3><p>Each row runs from the strongest pick on the left to the most situational on the right. S is the highest tier, D the lowest. Only units relevant to a role appear. Select a portrait to see the full variant, upgrade costs, traits and recommended curses.</p>
  <h3>Wave length matters</h3><p>For 15 waves, cheap openings and affordable upgrades matter most. At 20, weigh boss damage and synergy. Infinite favors stacking, control and sustained damage. All waves balances the three.</p>
  <h3>Damage and support</h3><p>DPS ranks account for placement limits, passives, target coverage and cost. The raw DPS number is displayed damage divided by seconds per attack (SPA), per placement. It excludes traits, abilities, damage over time and extra targets. Rounded game values make it approximate.</p>
  <p>Buffers improve allies. Debuffers weaken enemies or mark them for the team. Crowd control slows, stuns, freezes or displaces. Reliability and uptime matter more than damage in these roles.</p>
@@ -2742,7 +2829,7 @@ function showDialog(key){
 function searchResults(){
  const q=lower($('#query')?.value||'')
  $('#query')?.removeAttribute('aria-activedescendant')
- const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
+ const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
  $('#results').innerHTML=results.map(u=>`<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${u.rarity} · ${u.element} · ${u.type}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(u.trait)}</button>`).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
@@ -2756,20 +2843,21 @@ function bookmark(){
 function unitPanel(id){
  const u=byId(id),rows=u.rows,final=rows.at(-1),dps=r=>r[2]?num(r[1]/r[2]):'—'
  activeUnit=id
- const viewing=page==='teams'?(modes.includes(strategy)?strategy:'all'):page==='traits'?'all':mode
+ const viewing=page==='teams'?(modes.includes(strategy)?strategy:'all'):(page==='traits'||isCurses())?'all':mode
  const scores=u.roles.map(k=>`<span><span class="tiny t${tierColors.indexOf(grade(id,k,viewing))}">${grade(id,k,viewing)}</span>${roles[k]}</span>`).join('')
  let cost=0
  detail.innerHTML=isMG()?mgPanel(u):`<div class="dialogHead"><span class="dim">Unit details</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
  <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${u.type} · ${u.element} · Max ${u.cap} placed</div></div></div>
  <div class="scores">${scores}<small>${waves[viewing]}</small></div>
  <div class="figures">${[[u.farm?'Max ¥ / wave':'Max raw DPS',u.farm?yen(final[1]):dps(final)],['Placement',yen(rows[0][0])],['Max cost',yen(u.full)],['Max-upgrade range',final[3]??'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ ${isCurses()?cursePanel(u):''}
  <p class="tip">${u.note}</p>
  <h3>Best traits</h3><div class="traitDetails">${[u.trait,u.alt].map((n,i)=>`<div><small>${i?'Alternative':'Top pick'}</small>${traitTag(n)}<p>${traitMap[n].desc}</p></div>`).join('')}</div>
- <p>${u.why}</p><h3>Passives</h3><p>${u.passive}</p>
+ <p>${u.why}</p>${isCurses()?'':cursePanel(u)}<h3>Passives</h3><p>${u.passive}</p>
  <details><summary>Upgrade stats · Lv ${u.farm?1:50} ${icon('down',18)}</summary>
  <div class="overflow"><table><thead><tr><th>Level</th><th>Cost</th><th>Total</th>${u.farm?'<th>¥ / wave</th>':'<th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th>'}</tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r[0])}</td><td>${yen(cost+=r[0])}</td>${u.farm?`<td>${yen(r[1])}</td>`:`<td>${num(r[1])}</td><td>${r[2]||'—'}</td><td>${r[3]}</td><td>${dps(r)}</td>`}</tr>`).join('')}</tbody></table></div></details>
- <small class="qualifier">${u.farm?'Base Yen before challenges, traits and other bonuses.':'Raw DPS is per placement, before passives and traits. SPA is seconds per attack.'}</small>`
+ <small class="qualifier">${u.farm?'Base Yen before challenges, traits and other bonuses.':'Raw DPS is per placement, before passives, traits and curses. SPA is seconds per attack.'}</small>`
  addDetailTools(id)
  bookmark()
  if(!detail.open)detail.showModal()
@@ -2848,10 +2936,125 @@ for(let d of [modal,detail])d.addEventListener('click',e=>{
 
 
 ;
+// Each entry pairs a preferred bonus with the least disruptive small penalty.
+const curseStats={
+ spa:{label:'SPA',bonus:'− SPA',cost:'+ SPA',icon:'bolt',description:'Faster attacks',loss:'Slower attacks'},
+ damage:{label:'Damage',bonus:'+ Damage',cost:'− Damage',icon:'dps',description:'Harder hits',loss:'Weaker hits'},
+ range:{label:'Range',bonus:'+ Range',cost:'− Range',icon:'target',description:'More reach',loss:'Less reach'}
+}
+const cursePicks={
+ 1:['damage','range','Black Flash and Hollow Nuke multiply his damage. Give up a little reach if Red still covers the lane.'],
+ 3:['spa','range','Faster attacks bring the fifth-hit stun around sooner and give Slash more chances to trigger.'],
+ 5:['spa','damage','Chad only needs to reach an enemy once to slow it permanently. Keep his reach and shorten the wait between groups.'],
+ 6:['range','damage','Extra range helps Hype Squad reach more farms. Dancing Girl has no attack, so only spend fingers if a range roll helps your layout.'],
+ 7:['spa','range','Conqueror relies on direct hits. A shorter attack interval gives both placements more shots on the same bend.'],
+ 8:['spa','range','Attack more often during the six-second Rupture window. Keep the spot where Slashed enemies die in range.'],
+ 9:['damage','range','Bigger hits strengthen Soldier Boy and Lazer. With Emperor already cutting range, check that both abilities still reach the boss.'],
+ 10:['damage','range','Stronger opening hits help CaseOh secure the kills that build Devour. Place him near a bend to keep enemies close.'],
+ 12:['spa','range','Raga gains damage every wave. Faster attacks let him land more of those boosted hits before enemies leave his range.'],
+ 14:['damage','range','Bigger hits help Speed earn Aura from early kills. Aura already cuts his attack interval as the wave builds.'],
+ 16:['spa','range','More swings give Toju more chances to finish enemies for cash. Check Playful Cloud first because it has the shortest reach.'],
+ 18:['spa','range','Lower SPA gets 67 Kid to his sixth and seventh attacks sooner. Both grant stacks and extra true damage.'],
+ 20:['spa','range','Doom can spread Green Flames to fresh targets sooner. Keep the spot where explosive enemies die inside his protection.'],
+ 21:['spa','damage','More attacks mean more stun attempts and more chances to apply Shock. Keep enough range for the lightning to chain.'],
+ 22:['range','damage','Extra reach helps keep the Void group linked and catches targets again after a 15-stud teleport.'],
+ 23:['spa','range','More basic attacks give Itaduro extra follow-ups and Black Flash chances. Keep the JJK attackers inside Brotherhood.'],
+ 25:['damage','range','Harder hits strengthen the burn and the explosions it can start. Keep the main pack inside the double-burn aura.'],
+ 27:['damage','spa','Boost the first hit after a six-second gap. A small delay between regular hits preserves the range needed for the boss bonus.'],
+ 29:['spa','damage','At upgrade 1, faster hits help allies refresh Tempo on new targets. Keep enough reach to cover the same enemies as your carries.'],
+ 30:['spa','damage','Every attack stuns and chips shields. Protect the range of the physical damage buff while fitting in more hits.'],
+ 32:['spa','damage','Hex triggers every fifth attack. Lower SPA applies it sooner. Keep the full range to catch more kills for skeleton spawns.'],
+ 33:['spa','damage','Each cast gets a fresh stun chance. Keep the full chain range so a missed stun can still hit the pack.'],
+ 34:['range','damage','At base, Feddy already attacks every five seconds, matching the stun cooldown. Extra reach keeps targets available for the next stun.'],
+ 35:['spa','damage','Faster attacks spread Stinky Cloud to new enemies sooner. Your physical and magical carries benefit from the resistance drop.'],
+ 36:['range','spa','Goat Sniper rewards distance. Extra reach lets Lebron stand farther back while still covering the lane.'],
+ 37:['spa','range','Shorten the gap between shots. Cluster allies inside the smaller radius so Voting still counts them.'],
+ 38:['damage','range','Skeletons inherit a share of Witch’s damage. Bigger hits help them too, while the summon timer stays tied to waves.']
+}
+strokes.curse='<path d="M20.7 14.4A9.2 9.2 0 0 1 9.6 3.3a9.2 9.2 0 1 0 11.1 11.1Z"/><path d="m16.5 2 1.1 3.4L21 6.5l-3.4 1.1-1.1 3.4-1.1-3.4L12 6.5l3.4-1.1Z"/>'
+const hasCurse=u=>!u.farm&&Object.hasOwn(cursePicks,u.id)
+const curseUnits=roster.filter(hasCurse)
+const curseRoles=Object.keys(roles).filter(key=>curseUnits.some(u=>u.roles.includes(key)))
+const isCurses=()=>page==='curses'
+let curseFocus='',curseQuery='',curseRole=''
+function curseTag(stat,good){
+ const s=curseStats[stat]
+ return `<span class="curseTag ${good?'benefit':'penalty'}" title="${good?s.description:s.loss}">${icon(s.icon,16)}${good?s.bonus:s.cost}</span>`
+}
+function cursePair(u){
+ if(!hasCurse(u))return ''
+ const [gain,cost]=cursePicks[u.id]
+ return `<span class="cursePair">${curseTag(gain,true)}${curseTag(cost,false)}</span>`
+}
+function cursePanel(u){
+ if(!hasCurse(u))return ''
+ const [gain,cost,why]=cursePicks[u.id]
+ return `<section class="cursePanel"><h3>${icon('curse',19)}Recommended curse</h3>
+ <div class="curseCallout"><div class="curseLabels"><div><small>Target</small>${curseTag(gain,true)}</div><div><small>Small penalty</small>${curseTag(cost,false)}</div></div>
+ <p>${why}</p></div></section>`
+}
+function cursePage(){
+ const filters=[['','All'],['spa','− SPA'],['damage','+ Damage'],['range','+ Range']]
+ $('#content').innerHTML=`<div class="traitBar curseBar">
+ <div class="tabs" role="group" aria-label="Filter by target bonus">${filters.map(([k,label])=>`<button data-curse-focus="${k}" aria-pressed="${k===curseFocus}">${icon(k?curseStats[k].icon:'grid',18)}${label}</button>`).join('')}</div>
+ <div class="tools"><label class="textInput">${icon('search',18)}<input id="curseQuery" type="search" value="${escapeHTML(curseQuery)}" aria-label="Search units or traits" placeholder="Unit or trait..."></label>
+ ${select('curseRole','Filter by unit role',{'':'All roles',...Object.fromEntries(curseRoles.map(r=>[r,roles[r]]))},curseRole)}</div></div>
+ <div class="curseIntro">${icon('info',17)}<p>Aim for a large bonus with a small penalty. Lower SPA means faster attacks.</p><button class="link" data-roll-help>Roll examples</button></div>
+ <div id="curseItems"></div>`
+ curseRows()
+}
+function curseRows(){
+ const q=lower(curseQuery)
+ const matches=rankOrder().filter(hasCurse).filter(u=>
+  (!curseFocus||cursePicks[u.id][0]===curseFocus)&&(!curseRole||u.roles.includes(curseRole))&&
+  (!q||[u.name,u.short,u.trait,u.alt].some(label=>lower(label).includes(q))))
+ $('#curseItems').innerHTML=matches.length?`<div class="picks panel curseBoard">
+ <div class="pickRow columnHead"><span>Unit</span><span>Target</span><span>Small penalty</span><span>Why it works</span></div>
+ ${matches.map(u=>{
+   const [gain,cost,why]=cursePicks[u.id]
+   return `<button class="pickRow" data-unit="${u.id}"><span class="unitName">${portrait(u)}${u.name}</span>
+   <span><small>Target</small>${curseTag(gain,true)}</span><span><small>Small penalty</small>${curseTag(cost,false)}</span>
+   <span class="why">${why}</span></button>`
+ }).join('')}</div>`:'<div class="empty">No matching units.<button class="action" data-curse-reset>Clear filters</button></div>'
+}
+function explainCurses(){
+ dialogPage='curse-help'
+ modal.className='help'
+ modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Reading a curse roll</h2>${btnClose}</div>
+ <div class="explain"><p>A curse improves one stat and weakens another. Check the trade against the unit’s job before spending more Cursed Fingers.</p>
+ <h3>−12% SPA and −2% range</h3><p>SPA means seconds per attack. For 67 Kid, a 14-second interval drops to 12.32 seconds and 30 studs of range becomes 29.4. That’s about 13.6% more raw DPS if enemies stay in reach.</p>
+ <h3>+10% damage and +5% SPA</h3><p>Hits land harder but take longer. Dividing 1.10 by 1.05 gives about 4.8% more raw DPS. A unit that relies on every fifth hit will trigger that effect less often.</p>
+ <h3>+10% range and −5% damage</h3><p>Feddy can cover more of the path without changing the timing of his stun. The extra reach matters most if it catches another bend.</p>
+ <p class="dim">These examples illustrate the trade-offs. Actual rolls vary. The estimates use base stats before traits, passives and buffs.</p></div>`
+ modal.showModal()
+ modal.scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button')
+ if(!btn||!isCurses())return
+ if(btn.hasAttribute('data-roll-help'))explainCurses()
+ if(btn.hasAttribute('data-curse-focus')){
+   curseFocus=btn.dataset.curseFocus
+   for(const b of document.querySelectorAll('[data-curse-focus]'))b.setAttribute('aria-pressed',b===btn)
+   curseRows();syncAddress();animateIn($('#curseItems'),{opacity:.5,transform:'translateY(3px)'})
+ }
+ if(btn.hasAttribute('data-curse-reset')){
+   curseRole=curseFocus=curseQuery=''
+   cursePage();syncAddress();$('#curseQuery').focus()
+ }
+})
+document.addEventListener('input',e=>{
+ if(e.target.id==='curseQuery'){curseQuery=e.target.value;curseRows();syncAddress()}
+})
+document.addEventListener('change',e=>{
+ if(e.target.id==='curseRole'){curseRole=e.target.value;curseRows();syncAddress()}
+})
+
+;
 // The comparison uses the same upgrade rows and trait math as the board.
 function openCompare(firstId) {
   const boosted = isMG()
-  const pool = [...(boosted ? mgUnits : roster)].sort((a,b)=>a.name.localeCompare(b.name, 'en', {numeric:true}))
+  const pool = [...(boosted ? mgUnits : isCurses() ? curseUnits : roster)].sort((a,b)=>a.name.localeCompare(b.name, 'en', {numeric:true}))
   const canPick = id=>pool.some(u=>u.id===id)
   const seen = Array.from(document.querySelectorAll('#content [data-unit]:not(.mini)'), el=>+el.dataset.unit).filter(canPick)
   const ranked = [...new Set([...seen, ...rankOrder().map(u=>u.id)])].filter(canPick).map(byId)
@@ -2947,10 +3150,14 @@ function openCompare(firstId) {
       ${metric('cap','Placements')}
       ${multi?metric('allDps','DPS · all copies')+metric('allIncome','¥/wave · all copies',yen)+metric('fullCost','Cost · all copies',yen,true):''}
       ${boosted?'':`<div class="vs-line vs-traits">${traitTag(pair[0].trait)}<span>Best trait</span>${traitTag(pair[1].trait)}</div>`}`
+    if(pair.some(hasCurse)){
+      const side=u=>cursePair(u)||'<span aria-label="Not applicable">—</span>'
+      box.querySelector('.vs-stats').insertAdjacentHTML('beforeend',`<div class="vs-line vs-curses">${side(pair[0])}<span>Curse</span>${side(pair[1])}</div>`)
+    }
     box.querySelector('.vs-note').textContent =
       `Per copy${multi?' unless marked “all copies”':''}. ` +
-      (boosted?'Includes the listed Meme God bonuses. Excludes passives.':
-        (farms?'Lv 1 farms'+(pair.every(u=>u.farm)?'':' and Lv 50 combat units'):'Lv 50 combat units')+'. Excludes traits and passives.')
+      (boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
+        (farms?'Lv 1 farms'+(pair.every(u=>u.farm)?'':' and Lv 50 combat units'):'Lv 50 combat units')+(pair.some(hasCurse)?'. Excludes traits, curses and passives.':'. Excludes traits and passives.'))
     box.querySelector('[role="status"]').textContent = `${pair[0].name} versus ${pair[1].name} at ${maxed?'max':'base'} upgrade.`
   }
   drawSide(0)
@@ -3108,7 +3315,11 @@ function viewAddress(unit,sharing=false){
    if(mgView==='dps')hash+='/dps'
    if(mgRole)options.set('role',mgRole)
  }else if(page==='teams')hash+='/'+strategy+'/'+farm
- else if(page==='traits'){
+ else if(isCurses()){
+   if(curseFocus)options.set('target',curseFocus)
+   if(curseRole)options.set('role',curseRole)
+   if(curseQuery)options.set('search',curseQuery.slice(0,80))
+ }else if(page==='traits'){
    if(traitTab==='library')hash+='/library'
    if(traitFilter)options.set('filter',traitFilter)
    if(sharing&&traitQuery)options.set('search',traitQuery.slice(0,80))
@@ -3194,7 +3405,7 @@ function rememberGroup(btn){
  detailGroup=area?[...area.querySelectorAll('[data-unit]')].map(b=>+b.dataset.unit):[]
 }
 function addDetailTools(id){
- if(!detailGroup.includes(id))detailGroup=(isMG()?mgUnits:rankOrder()).map(u=>u.id)
+ if(!detailGroup.includes(id))detailGroup=(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).map(u=>u.id)
  const index=detailGroup.indexOf(id)
  const arrows=detailGroup.length>1?`<div class="unitStep"><button data-step="-1" aria-label="Previous unit" title="Previous unit (←)">${icon('arrow',17)}</button><span>${index+1} / ${detailGroup.length}</span><button data-step="1" aria-label="Next unit" title="Next unit (→)">${icon('arrow',17)}</button></div>`:''
  detail.querySelector('.unitHeader').insertAdjacentHTML('afterend',`<div class="detailTools"><button data-compare="${id}">${icon('compare',17)}Compare</button><button data-unit-link="${id}" title="Copy unit link" aria-label="Copy unit link">${icon('chain',17)}<span>Copy link</span></button>${arrows}</div>`)
@@ -3252,11 +3463,11 @@ async function shareView(){
  clearPoster()
  const job=posterJob
  const canSave=!!$('#rows .tier')
- const label=page==='teams'?(waves[strategy]||roles[strategy])+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
+ const label=isCurses()?['Curse guide',curseStats[curseFocus]?.bonus,roles[curseRole]].filter(Boolean).join(' · '):page==='teams'?(waves[strategy]||roles[strategy])+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
  shareURL=publicLink()
  modal.className='shareDialog'
  dialogPage='share'
- modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Share ${page==='teams'?'team':page==='traits'?'traits':viewIsTable()?'stats':'tier list'}</h2>${btnClose}</div>
+ modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Share ${isCurses()?'curses':page==='teams'?'team':page==='traits'?'traits':viewIsTable()?'stats':'tier list'}</h2>${btnClose}</div>
  <div class="shareTitle">${icon('layers',19)}${label}</div>
  ${canSave?'<div class="posterPreview" aria-live="polite">Preparing image…</div>':''}
  ${(page==='tiers'||isMG())&&onlySaved?'<p class="privateNote">The link opens the full selection without your bookmarks. The image shows your saved picks.</p>':''}
