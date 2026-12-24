@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101116">
-<meta name="description" content="Find Meme Defense DPS, buffs, debuffs and crowd control. Compare six-slot teams, traits, curses, farm costs and unit upgrades for 15 waves, 20 waves or Infinite.">
+<meta name="description" content="Build Meme Defense units with levels, upgrades, traits, stat grades and curses. Calculate DPS, compare teams and explore tier lists for 15 waves, 20 waves or Infinite.">
 <title>Meme Defense | Unit Tier List</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTE4LjYgMi44YTMgMyAwIDAgMSAyLjggMGwxNS4xIDcuOGExLjU1IDEuNTUgMCAwIDEgMCAyLjhsLTE1LjEgNy44YTMgMyAwIDAgMS0yLjggMEwzLjUgMTMuNGExLjU1IDEuNTUgMCAwIDEgMC0yLjhaIiBmaWxsPSIjQzFCMEZGIi8+CiAgPHBhdGggZD0ibTcuNiAxOCAxMSA1LjdhMyAzIDAgMCAwIDIuOCAwbDExLTUuNyA0LjEgMi4xYTEuNTUgMS41NSAwIDAgMSAwIDIuOGwtMTUuMSA3LjhhMyAzIDAgMCAxLTIuOCAwTDMuNSAyMi45YTEuNTUgMS41NSAwIDAgMSAwLTIuOFoiIGZpbGw9IiM5OTc5RjciLz4KICA8cGF0aCBkPSJtNy42IDI3LjMgMTEgNS43YTMgMyAwIDAgMCAyLjggMGwxMS01LjcgMy43IDEuOWExLjI1IDEuMjUgMCAwIDEgMCAyLjJsLTE0LjcgNy40YTMgMyAwIDAgMS0yLjggMEwzLjkgMzEuNGExLjI1IDEuMjUgMCAwIDEgMC0yLjJaIiBmaWxsPSIjNzU1NUREIi8+Cjwvc3ZnPgo=">
 <style>*{box-sizing:border-box}
@@ -677,6 +677,265 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
  .curseBar .select{min-width:116px}
  .curseBar .textInput .icon,.curseLabels .icon{display:none}
  .curseBar .textInput{font-size:.89rem}
+}
+
+</style>
+<style>.mast nav a>span:first-of-type{display:none}
+.mast{gap:clamp(20px,2.7vw,44px)}
+.mast nav{gap:clamp(15px,1.75vw,27px)}
+.detailTools [data-open-builder],body[data-page=builder] .heroActions [data-share]{background:var(--accent);color:#181523;border-color:transparent}
+.detailTools [data-open-builder]:hover,body[data-page=builder] .heroActions [data-share]:hover{background:#c4b2ff;color:#15121f}
+#builder{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(355px,1fr);gap:24px;align-items:start;--b-input:#121319;--b-edge:#363744;--b-faint:#9da0b3}
+#builder .panel{padding:22px}
+#builder h2{font-size:1.14rem;letter-spacing:-.025em}
+#builder .panel h2 .icon{color:#baa5ff}
+#builder button{color:#c0adff;font-weight:610;font-size:.89rem}
+#builder button:hover{color:#e6ddff}
+#builder button:active{transform:none}
+.buildControls,.buildReadout{min-width:0;display:grid;gap:18px}
+.buildReadout{position:sticky;top:calc(var(--navheight) + 17px);gap:12px}
+.bHeading,.bLevel,.traitCondition,.bBase,#baseField label,.rollActions,.bPinned,.bOther>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bHeading{margin-bottom:16px}
+.bHeading .traitTag{gap:5px}
+.bHeading .traitTag img{width:20px;height:20px}
+.chosenRec{display:flex;align-items:center;gap:6px;font-size:.875rem;font-weight:600;color:#9addc7}
+.unitPicker,.traitPicker{position:relative;display:flex;align-items:center;gap:17px;min-width:0}
+.unitPicker select,.traitPicker select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.unitPicker:focus-within,.traitPicker:focus-within,.buildSelect:focus-within{outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}
+#builder .unitPicker .portrait{width:80px;border-radius:12px}
+.buildName{min-width:0}
+.buildName .eyebrow{font-size:.75rem;letter-spacing:.07em}
+#builder .buildName h2{font-size:clamp(1.18rem,1.7vw,1.48rem);margin:3px 0;overflow-wrap:anywhere}
+.buildName small{font-size:.89rem}
+.unitSwitch{display:flex;flex:none;align-items:center;font-size:.9rem;font-weight:620;color:#d9d8e2;margin-left:auto;border:1px solid var(--b-edge);background:#23242e;padding:8px 13px;border-radius:9px}
+.unitSwitch span{white-space:pre}
+.unitSwitch .icon{margin-left:8px}
+.unitPicker:hover .unitSwitch,.traitPicker:hover,#builder .buildSelect:hover select,#builder input[type=number]:hover{border-color:#69647f}
+.levelRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.levelBox label,.bCaption{display:block;font-size:.9rem;font-weight:600;color:#ddddea;margin-bottom:8px}
+.bLevel{gap:13px}
+.bLevel input[type=number]{width:65px}
+#builder input[type=number],#builder .buildSelect select,.traitPicker,.lockedLevel{background:var(--b-input);border:1px solid var(--b-edge);height:42px;border-radius:9px;color:#f1effa;font-variant-numeric:tabular-nums;font-size:.94rem;font-weight:600;min-width:0}
+#builder input[type=number]{text-align:center;padding:0 4px;appearance:textfield;-moz-appearance:textfield}
+#builder input[type=number]::-webkit-inner-spin-button,#builder input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+#builder input:invalid{border-color:#f6a48c}
+.buildSelect{display:flex;position:relative;min-width:0}
+.buildSelect select{min-width:0;appearance:none;padding:0 34px 0 13px;width:100%;text-overflow:ellipsis}
+.buildSelect .ic-down{position:absolute;top:50%;right:12px;transform:translateY(-50%);color:#bfc0ce;pointer-events:none}
+#builder input[type=range]{display:block;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;min-width:0;margin:0}
+#builder input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,var(--slider,var(--accent)) var(--pct,100%),#3c3e4b var(--pct,100%))}
+#builder input[type=range][dir=rtl]::-webkit-slider-runnable-track{background:linear-gradient(to left,var(--slider,var(--accent)) var(--pct,100%),#3c3e4b var(--pct,100%))}
+#builder input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--slider,var(--accent));width:15px;height:15px;border-radius:50%;margin-top:-5px;box-shadow:0 0 0 3px #191a21}
+#builder input[type=range]::-moz-range-thumb{background:var(--slider,var(--accent));width:15px;height:15px;border-radius:50%}
+#builder input[type=range]::-moz-range-track{background:#3c3e4b;height:5px}
+.lockedLevel{display:flex;align-items:center;padding:0 13px;justify-content:space-between}
+.lockedLevel span,.bBase,.bDescription,.buildHelp p{font-size:.875rem;color:var(--sub);line-height:1.5}
+.bBase{margin-top:10px;flex-wrap:wrap;gap:2px 12px}
+#baseField label,.traitCondition{margin-top:12px;font-size:.91rem;font-weight:550;color:#cacbda}
+#baseField input,.traitCondition input{width:130px}
+#traitControl{margin-top:19px;border-top:1px solid var(--edge);padding-top:18px}
+#traitControl .bHeading{margin-bottom:12px}
+.traitPicker{height:46px;padding:0 13px;gap:13px}
+.traitPicker small,.blankTrait+.ic-down{margin-left:auto}
+.traitPicker .ic-down{color:#bfc0ce}
+.blankTrait{display:flex;align-items:center;gap:9px}
+.blankTrait .icon{color:#999bad}
+.bDescription{margin:10px 0 0}
+.rollActions{gap:16px}
+#builder .rollActions button{gap:5px}
+#builder .rollPanel{padding-bottom:14px}
+.rollPanel .bHeading{margin-bottom:7px}
+.bRoll{display:grid;grid-template-columns:minmax(92px,1fr) minmax(90px,.85fr) minmax(155px,2.3fr) minmax(88px,.85fr);align-items:center;gap:18px;padding:12px 0;min-width:0}
+.bRoll+.bRoll{border-top:1px solid var(--edge)}
+.rollName,.resultLine>span:first-child{display:flex;align-items:center;gap:8px}
+.rollName{font-size:.94rem;font-weight:600;color:#eeedf5}
+#roll-damage,.resultLine[data-metric=damage]{--slider:#fe958e}
+#roll-spa,.resultLine[data-metric=spa]{--slider:#8bc5ff}
+#roll-range,.resultLine[data-metric=range]{--slider:#eac275}
+.rollName .icon,.resultLine .icon{color:var(--slider)}
+.rollTrack{min-width:0}
+.rollTrack small{display:block;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:-.012em;line-height:1.4}
+.percentField{position:relative;display:flex;align-items:center;min-width:0}
+#builder .percentField input{width:100%;padding-right:23px;padding-left:5px}
+.percentField>span{position:absolute;right:11px;pointer-events:none;font-size:.88rem;color:#a8aaba}
+.tier-s{--grade:#b4afff;--tint:#252443}
+.tier-a{--grade:#f5ca85;--tint:#32281d}
+.tier-b{--grade:#e4a4ff;--tint:#33203a}
+.tier-c{--grade:#bcdc92;--tint:#23331e}
+.tier-f{--grade:#ff938a;--tint:#371f24}
+#builder .gradePick:not(.tier-none) select,.indexRow b{color:var(--grade);background:var(--tint);border-color:color-mix(in srgb,var(--grade) 34%,var(--tint));font-weight:730}
+#builder .gradePick .icon{color:var(--grade,#bfc0ce)}
+#builder select option,#builder select optgroup{color:#f5f5f9;background:#15161d}
+.curseFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.curseFields label{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.curseFields .percentField{max-width:106px}
+#builder .buildOutput{scroll-margin-top:calc(var(--navheight) + 10px);background:linear-gradient(145deg,#242135 0%,#191a21 39%);border-color:#3d374f}
+#builder .buildOutput .bHeading{margin-bottom:19px}
+.bigStat{font-variant-numeric:tabular-nums}
+.bigStat>span{color:#d4cfeb;font-weight:560;font-size:.92rem}
+.bigStat>div{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:2px}
+.bigStat strong{font-size:clamp(2.1rem,3.1vw,2.85rem);font-weight:735;letter-spacing:-.052em;line-height:1.15;color:#cbb8ff;overflow-wrap:anywhere}
+.bigStat b{font-size:.91rem;background:#192e2d;border-radius:7px;padding:4px 8px}
+.bigStat b.down{background:#3b272a}
+.bigStat small{display:block;margin-top:6px;font-size:.86rem}
+#builder .up{color:#8de0bf}
+#builder .down{color:#ffac9b}
+.resultTable{margin-top:19px;font-variant-numeric:tabular-nums}
+.resultLine{display:grid;grid-template-columns:1.23fr 1fr 1fr;text-align:right;gap:7px;padding:8px 0;align-items:center;font-size:.945rem;line-height:1.4;overflow-wrap:anywhere}
+.resultLine span:first-child{text-align:left;color:#ddddea}
+.resultLine span:nth-child(2){color:#aeb0c1}
+.resultLine.resultHead,.resultLine.resultHead span{color:#adafc2;font-weight:560;font-size:.83rem}
+.resultHead{border-bottom:1px solid #32343e;margin-bottom:4px}
+.resultLine.breakLine{border-top:1px solid #32343e;padding-top:14px;margin-top:5px}
+.bOther{border-top:1px solid #32343e;padding-top:10px;margin-top:6px}
+.bOther>div{font-size:.92rem;color:#ddddea;padding:4px 0}
+.bOther b{color:#c7b5ff}
+.bPinned{justify-content:flex-start;margin:12px 0 0;padding:9px 11px;border-radius:8px;background:#15141e;color:#ccc3eb;font-size:.83rem}
+.bPinned button{margin-left:auto}
+#builder .buildHelp{margin:0;background:#191a21;border-radius:12px;border:1px solid var(--edge)}
+#builder .buildHelp summary{background:none;gap:9px;color:#c7c8d6;font-size:.93rem}
+.buildHelp summary .ic-down{margin-left:auto}
+.buildHelp[open] summary .ic-info{transform:none}
+#buildNotes{padding:0 16px 16px}
+.bFormula{margin:14px 0;font-size:.82rem;font-variant-numeric:tabular-nums}
+.bFormula>div{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr 1fr;gap:4px;text-align:right;padding:4px 0;overflow-wrap:anywhere}
+.bFormula>div:first-child{color:var(--muted)}
+.bFormula>div span:first-child{text-align:left}
+#modal.statIndex{width:min(96vw,760px)}
+.statIndex p{font-size:.91rem}
+.statBook{margin:16px 0;font-variant-numeric:tabular-nums}
+.indexRow{display:grid;grid-template-columns:65px repeat(3,minmax(0,1fr)) 64px;gap:6px;align-items:center;text-align:center;border-top:1px solid var(--edge);padding:5px 0;color:#cfcedc;font-size:.89rem}
+.indexRow b{border:1px solid;border-radius:7px;padding:5px 0}
+.indexRow button{font-weight:510;display:block;text-align:center;padding:7px 1px;border-radius:7px;width:100%;min-height:36px;font-size:inherit;line-height:1.35}
+.indexRow button:is(:hover,[aria-pressed=true]){background:#302946;color:#d0bcff}
+.indexRow button:disabled{color:#8e909b;cursor:default;background:none}
+.indexRow i{font-style:normal;color:#9799aa}
+.indexRow>:last-child{text-align:right}
+.indexHead{font-size:.85rem;color:#b6b6c5;font-weight:680;border:0;padding:5px 0 10px}
+.miniBuild{display:none}
+@media(min-width:741px) and (max-width:1250px){
+ .mast{gap:2vw}.mast nav{gap:1.5vw}
+ .mast .searchBtn{width:40px;padding:0;justify-content:center}.mast .searchBtn span,.mast .searchBtn kbd{display:none}
+}
+@media(min-width:741px) and (max-width:1090px){
+ .mast nav a .icon{display:none}
+}
+@media(min-width:741px) and (max-width:930px){
+ .mast .logo{font-size:1.09rem;gap:6px}
+ .mast nav a{font-size:.83rem}.mast nav{gap:1.32vw}
+ .mast{gap:1.9vw}
+}
+@media(max-width:1090px){
+ #builder{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(325px,1fr)}
+ #builder .panel{padding:18px}
+ .bRoll{gap:12px;grid-template-columns:88px 85px minmax(122px,2fr) 83px}
+ .bRoll .rollTrack small{font-size:.76rem}
+ .bRoll .rollTrack small span{white-space:nowrap}
+ .levelRow,.curseFields{gap:14px}
+ .buildName .eyebrow{font-size:.74rem}
+ .resultLine{font-size:.9rem}
+ .unitSwitch span{display:none}
+}
+@media(max-width:960px){
+ .curseFields label{align-items:start;flex-direction:column}
+ .curseFields .percentField{width:100%;max-width:none}
+ .unitPicker{gap:12px}
+ .unitSwitch{font-size:.855rem;padding:8px 10px}
+ #builder .unitPicker .portrait{width:68px}
+ .bRoll{gap:9px;grid-template-columns:83px 81px minmax(110px,2fr) 77px}
+ .rollName{font-size:.88rem;gap:5px}
+ #builder .buildSelect select{font-size:.89rem;padding-left:9px;padding-right:28px}
+ .buildSelect .ic-down{right:9px}
+}
+@media(max-width:870px){
+ #builder{display:block}
+ .buildReadout{position:static;margin-top:16px}
+ .buildControls{gap:16px}
+ .miniBuild{display:block;position:sticky;top:var(--navheight);margin-bottom:14px;padding:6px 0;z-index:5;background:#101116f5}
+ #builder .miniBuild button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:7px;padding:10px 15px;background:#211e30;border:1px solid #413a58;border-radius:11px;font-size:.8rem;font-variant-numeric:tabular-nums;color:#bbb8ce;font-weight:500}
+ .miniBuild span{min-width:0}
+ .miniBuild b{display:block;font-size:1rem;margin-top:1px;color:#f2eefc;overflow-wrap:anywhere}
+ .miniBuild span:first-child b{color:#c9b3ff}
+ .resultLine{font-size:.96rem}
+ .bRoll{grid-template-columns:98px 92px minmax(120px,2fr) 90px;gap:16px}
+ #builder .buildSelect select{font-size:.94rem}
+ .rollName{font-size:.96rem}
+ .bRoll .rollTrack small{font-size:.82rem}
+ .curseFields label{align-items:center;flex-direction:row}
+ .curseFields .percentField{max-width:100px}
+}
+@media(max-width:740px){
+ .mast{gap:8px}.mast nav{justify-content:space-between;gap:0}
+ .mast nav a .icon{display:none}
+ body[data-page=builder] #hero{padding-bottom:12px}
+ .bRoll{grid-template-columns:87px 85px minmax(120px,2fr) 83px;gap:10px}
+ .detailTools [data-unit-link] span{display:none}
+ .indexRow{grid-template-columns:46px repeat(3,minmax(0,1fr)) 51px;gap:4px;font-size:.845rem}
+ .indexRow i{display:block;height:0;overflow:hidden}
+}
+@media(max-width:560px){
+ .bRoll{grid-template-columns:1fr 85px 86px;gap:6px 12px;padding:13px 0}
+ .rollTrack{grid-column:1/-1;grid-row:2}
+ .rollTrack small{text-align:center}
+ .rollName{font-size:.93rem}
+ #builder .panel{padding:16px}
+ .bHeading{gap:8px}
+ #builder h2{font-size:1.05rem}
+ .bHeading h2 .icon{display:none}
+ #builder .rollActions button{font-size:.86rem}
+ .rollActions{gap:13px}
+ .bLevel input[type=number]{width:49px}
+ .levelRow{grid-template-columns:minmax(0,.94fr) minmax(0,1.3fr);gap:12px}
+ .bLevel{gap:10px}
+ .levelRow .buildSelect select{font-size:.875rem}
+ .unitSwitch{font-size:0;padding:8px}
+ .unitSwitch .icon{margin:0}
+ .curseFields label{align-items:start;flex-direction:column}
+ .curseFields .percentField{max-width:none}
+ .bBase,.bDescription,.buildHelp p{font-size:.86rem}
+ #modal.statIndex{padding:0 12px 16px}
+ .indexRow{font-size:.8rem;grid-template-columns:37px repeat(3,minmax(0,1fr)) 45px;gap:2px}
+ .indexHead{font-size:.765rem}
+ .indexRow button{padding:5px 0}
+ .detailTools [data-compare] span{display:none}
+ #builder .miniBuild button{padding:8px 10px;font-size:.75rem}
+ .miniBuild b{font-size:.93rem}
+ #builder .buildOutput{scroll-margin-top:calc(var(--navheight) + 72px)}
+}
+@media(max-width:440px),(min-width:741px) and (max-width:820px){
+ .mast nav a>span:first-of-type{display:inline}
+ .mast nav a>span:last-of-type{display:none}
+}
+@media(max-width:420px){
+ .rollActions .icon{display:none}
+ .resultLine{font-size:.88rem}
+ .resultLine .icon{display:none}
+ #builder .bRoll{gap:5px 9px}
+ #builder .unitPicker .portrait{width:58px}
+ #builder .buildName h2{font-size:1.03rem}
+ #builder .buildName small{font-size:.815rem}
+ #builder .buildSelect select{font-size:.875rem}
+ .miniBuild .icon{display:none}
+ #builder .panel{padding:14px}
+ .bHeading .chosenRec{font-size:.8rem}
+ #builder .bBase button{font-size:.845rem}
+ .levelRow{display:flex;flex-direction:column}
+ .bHeading .traitTag img{width:16px;height:16px}
+}
+@media(max-width:355px){
+ .mast nav a{font-size:.72rem}
+ .detailTools .unitStep>span{display:none}
+ .bRoll{grid-template-columns:1fr 80px 77px}
+ #builder .rollActions button{font-size:.805rem}
+ .bRoll .rollName{font-size:.86rem}
+ .bRoll .rollName .icon{display:none}
+ .bHeading{flex-wrap:wrap}
+ #builder .miniBuild button{font-size:.7rem}
+ .miniBuild b{font-size:.82rem}
+ #builder .buildOutput{padding:12px}
+ .indexRow{font-size:.755rem}
+ .indexHead{font-size:.7rem}
+ .bFormula{font-size:.72rem}
 }
 
 </style>
@@ -2578,6 +2837,7 @@ const yen=n=>'¥'+num(n)
 const lower=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 const pages={tiers:['Tier Lists','ranking','Unit tier list'],'meme-god':['Meme God','mg','Meme God tier list'],teams:['Best Teams','team','Best teams'],traits:['Traits','gem','Trait guide'],curses:['Curses','curse','Curse guide']}
 const tierColors=['S','A','B','C','D']
+pages.builder=['Builder','builder','Unit builder']
 const labels=['Top picks','Strong choices','Good with support','Situational','Low priority']
 const grades=(r,m)=>idsByRole[r][m]
 const grade=(id,r,m)=>tierColors[grades(r,m).findIndex(t=>t.includes(id))]
@@ -2676,12 +2936,14 @@ function banner(){
  sub['meme-god']=`${icon('team',17)} ${mgUnits.length} attackers <i></i> ${icon('target',16)} 1 placement each`
  sub.curses=`${icon('team',17)} ${curseUnits.length} units <i></i> ${icon('curse',16)} Cursed Fingers`
  const count=savedHere().length
+ sub.builder=`${icon('team',17)} ${roster.length} units <i></i> ${icon('gem',16)} ${traits.length} traits`
  $('.mast').innerHTML=`<a class="logo" href="#tiers" aria-label="Meme Defense home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTE4LjYgMi44YTMgMyAwIDAgMSAyLjggMGwxNS4xIDcuOGExLjU1IDEuNTUgMCAwIDEgMCAyLjhsLTE1LjEgNy44YTMgMyAwIDAgMS0yLjggMEwzLjUgMTMuNGExLjU1IDEuNTUgMCAwIDEgMC0yLjhaIiBmaWxsPSIjQzFCMEZGIi8+CiAgPHBhdGggZD0ibTcuNiAxOCAxMSA1LjdhMyAzIDAgMCAwIDIuOCAwbDExLTUuNyA0LjEgMi4xYTEuNTUgMS41NSAwIDAgMSAwIDIuOGwtMTUuMSA3LjhhMyAzIDAgMCAxLTIuOCAwTDMuNSAyMi45YTEuNTUgMS41NSAwIDAgMSAwLTIuOFoiIGZpbGw9IiM5OTc5RjciLz4KICA8cGF0aCBkPSJtNy42IDI3LjMgMTEgNS43YTMgMyAwIDAgMCAyLjggMGwxMS01LjcgMy43IDEuOWExLjI1IDEuMjUgMCAwIDEgMCAyLjJsLTE0LjcgNy40YTMgMyAwIDAgMS0yLjggMEwzLjkgMzEuNGExLjI1IDEuMjUgMCAwIDEgMC0yLjJaIiBmaWxsPSIjNzU1NUREIi8+Cjwvc3ZnPgo=" width="32" height="32" alt="">Meme Defense</a>
- <nav>${Object.entries(pages).map(([k,[title,ic]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(ic,18)}${title}</a>`).join('')}</nav>
+ <nav>${Object.entries(pages).map(([k,[title,ic]])=>`<a href="#${k}" aria-label="${title}" ${page===k?'aria-current="page"':''}>${icon(ic,18)}${k==='tiers'?'<span>Tiers</span><span>Tier Lists</span>':k==='teams'?'<span>Teams</span><span>Best Teams</span>':title}</a>`).join('')}</nav>
  <div class="actions"><button class="searchBtn" data-search aria-label="Search units">${icon('search',19)} <span>Search units...</span><kbd>/</kbd></button>
  <button data-saved class="square savedBtn" aria-label="Saved units" title="Saved units">${icon('book',20)}<span class="count" ${count?'':'hidden'}>${count}</span></button></div>`
  $('#hero').innerHTML=`<div class="heroText"><h1>${title}</h1><div class="meta">${sub[page]}</div></div>
  <div class="heroActions"><button data-compare>${icon('compare',17)}Compare<span> units</span></button><button data-share aria-label="Share" title="Share this view">${icon('share',17)}<span>Share</span></button></div>`
+ if(page==='builder')$('.heroActions').innerHTML=`<button data-b="reset" aria-label="Reset build">${icon('reset',17)}Reset</button><button data-share aria-label="Share build">${icon('share',17)}<span>Share build</span></button>`
 }
 function option(value,title,current){return `<option value="${value}"${value===current?' selected':''}>${title}</option>`}
 function select(key,title,all,current,first=''){
@@ -2692,6 +2954,7 @@ function body(){
  else if(isMG())mgPage()
  else if(page==='teams')teamPage()
  else if(isCurses())cursePage()
+ else if(page==='builder')buildPage()
  else traitsPage()
 }
 function route(){
@@ -2703,7 +2966,10 @@ function route(){
  rarity=rarityList.includes(params.get('rarity'))?params.get('rarity'):''
  damage=['Physical','Magical','True'].includes(params.get('type'))?params.get('type'):''
  onlySaved=false
- if(isMG()){
+ if(page==='builder'){
+   if(p||!build)build=buildFromParams(p,params)
+   if(pinnedBuild&&pinnedBuild.key!==computeBuild(build).key)pinnedBuild=null
+ }else if(isMG()){
    mgMode=modes.includes(p)?p:'all'
    mgView=q==='dps'?'dps':'tiers'
    mgRole=Object.hasOwn(mgRoles,params.get('role'))?params.get('role'):''
@@ -3051,6 +3317,479 @@ document.addEventListener('change',e=>{
 })
 
 ;
+// In-game Stat Index percentages, ordered from weakest to strongest within each grade.
+// Lower SPA is better. The displayed Damage rolls for A+ and S- overlap at 15.8–15.9%.
+const statIndex = [
+  {grade:'67',  odds:0.15, damage:[20,22],     spa:[-10,-12],   range:[10,12]},
+  {grade:'SSS', odds:0.8,  damage:[19.2,19.9], spa:[-9.6,-9.9], range:[9.6,9.9]},
+  {grade:'SS',  odds:1.05, damage:[18.5,19.1], spa:[-9.3,-9.5], range:[9.3,9.5]},
+  {grade:'S+',  odds:1.5,  damage:[17.8,18.4], spa:[-8.9,-9.2], range:[8.9,9.2]},
+  {grade:'S',   odds:2,    damage:[17,17.7],   spa:[-8.5,-8.8], range:[8.6,8.8]},
+  {grade:'S-',  odds:3,    damage:[15.8,16.9], spa:[-8,-8.4],   range:[7.9,8.5]},
+  {grade:'A+',  odds:3.5,  damage:[14.8,15.9], spa:[-7.3,-7.9], range:[7.3,7.8]},
+  {grade:'A',   odds:4,    damage:[12.5,14.7], spa:[-6.3,-7.2], range:[6.3,7.2]},
+  {grade:'A-',  odds:6,    damage:[10,12.4],   spa:[-5,-6.2],   range:[5,6.2]},
+  {grade:'B+',  odds:10,   damage:[6.5,9.9],   spa:[-3.4,-4.9], range:[3.4,4.9]},
+  {grade:'B',   odds:19,   damage:[3,6.4],     spa:[-1.7,-3.3], range:[1.7,3.3]},
+  {grade:'B-',  odds:17,   damage:[0,2.9],     spa:[0,-1.6],    range:[0,1.6]},
+  {grade:'C+',  odds:12,   damage:[-3,-0.1],   spa:[2,0.1],     range:[-2,-0.1]},
+  {grade:'C',   odds:9,    damage:[-5.9,-3.1], spa:[5,2.1],     range:[-5,-2.1]},
+  {grade:'C-',  odds:7,    damage:[-7.9,-6],   spa:[7,5.1],     range:[-7.5,-5.1]},
+  {grade:'F',   odds:4,    damage:[-10,-8],    spa:[10,7.1],    range:[-10,-7.6]}
+]
+
+;
+// Calculator state is independent of the rankings and upgrade tables.
+const buildStats=['damage','spa','range']
+const buildStatInfo={
+ damage:{title:'Damage',icon:'dps',min:-10,max:22},
+ spa:{title:'SPA',icon:'timer',min:-12,max:10},
+ range:{title:'Range',icon:'target',min:-10,max:12}
+}
+const bClamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
+const bNum=(n,lo,hi,fallback=lo,precision=0)=>{
+ if(n==null||n===''||!Number.isFinite(Number(n)))return fallback
+ return +bClamp(Number(n),lo,hi).toFixed(precision)
+}
+const bGrade=g=>statIndex.find(r=>r.grade===g)
+const bMatch=(key,n,preferred)=>{
+ const valid=row=>row&&n>=Math.min(...row[key])&&n<=Math.max(...row[key])
+ if(valid(bGrade(preferred)))return preferred
+ if(n===0)return ''
+ return statIndex.find(valid)?.grade||''
+}
+const bAttack=u=>!u.farm&&u.rows[0][2]>0
+const bKeys=u=>u.farm?[]:bAttack(u)?buildStats:['range']
+const bPair=u=>hasCurse(u)?cursePicks[u.id].slice(0,2):[]
+const bPercent=p=>1+p/100
+const bLevel=(d,l)=>d*1.0175**(l-50)
+const bTraits={
+ 'Cashback I':{refund:2},'Cashback II':{refund:4},'Cashback III':{refund:6},
+ 'Cooldown I':{cooldown:10},'Cooldown II':{cooldown:15},'Cooldown III':{cooldown:20},
+ 'Discount I':{discount:10},'Discount II':{discount:15},'Discount III':{discount:20},
+ 'Empower I':{buff:5},'Empower II':{buff:8},'Empower III':{buff:10},
+ 'Extension I':{duration:10},'Extension II':{duration:15},'Extension III':{duration:20},
+ 'Force I':{damage:10},'Force II':{damage:15},'Force III':{damage:20},
+ 'Haste I':{spa:-10},'Haste II':{spa:-15},'Haste III':{spa:-20},
+ 'Prosperity I':{income:10},'Prosperity II':{income:15},'Prosperity III':{income:20},
+ 'Scout I':{range:10},'Scout II':{range:15},'Scout III':{range:20},
+ 'Amplify':{buff:20},'Golden Touch':{income:25},'Bullseye':{range:35},'Wealth':{income:25},
+ 'Guardian':{health:1},'Regent':{duration:50},'Origin':{buff:50,duration:30},
+ 'Ether':{damage:125,spa:-5,range:10,dot:85,limit:2},
+ 'Meme God':{damage:300,spa:-5,range:5,limit:1},
+ 'Midas':{income:35,discount:7,refund:8}
+}
+const bConditions={
+ 'Knight':['Knights in range',0,2,0],
+ 'Emperor':['Other units in range',0,30,0],
+ 'Adaptation':['Wave stacks',0,10,0],
+ 'Ramp Up':['Wave stacks',0,10,0],
+ 'Business Man':['Completed waves',0,10,0],
+ 'Financier':['Wave number',1,999,1],
+ 'Head Start':['Wave since placement',1,999,1],
+ 'Stakeholder':['Payout number',1,999,1],
+ 'Encore':['Ability activation',1,999,1],
+ 'Momentum':['Units in range',0,30,0],
+ 'Rhythm':['Triggers this wave',0,2,0],
+ 'Investor':['Yen at wave start',0,100000000,0]
+}
+function buildFromParams(id,params=new URLSearchParams()){
+ const u=roster.find(u=>u.id===Number(id))||byId(18)
+ const get=k=>params.get(k)
+ const trait=traits.find(t=>t.name===get('trait'))?.name||''
+ const cond=bConditions[trait]
+ const b={
+  id:u.id,level:u.farm?1:bNum(get('level'),1,50,50),
+  step:bNum(get('up'),0,u.rows.length-1,u.rows.length-1),
+  trait,condition:cond?bNum(get('n'),cond[1],cond[2],cond[3]):0,
+  rolls:{},flat:bAttack(u)&&Number(get('base'))>0?bNum(get('base'),0.01,99999999,0,2):0,
+  curse:null
+ }
+ for(const k of bKeys(u)){
+   const s=buildStatInfo[k],value=bNum(get(k),s.min,s.max,0,1)
+   b.rolls[k]={grade:bMatch(k,value,get(k+'Grade')),value}
+ }
+ if(hasCurse(u)&&get('gain')){
+   const [gain,cost,bonus,loss]=get('gain').split(',')
+   if(bKeys(u).includes(gain)&&buildStats.includes(cost)&&gain!==cost){
+     b.curse={gain,cost,bonus:bNum(bonus,.1,99.9,10,1),loss:bNum(loss,.1,99.9,2,1)}
+   }
+ }
+ return b
+}
+function buildHash(b){
+ const p=new URLSearchParams()
+ if(b.level!==50&&!byId(b.id).farm)p.set('level',b.level)
+ if(b.step!==byId(b.id).rows.length-1)p.set('up',b.step)
+ if(b.trait)p.set('trait',b.trait)
+ if(bConditions[b.trait])p.set('n',b.condition)
+ if(b.flat)p.set('base',b.flat)
+ for(const [key,roll] of Object.entries(b.rolls)){
+   if(roll.value)p.set(key,roll.value)
+   if(roll.grade!==bMatch(key,roll.value,''))p.set(key+'Grade',roll.grade)
+ }
+ if(b.curse){
+   const {gain,cost,bonus,loss}=b.curse
+   p.set('gain',[gain,cost,bonus,loss].join(','))
+ }
+ return '#builder/'+b.id+(p.size?'?'+p:'')
+}
+function traitEffects(b,preRange){
+ const n=b.condition
+ switch(b.trait){
+ case 'Knight':return {damage:135,spa:-10,range:5*n,limit:2}
+ case 'Emperor':{
+   const double=b.id===9?2:1
+   return {damage:(150+(n<4?75:0))*double,spa:-(10+(n<4?10:0)+(preRange*.9<35?10:0))*double,range:-10,limit:1}
+ }
+ case 'Ramp Up':return {buff:n*2,duration:n}
+ case 'Business Man':return {income:n*3}
+ case 'Adaptation':return {damage:n*3,spa:-n,range:n*3,xp:50}
+ case 'Head Start':return {income:n<=3?50:0}
+ case 'Encore':return {buff:n%2===0?50:0}
+ case 'Financier':return {income:n%5===0?100:0}
+ case 'Momentum':return {duration:n>=3?25:0}
+ case 'Rhythm':return {cooldown:20*n}
+ case 'Investor':return {interest:Math.min(n*.05,5000)}
+ case 'Stakeholder':return {bank:n%3===0?.93:0}
+ default:return bTraits[b.trait]||{}
+ }
+}
+function computeBuild(b){
+ const u=byId(b.id),row=u.rows[b.step],atk=bAttack(u)
+ const base={
+   damage:atk?(b.flat||bLevel(row[1],b.level)):0,spa:row[2]||0,range:row[3]||0,
+   cap:u.cap,income:u.farm?row[1]:0,place:u.rows[0][0],
+   upgrades:u.rows.slice(1,b.step+1).reduce((sum,r)=>sum+r[0],0)
+ }
+ base.dps=base.spa?base.damage/base.spa:0
+ base.total=base.place+base.upgrades
+ base.slot=base.dps*base.cap
+ base.allIncome=base.income*base.cap
+ const c=b.curse,curse={damage:0,spa:0,range:0}
+ if(c&&!u.farm){
+   curse[c.gain]=c.bonus*(c.gain==='spa'?-1:1)
+   curse[c.cost]=c.loss*(c.cost==='spa'?1:-1)
+ }
+ const pre=k=>base[k]*bPercent(b.rolls[k]?.value||0)*bPercent(curse[k])
+ const effects=traitEffects(b,pre('range'))
+ const out={...base}
+ for(const k of buildStats)out[k]=pre(k)*bPercent(effects[k]||0)
+ out.dps=out.spa?out.damage/out.spa:0
+ out.cap=Math.min(u.cap,effects.limit||u.cap)
+ out.slot=out.dps*out.cap
+ out.upgrades=base.upgrades*bPercent(-(effects.discount||0))
+ out.total=base.place+out.upgrades
+ out.income=base.income*bPercent(effects.income||0)
+ if('bank' in effects)out.income=base.income*(.8+effects.bank)
+ out.allIncome=out.income*out.cap
+ const key=u.farm?'income':atk?'dps':'range'
+ return {u,b,base,out,effects,curse,key,estimated:atk&&b.level<50&&!b.flat}
+}
+
+;
+// The builder edits a single build. Its URL is also its share link.
+Object.assign(strokes,{
+ builder:'<path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
+ reset:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/>',
+ timer:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m7 0 1.5 1.5M12 10v4l3 1"/>',
+ pinBuild:'<path d="m14 3 7 7-3 1-4 5v3l-9-9h3l5-4zM3 21l6.5-6.5"/>'
+})
+const bFmt=(v,digits=2)=>v.toLocaleString('en-US',{maximumFractionDigits:digits})
+const bSign=n=>(n>0?'+':n<0?'−':'')+bFmt(Math.abs(n),1)+'%'
+const bMoney=v=>'¥'+bFmt(v)
+const bLabel={damage:'Damage',spa:'SPA',range:'Range',dps:'Raw DPS',slot:'DPS at cap',income:'Yen per wave',allIncome:'Yen at cap',cap:'Placements',place:'Deploy cost',upgrades:'Upgrades',total:'Total cost'}
+const bDisplay=(key,n)=>['place','upgrades','total','income','allIncome'].includes(key)?bMoney(n):key==='spa'?bFmt(n,4)+'s':key==='range'?bFmt(n,3):bFmt(n)
+const bField=(name,label,value,min,max,step=1,extra='')=>`<input type="number" data-field="${name}" aria-label="${label}" inputmode="${step===1?'numeric':'decimal'}" min="${min}" max="${max}" step="${step}" value="${value}" ${extra}>`
+const bSelect=(name,label,content,cls='')=>`<span class="buildSelect ${cls}"><select data-field="${name}" aria-label="${label}">${content}</select>${icon('down',16)}</span>`
+const bOption=(v,title,chosen)=>option(String(v),title,String(chosen))
+const bInput=name=>$('#builder [data-field="'+name+'"]')
+const bTier=grade=>!grade?'none':grade==='67'||grade[0]==='S'?'s':grade[0].toLowerCase()
+const bPairLabel=(g,c)=>curseStats[g].bonus+' / '+curseStats[c].cost
+const bChoices=[...roster].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}))
+const bTraitChoices=['Mythical','Legendary','Epic','Rare']
+let build=null,pinnedBuild=null
+function buildPage(){
+ const b=build,u=byId(b.id)
+ const unitOptions=bChoices.map(unit=>bOption(unit.id,unit.name,b.id)).join('')
+ const levels=u.rows.map((r,i)=>bOption(i,(i?'Upgrade '+i:'Base')+(i===u.rows.length-1?' · Max':'')+'   ·   '+yen(r[0]),b.step)).join('')
+ $('#content').innerHTML=`<div id="builder">
+ <div class="miniBuild" id="quickStats"></div>
+ <div class="buildControls">
+ <section class="panel buildUnit">
+ <div class="unitPicker">${portrait(u)}
+ <div class="buildName"><div class="eyebrow ${u.rarity}">${u.rarity}</div>
+ <h2>${u.name}</h2><small>${u.farm?'Farm':u.type} · ${u.element}</small></div>
+ <div class="unitSwitch">Change<span> unit</span>${icon('down',16)}</div>
+ <select data-field="id" aria-label="Choose unit">${unitOptions}</select></div>
+ <div class="levelRow">
+ <div class="levelBox"><label for="levelSlider">Unit level</label>
+ ${u.farm?'<div class="lockedLevel">1 <span>Farm stats</span></div>':`<div class="bLevel"><input id="levelSlider" aria-label="Unit level slider" data-field="levelSlider" type="range" min="1" max="50" value="${b.level}">${bField('level','Unit level',b.level,1,50)}</div>`}</div>
+ <div><span class="bCaption">In-match upgrade</span>${bSelect('step','In-match upgrade',levels)}</div></div>
+ <div id="levelHint"></div>
+ <div id="traitControl"></div>
+ </section>
+ ${u.farm?'':`<section class="panel rollPanel">
+ <div class="bHeading"><h2>${icon('builder')}Stat rolls</h2>
+ <div class="rollActions"><button data-b="max">${icon('mg',16)}Max rolls</button><button data-b="index">${icon('list',16)}Stat index</button></div></div>
+ <div id="rollRows">${bKeys(u).map(k=>`<div class="bRoll" id="roll-${k}"></div>`).join('')}</div>
+ </section><section class="panel" id="curseControl"></section>`}
+ </div>
+ <div class="buildReadout">
+ <section class="panel buildOutput" id="liveBuild" aria-label="Calculated stats"></section>
+ <details class="buildHelp" id="buildHelp"><summary>${icon('info',17)}Calculation details ${icon('down',17)}</summary><div id="buildNotes"></div></details>
+ </div></div>`
+ renderTrait()
+ if(!u.farm){
+   bKeys(u).forEach(renderRoll)
+   renderCurse()
+ }
+ updateBuild()
+}
+function renderTrait(){
+ const b=build,u=byId(b.id),t=traitMap[b.trait],extra=bConditions[b.trait]
+ const items=bOption('','No trait',b.trait)+bTraitChoices.map(group=>`<optgroup label="${group}">${traits.filter(item=>item.rarity===group).sort((a,b)=>a.name.localeCompare(b.name)).map(item=>bOption(item.name,item.name,b.trait)).join('')}</optgroup>`).join('')
+ $('#traitControl').innerHTML=`<div class="bHeading"><h2>${icon('gem')}Trait</h2>
+ ${b.trait===u.trait?`<span class="chosenRec">${icon('tick',16)}Recommended</span>`:`<button data-b="recommendTrait" aria-label="Use recommended trait ${u.trait}">Use ${traitTag(u.trait)}</button>`}</div>
+ <div class="traitPicker">${t?traitTag(t.name):`<span class="blankTrait">${icon('gem',19)}No trait</span>`}
+ ${t?`<small>${t.rarity}</small>`:''}${icon('down',16)}<select data-field="trait" aria-label="Trait">${items}</select></div>
+ ${t?`<p class="bDescription">${t.desc}</p>`:''}
+ ${extra?`<label class="traitCondition">${extra[0]}${bField('condition',extra[0],b.condition,extra[1],extra[2])}</label>`:''}`
+}
+function renderRoll(k){
+ const {title,icon:ic,min,max}=buildStatInfo[k],{grade,value}=build.rolls[k]
+ const row=bGrade(grade),ends=row?.[k]||[min,max]
+ const items=bOption('','None',grade)+statIndex.map(r=>bOption(r.grade,r.grade,grade)).join('')
+ $('#roll-'+k).innerHTML=`<span class="rollName">${icon(ic,18)}${title}</span>
+ ${bSelect('grade-'+k,title+' grade',items,'gradePick tier-'+bTier(grade))}
+ <div class="rollTrack"><input type="range" data-field="slide-${k}" min="${Math.min(...ends)}" max="${Math.max(...ends)}" step="0.1" value="${value}" aria-label="${title} roll slider" ${k==='spa'?'dir="rtl"':''}>
+ <small>${row?`${bSign(ends[0])} to ${bSign(ends[1])} <span>· ${row.odds}% odds</span>`:'Choose grade or enter %'}</small></div>
+ <span class="percentField">${bField('val-'+k,title+' roll percent',value,min,max,.1)}<span>%</span></span>`
+}
+function renderCurse(){
+ const c=build.curse,u=byId(build.id),[g,l]=bPair(u)
+ const choices=bKeys(u).flatMap(a=>buildStats.filter(b=>b!==a).map(b=>[a,b]))
+ const options=bOption('','No curse',c?'on':'')+choices.map(([a,b])=>bOption(a+'/'+b,bPairLabel(a,b),c?c.gain+'/'+c.cost:'')).join('')
+ $('#curseControl').innerHTML=`<div class="bHeading"><h2>${icon('curse')}Curse</h2>
+ ${c&&c.gain===g&&c.cost===l?`<span class="chosenRec">${icon('tick',16)}Recommended pair</span>`:`<button data-b="recommendCurse">Use ${bPairLabel(g,l)}</button>`}</div>
+ ${bSelect('pair','Curse bonus and penalty',options)}
+ ${c?`<div class="curseFields">${[['bonus',c.gain],['loss',c.cost]].map(([type,k])=>`<label>${curseTag(k,type==='bonus')}<span class="percentField">${bField(type,type==='bonus'?'Curse bonus magnitude':'Curse penalty magnitude',c[type],.1,99.9,.1)}<span>%</span></span></label>`).join('')}</div>
+ <p class="bDescription">Enter both amounts as positive numbers. The signs apply automatically. The starting values are examples, and the calculator doesn’t check in-game roll limits.</p>`:'<p class="bDescription">Choose a bonus and a penalty, then enter your roll.</p>'}`
+}
+function bStatIndex(){
+ const keys=bKeys(byId(build.id))
+ dialogPage='stat-index'
+ modal.className='statIndex'
+ modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Stat index</h2>${btnClose}</div>
+ <p>Choose a grade to apply its best roll, then adjust the percentage. Lower SPA means faster attacks.${keys.length===1?' Only range applies to this unit.':''}</p>
+ <div class="statBook"><div class="indexRow indexHead"><span>Grade</span>${buildStats.map(k=>`<span>${buildStatInfo[k].title}</span>`).join('')}<span>Odds</span></div>
+ ${statIndex.map(row=>`<div class="indexRow">
+ <b class="tier-${bTier(row.grade)}">${row.grade}</b>${buildStats.map(k=>`<button data-grade-pick="${k}" data-g="${row.grade}" aria-label="${buildStatInfo[k].title} grade ${row.grade}, ${bSign(row[k][0])} to ${bSign(row[k][1])}" ${keys.includes(k)?'':'disabled'} aria-pressed="${build.rolls[k]?.grade===row.grade}">${bSign(row[k][0])}<i> to </i>${bSign(row[k][1])}</button>`).join('')}
+ <span>${row.odds}%</span></div>`).join('')}</div>
+ <p>Base odds from the in-game Stat Index. Worthiness favors higher grades. A+ and S− both list 15.8–15.9% damage.</p>`
+ modal.showModal()
+ modal.scrollTop=0
+}
+function bModifiers(s){
+ const e=s.effects
+ const values=[['buff','Buff strength'],['duration','Buff duration'],['cooldown','Ability cooldown'],['dot','DoT bonus'],['xp','XP'],['health','Base health'],['refund','Wave cashback'],['interest','Wave interest']]
+ return values.filter(([key])=>key in e).map(([key,label])=>[label,key==='interest'?bMoney(e[key]):key==='health'?'+1':bSign(e[key]*(key==='cooldown'?-1:1))])
+}
+function bMetricList(primary){
+ return primary==='income'?['income','cap','allIncome','place','upgrades','total']:primary==='range'?['range','cap','place','upgrades','total']:['damage','spa','range','dps','cap','slot','place','upgrades','total']
+}
+function bTone(key,value,ref){
+ if(value===ref)return ''
+ return (value>ref)!==['spa','place','upgrades','total'].includes(key)?'up':'down'
+}
+function bProject(s){
+ const {u,b,key,base,out,estimated}=s
+ const pinned=pinnedBuild&&pinnedBuild.key===key?pinnedBuild:null
+ const ref=pinned?pinned.out:base
+ const delta=(out[key]/ref[key]-1)*100
+ const value=bDisplay(key,out[key]),headline=key==='dps'?'Raw DPS per unit':key==='income'?'Yen per wave':'Support range'
+ const more=bModifiers(s)
+ const info=key==='income'?'Per copy before challenges, random payouts or other units.':key==='range'?'Dancing Girl has no direct attack. Range affects Hype Squad.':'Raw DPS excludes abilities, damage over time and team buffs.'
+ const stamp=v=>`${v.u.short} · Lv ${v.b.level} · ${v.b.step?'U'+v.b.step:'Base'}${v.b.trait?' · '+v.b.trait:''}`
+ $('#liveBuild').innerHTML=`<div class="bHeading"><h2>${icon('bolt',19)}Build stats</h2>
+ <button data-b="pin" aria-pressed="${!!pinned}">${icon(pinned?'close':'pinBuild',16)}${pinned?'Unpin':'Pin build'}</button></div>
+ <div class="bigStat" aria-live="polite" aria-atomic="true">
+ <span>${headline}${estimated?' · Estimate':''}</span>
+ <div><strong>${value}</strong>${Math.abs(delta)>=.05?`<b class="${bTone(key,out[key],ref[key])}">${bSign(delta)}</b>`:''}</div>
+ <small>${pinned?'vs. pinned build':b.step===0?'At placement':'At upgrade '+b.step} · Lv ${b.level}${b.flat?' · Custom damage':''}</small></div>
+ ${pinned?`<div class="bPinned">${icon('pinBuild',15)}<span>${stamp(pinned)}</span><button data-b="restore">Restore</button></div>`:''}
+ <div class="resultTable"><div class="resultLine resultHead"><span>Stat</span><span>${pinned?'Pinned':'Unmodified'}</span><span>Build</span></div>
+ ${bMetricList(key).map(k=>`<div class="resultLine ${k==='place'?'breakLine':''}" data-metric="${k}">
+ <span>${buildStatInfo[k]?icon(buildStatInfo[k].icon,16):''}${bLabel[k]}</span>
+ <span>${bDisplay(k,ref[k])}</span><b class="${bTone(k,out[k],ref[k])}">${bDisplay(k,out[k])}</b></div>`).join('')}</div>
+ ${more.length?`<div class="bOther">${more.map(([label,v])=>`<div><span>${label}</span><b>${v}</b></div>`).join('')}</div>`:''}
+ <p class="bDescription">${info}${estimated?' Damage assumes 1.75% growth per level.':''}${!pinned?' Pin this build to compare changes.':''}</p>`
+ $('#quickStats').innerHTML=`<button data-b="results" aria-label="View calculated stats">${(key==='income'?['income','allIncome','total']:key==='range'?['range','total']:['dps','damage','spa','range']).map(k=>`<span>${bLabel[k]}<b>${bDisplay(k,out[k])}</b></span>`).join('')}${icon('down',16)}</button>`
+}
+function bNotes(s){
+ const {u,b,effects,base,curse}=s
+ const parts=bKeys(u).map(k=>[buildStatInfo[k].title,bDisplay(k,base[k]),bSign(b.rolls[k].value),bSign(effects[k]||0),bSign(curse[k])])
+ $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
+ <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
+ ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
+ ${bAttack(u)?`<p>Level 50 uses rounded in-game wiki values. Lower levels assume 1.75% growth per level. Only damage scales. Enter unmodified damage for this level and upgrade to override the estimate.</p>
+ <p>Raw DPS divides damage by seconds per attack. DPS at cap assumes every allowed copy is attacking the same enemy. Results use full precision before rounding.</p>`:''}
+ ${u.farm?'<p>The farm table uses level 1 payouts at each upgrade. Income at cap assumes every permitted copy pays out. Interest and refunds stay separate from income.</p>':''}
+ <p>Upgrade discounts exclude placement. Total cost covers one copy through the selected upgrade. Conditional effects use the settings above.</p>
+ ${b.trait==='Emperor'?`<p>The range check uses the final range after Emperor’s penalty. ${b.id===9?'Homelander doubles the damage and SPA bonuses, with the normal range penalty.':''}</p>`:''}
+ ${b.trait==='Stakeholder'?'<p>This example holds income constant. It sets aside 20% each wave and pays the last three deposits with a 55% bonus on every third wave.</p>':''}
+ ${b.trait==='Meme God'?'<p>The unspecified extra passive is excluded.</p>':''}
+ <p>Support and ability modifiers apply only to matching effects. The builder shows their percentages separately.</p>`
+}
+function bLevelHint(){
+ const u=byId(build.id)
+ if(!bAttack(u))return
+ $('#levelHint').innerHTML=`<div class="bBase"><span id="bLevelText"></span>
+ <button data-b="custom" aria-expanded="${!!build.flat}">${build.flat?'Use estimate':'Enter damage'}</button></div>
+ <div id="baseField" ${build.flat?'':'hidden'}><label>Unmodified damage ${bField('flat','Unmodified damage',build.flat||'',.01,99999999,.01)}</label>
+ <p class="bDescription">Use damage before traits, rolls and curses at this level and upgrade. Changing either clears this value.</p></div>`
+}
+function updateBuild(){
+ const s=computeBuild(build)
+ for(const slider of document.querySelectorAll('#builder input[type=range]')){
+   const fraction=(slider.value-slider.min)/(slider.max-slider.min||1)
+   slider.style.setProperty('--pct',100*(slider.dir==='rtl'?1-fraction:fraction)+'%')
+ }
+ if(bAttack(s.u)){
+   if(!$('#bLevelText'))bLevelHint()
+   $('#bLevelText').textContent=`${build.flat?'Custom':s.estimated?'Estimated':'Wiki'} damage · ${bFmt(s.base.damage)}`
+   const override=$('#baseField:not([hidden])')
+   $('[data-b="custom"]').textContent=override?(s.b.level===50?'Use wiki':'Use estimate'):'Enter damage'
+ }
+ bProject(s)
+ bNotes(s)
+ syncAddress()
+}
+function bApplyGrade(k,g){
+ const next=bGrade(g)
+ build.rolls[k]={grade:g,value:next?next[k][1]:0}
+ renderRoll(k)
+}
+function bPickTrait(name){
+ build.trait=name
+ build.condition=bConditions[name]?.[3]||0
+ renderTrait()
+ updateBuild()
+}
+function bPickCurse(pair){
+ const prev=build.curse
+ build.curse=pair?{gain:pair[0],cost:pair[1],bonus:prev?.bonus||10,loss:prev?.loss||2}:null
+ renderCurse()
+ updateBuild()
+}
+function bSwitch(next){
+ if(pinnedBuild&&pinnedBuild.key!==computeBuild(next).key)pinnedBuild=null
+ build=next
+ buildPage()
+}
+function bGo(id){
+ const params=new URLSearchParams()
+ if(isMG())params.set('trait','Meme God')
+ const next=buildFromParams(id,params)
+ if(isCurses()&&hasCurse(byId(id))){
+   const [gain,cost]=bPair(byId(id))
+   next.curse={gain,cost,bonus:10,loss:2}
+ }
+ const hash=buildHash(next)
+ for(const d of [detail,modal])if(d.open)d.close()
+ if(hash===location.hash)route()
+ else location.hash=hash
+}
+function bHandleInput(el,final){
+ const name=el.dataset.field
+ if(!name||!el.closest('#builder'))return
+ const [field,k]=name.split('-'),v=el.value
+ if(el.tagName==='SELECT'){
+   if(!final)return
+   if(field==='id')bSwitch(buildFromParams(v))
+   else if(field==='step'){
+     build.step=+v;build.flat=0;bLevelHint();updateBuild()
+   }else if(field==='trait')bPickTrait(v)
+   else if(field==='pair')bPickCurse(v?v.split('/'):null)
+   else if(field==='grade'){bApplyGrade(k,v);updateBuild()}
+   bInput(name)?.focus({preventScroll:true})
+   return
+ }
+ if(!final&&(v===''||!el.validity.valid))return
+ const precision=el.step==='0.1'?1:el.step==='0.01'?2:0
+ const n=bNum(v,+el.min,+el.max,Math.max(+el.min,0),precision)
+ if(final)el.value=n
+ if(field==='level'||field==='levelSlider'){
+   if(build.level===n)return
+   build.level=n;build.flat=0
+   bInput('level').value=bInput('levelSlider').value=n
+   bLevelHint()
+ }else if(field==='flat'){
+   if(v===''){build.flat=0;el.value=''}else build.flat=n
+ }else if(field==='condition')build.condition=n
+ else if(field==='bonus'||field==='loss')build.curse[field]=n
+ else if(field==='slide'||field==='val'){
+   const r=build.rolls[k]
+   const last=r.grade
+   r.value=n
+   r.grade=bMatch(k,n,r.grade)
+   if(field==='slide')bInput('val-'+k).value=n
+   if(r.grade!==last||field==='val'){
+     const row=bGrade(r.grade),bounds=row?.[k]||[buildStatInfo[k].min,buildStatInfo[k].max]
+     const picker=bInput('grade-'+k),slider=bInput('slide-'+k)
+     picker.value=r.grade;picker.parentNode.className='buildSelect gradePick tier-'+bTier(r.grade)
+     // A drag that starts without a grade can traverse the whole stat index.
+     if(field==='val'){
+       slider.min=Math.min(...bounds);slider.max=Math.max(...bounds)
+       slider.value=n
+     }
+     slider.nextElementSibling.innerHTML=row?`${bSign(bounds[0])} to ${bSign(bounds[1])} <span>· ${row.odds}% odds</span>`:'Choose grade or enter %'
+   }
+ }
+ updateBuild()
+}
+document.addEventListener('change',e=>bHandleInput(e.target,true))
+document.addEventListener('input',e=>bHandleInput(e.target,false))
+document.addEventListener('focusout',e=>{
+ if(e.target.matches?.('#builder input[type=number]')&&(e.target.value===''||!e.target.validity.valid))bHandleInput(e.target,true)
+})
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ const {openBuilder,b:act,gradePick,g}=btn.dataset
+ if(openBuilder){bGo(+openBuilder);return}
+ if(page!=='builder')return
+ const u=byId(build.id)
+ if(gradePick){
+   bApplyGrade(gradePick,g);modal.close();updateBuild()
+   bInput('val-'+gradePick).focus({preventScroll:true})
+ }
+ if(act==='reset'){pinnedBuild=null;bSwitch(buildFromParams(build.id))}
+ if(act==='max'){bKeys(u).forEach(k=>bApplyGrade(k,'67'));updateBuild()}
+ if(act==='index')bStatIndex()
+ if(act==='recommendTrait'){bPickTrait(u.trait);bInput('trait').focus({preventScroll:true})}
+ if(act==='recommendCurse'){bPickCurse(bPair(u));bInput('pair').focus({preventScroll:true})}
+ if(act==='pin'){
+   pinnedBuild=pinnedBuild?null:computeBuild(JSON.parse(JSON.stringify(build)))
+   updateBuild();$('[data-b="pin"]').focus({preventScroll:true})
+ }
+ if(act==='restore'&&pinnedBuild){
+   const b=pinnedBuild.b
+   pinnedBuild=null;bSwitch(b)
+ }
+ if(act==='results')$('#liveBuild').scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'})
+ if(act==='custom'){
+   const field=$('#baseField')
+   field.hidden=!field.hidden
+   btn.setAttribute('aria-expanded',!field.hidden)
+   if(field.hidden){build.flat=0;bInput('flat').value=''}
+   else {bInput('flat').placeholder=bFmt(computeBuild(build).base.damage);bInput('flat').focus()}
+   updateBuild()
+ }
+})
+
+
+;
 // The comparison uses the same upgrade rows and trait math as the board.
 function openCompare(firstId) {
   const boosted = isMG()
@@ -3305,6 +4044,10 @@ let tableView=false,sortKey='',sortAsc=false,detailGroup=[],shareURL='',posterUR
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
 const viewIsTable=()=>isMG()?mgView==='dps':page==='tiers'&&tableView
 function viewAddress(unit,sharing=false){
+ if(page==='builder'&&build){
+   if(unit)return '#tiers?unit='+unit
+   return buildHash(build)
+ }
  const options=new URLSearchParams()
  let hash='#'+page
  if(page==='tiers'){
@@ -3408,7 +4151,7 @@ function addDetailTools(id){
  if(!detailGroup.includes(id))detailGroup=(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).map(u=>u.id)
  const index=detailGroup.indexOf(id)
  const arrows=detailGroup.length>1?`<div class="unitStep"><button data-step="-1" aria-label="Previous unit" title="Previous unit (←)">${icon('arrow',17)}</button><span>${index+1} / ${detailGroup.length}</span><button data-step="1" aria-label="Next unit" title="Next unit (→)">${icon('arrow',17)}</button></div>`:''
- detail.querySelector('.unitHeader').insertAdjacentHTML('afterend',`<div class="detailTools"><button data-compare="${id}">${icon('compare',17)}Compare</button><button data-unit-link="${id}" title="Copy unit link" aria-label="Copy unit link">${icon('chain',17)}<span>Copy link</span></button>${arrows}</div>`)
+ detail.querySelector('.unitHeader').insertAdjacentHTML('afterend',`<div class="detailTools"><button data-open-builder="${id}" aria-label="Open in unit builder">${icon('builder',17)}Build</button><button data-compare="${id}" aria-label="Compare units">${icon('compare',17)}<span>Compare</span></button><button data-unit-link="${id}" title="Copy unit link" aria-label="Copy unit link">${icon('chain',17)}<span>Copy link</span></button>${arrows}</div>`)
 }
 function nextDetail(by){
  if(detailGroup.length<2)return
@@ -3463,11 +4206,11 @@ async function shareView(){
  clearPoster()
  const job=posterJob
  const canSave=!!$('#rows .tier')
- const label=isCurses()?['Curse guide',curseStats[curseFocus]?.bonus,roles[curseRole]].filter(Boolean).join(' · '):page==='teams'?(waves[strategy]||roles[strategy])+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
+ const label=page==='builder'?[byId(build.id).name,'Lv '+build.level,build.step?'Upgrade '+build.step:'Base',build.trait].filter(Boolean).join(' · '):isCurses()?['Curse guide',curseStats[curseFocus]?.bonus,roles[curseRole]].filter(Boolean).join(' · '):page==='teams'?(waves[strategy]||roles[strategy])+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
  shareURL=publicLink()
  modal.className='shareDialog'
  dialogPage='share'
- modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Share ${isCurses()?'curses':page==='teams'?'team':page==='traits'?'traits':viewIsTable()?'stats':'tier list'}</h2>${btnClose}</div>
+ modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">Share ${page==='builder'?'build':isCurses()?'curses':page==='teams'?'team':page==='traits'?'traits':viewIsTable()?'stats':'tier list'}</h2>${btnClose}</div>
  <div class="shareTitle">${icon('layers',19)}${label}</div>
  ${canSave?'<div class="posterPreview" aria-live="polite">Preparing image…</div>':''}
  ${(page==='tiers'||isMG())&&onlySaved?'<p class="privateNote">The link opens the full selection without your bookmarks. The image shows your saved picks.</p>':''}
