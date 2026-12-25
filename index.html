@@ -1266,6 +1266,30 @@ dialog::backdrop{background:#030307bf;backdrop-filter:blur(4px)}
 }
 @media(prefers-reduced-motion:reduce){.cards .tile:hover .portrait,.lineup button:hover .portrait{transform:none}}
 
+/* c00lkid's command menu */
+.haxor{margin:16px 0;color:#e7edf0;background:#10181c;border:1px solid #38635b;border-radius:12px;overflow:hidden;overflow-wrap:anywhere}
+.haxor details,.haxor dl,.haxor dd{margin:0}
+.haxor summary{background:linear-gradient(110deg,#1c413d,#19252e);border-radius:0;padding:13px 15px;color:#b4f9dc;gap:6px;font-weight:840;letter-spacing:.045em;font-size:.93rem;text-transform:uppercase}
+.haxor summary:hover{background:#24463e}
+.haxor summary:focus-visible{outline-offset:-3px}
+.hxBody{padding:0 15px 14px}
+.hxLabel{margin:16px 0 6px;color:#85e6be;font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.hxBody dl>div{display:grid;grid-template-columns:10.8em 1fr;gap:10px;padding:10px 0;border-top:1px solid #2a3a40;line-height:1.45;font-size:.88rem}
+.hxBody dt{font-family:Consolas,monospace;font-size:.94rem;letter-spacing:.015em;font-weight:bold;color:#faf0cb}
+.hxBody dl:last-of-type dt{color:#ffacaf}
+.hxBody dd{color:#e4e8f1}
+.haxor .hxBody p,.haxor .hxPreview small{display:block;margin:0;color:#bec9d3;font-size:.81rem;line-height:1.55}
+.hxPreview{padding:12px 15px;background:#18232b;border-top:1px solid #30444b}
+.hxPreview>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:4px;font-size:.92rem}
+.hxPreview b{font-size:1.16rem;color:#87efce;font-weight:850;font-variant-numeric:tabular-nums}
+#builder .hxBody dl>div{grid-template-columns:1fr;gap:3px}
+@media(max-width:570px){
+ .hxBody dl>div{grid-template-columns:1fr;gap:3px}
+ .haxor summary{font-size:.84rem}
+ .hxPreview,.haxor summary{padding:11px 12px}
+ .hxBody{padding:0 12px 12px}
+}
+
 </style>
 </head>
 <body>
@@ -1359,10 +1383,10 @@ const idsByRole={
   inf:[[21,8],[20],[35,32]]
  },
  cc:{
-  all:[[21,34,1,5],[22,10,33],[30,3],[47,32]],
-  '15':[[34,21],[5,22,1,33],[10,30,3],[47],[32]],
-  '20':[[21,34,1,5],[22,10,33],[30,3],[47,32]],
-  inf:[[1,21,10,22,5],[34,33,3],[30],[47,32]]
+  all:[[21,34,1,5],[3,22,10,33],[30],[47,32]],
+  '15':[[34,21],[5,22,1,33,3],[10,30],[47],[32]],
+  '20':[[21,34,1,5],[3,22,10,33],[30],[47,32]],
+  inf:[[1,21,10,22,5],[3,34,33],[30],[47,32]]
  },
  farm:{all:[[46,47]],'15':[[46],[47]],'20':[[46,47]],inf:[[47],[46]]}
 }
@@ -1373,7 +1397,7 @@ const roles={dps:'DPS',buff:'Buffers',debuff:'Debuffers',cc:'Crowd Control',farm
 const reasons={
  dps:{
   1:'From upgrade 4, Red hits in a size 6 line for 10% extra damage. Blue splits the attack into two hits in a size 5 circle and adds 10% range. Black Flash can refresh attacks, and ten charges unlock a map-wide nuke.',
-  3:'Kills and assists earn +1% damage each up to +50%. BloodLust Rush covers the whole area from U8. The ¥3,150 placement and late Full AoE make him a slower start in 15 waves.',
+  3:'Kills and assists give +1% damage each up to +50%. He gets Full AoE at U8 and a 250% nuke after spending 100 Misfortune at U9. The ¥3,150 opening cost and late upgrades slow him down in 15 waves.',
   5:'Giga Impact reaches the full area from upgrade 6. Both copies can cover groups and keep enemies nearby with a permanent slow. Mogger gives no direct damage bonus.',
   
   8:'At upgrade 6, La Pasion changes from a narrow line to Full AoE. Butcher can spread Slash throughout his range with both copies. A Slashed death nearby cuts SPA by 15% for six seconds and enables Rupture.',
@@ -1418,7 +1442,7 @@ const reasons={
  },
  cc:{
   1:'Domain freezes enemies and holds spawns for 6.65s across the map. Plan for a 5.35s windup and 180s cooldown. Other attackers must cover the freeze.',
-  3:'Every fifth attack stuns for two seconds. At upgrade 8 it reaches the full area. Even with three hits, max upgrade takes 39.5s between triggers before speed buffs.',
+  3:'At U9, /STUN stops enemies in range for 10s at a cost of 10 Misfortune. That late unlock and the need for kills or assists limit its reliability. His separate 2s stun triggers every fifth attack.',
   5:'At upgrade 6, Full AoE lets Chad apply his permanent slow across the whole area. Multiple copies can catch fresh groups. The slow percentage is unknown.',
   10:'Close enemies can be slowed by up to 35% once he has enough Devour stacks. Distance and competition for kills limit the effect.',
   21:'Upgrade 1 gives the fastest attempts at 4.8s each. Max upgrade covers the whole area. At ten charges the next attack stuns enemies in range for two seconds and raises the stun chance cap to 60%.',
@@ -1452,7 +1476,7 @@ const strategies={
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
   'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
-  'Place Raga early for his wave bonus. Put c00lkid where he can hit the same enemies and still earn Misfortune when another unit finishes them.',
+  'Place Raga early for his wave bonus. Let c00lkid assist on the same targets. At U9, save 10 Misfortune for /STUN and time it outside Gowjo’s freeze.',
   'Save ten Black Flash charges for Hollow Nuke against a full wave. Time Domain so your other carries can attack throughout its 6.65s freeze.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies hitting his recent targets gain ten seconds of Tempo.',
@@ -1474,7 +1498,7 @@ const flexText={
  inf:'Eight eliminations give Speed 280 Aura if he stays active. He starts gaining subscribers at 250. Each reset raises his cap by 50.',
  buff:'Lazybones doubles positive stage bonuses for every player.',
  debuff:'Doom can cancel death blasts and help listed allies gain a stack on a Mana Fissure kill.',
- cc:'Put Chad near the entrance to slow enemies permanently on contact.'
+ cc:'Chad slows enemies permanently on contact. For a 10s stun instead, swap in c00lkid and save 10 Misfortune for /STUN at U9.'
 }
 const farmAdvice=[
  'Once the opening is safe, place Mr. B.E.S.T for ¥550 per copy. At upgrade 2 the pair earns ¥5,500 per wave. Take the timed challenge every third wave. The last upgrade needs six payouts to break even.',
@@ -1482,7 +1506,7 @@ const farmAdvice=[
  'Build two Mr. B.E.S.T copies to upgrade 2, then add Hakuro near them. A 333 roll boosts nearby farms on the next wave. Together the maxed farms earn ¥16,000 per wave before bonuses.'
 ]
 const teamIds=(m,f)=>[...strategies[m].core,...(f===2?[46,47]:[strategies[m].flex,46+f])]
-const roleLabels={1:'Nuke & freeze',3:'Slash carry',5:'Permanent slow',6:'Global buffs',8:'Rupture',10:'Scaling slow',12:'True damage',14:'Aura scaling',16:'Early carry',20:'Mana Fissure',21:'Stun & Shock',22:'Teleport',23:'JJK buffs',25:'Double burn',27:'Boss damage',29:'Tempo',30:'Physical buffs',32:'Hex',34:'Stun',35:'Resistance cut',46:'Fast income',47:'Late income'}
+const roleLabels={1:'Nuke & freeze',3:'Slash & stun',5:'Permanent slow',6:'Global buffs',8:'Rupture',10:'Scaling slow',12:'True damage',14:'Aura scaling',16:'Early carry',20:'Mana Fissure',21:'Stun & Shock',22:'Teleport',23:'JJK buffs',25:'Double burn',27:'Boss damage',29:'Tempo',30:'Physical buffs',32:'Hex',34:'Stun',35:'Resistance cut',46:'Fast income',47:'Late income'}
 for (let u of roster){
   u.short=shortNames[u.id]||u.name.split(' (')[0]
   u.roles=Object.keys(roles).filter(r=>idsByRole[r].all.flat().includes(u.id))
@@ -1499,7 +1523,7 @@ const mgRanks={
 }
 const mgReasons={
  1:'Gowjo already has one placement. Black Flash and Hollow Nuke scale with his damage, and Domain buys time for the other five slots. He stops attacking during the freeze.',
- 3:'He keeps his one placement. At 50 Misfortune stacks he deals about 43,491 DPS with Meme God before Slash. His three hits at max split one attack across his full range.',
+ 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. Slash and the nuke add separate damage. His three hits at max share one attack.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
  
  8:'La Pasion at U6 lets one copy spread Slash across his full range. A Slashed death nearby enables Rupture for physical teams.',
@@ -1743,6 +1767,7 @@ function mgPanel(u){
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
  <p class="tip">${mgReasons[u.id]}</p>
  ${attackProfile(u)}
+ ${haxorPanel(u,s.damage)}
  ${cursePanel(u)}
  <p class="dim">${comparison}</p>
  <details><summary>Meme God upgrades · Lv 50 ${icon('down',18)}</summary><div class="overflow">
@@ -1758,6 +1783,36 @@ function mgPanel(u){
 let traitTab='picks',traitQuery='',traitFilter='',activeUnit=null,dialogPage=''
 const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
+// Panel 1337 spends Misfortune independently of the Builder's damage-bonus slider.
+const haxorCommands=[
+ ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage.'],
+ ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
+ ['/STUN','Stuns enemies in range for 10 seconds.'],
+ ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds.'],
+ ['ROOT ENEMY = NIL','After spending 100 Misfortune, trigger a nuke for 250% of his damage. The spending requirement doubles with each use.']
+]
+function haxorPanel(u,damage){
+ if(u.id!==3)return ''
+ const live=damage==null
+ const row=([command,description])=>`<div><dt>${command}</dt><dd>${description}</dd></div>`
+ return `<section class="haxor">
+   <details${live?'':' open'}>
+    <summary><span>Haxor Panel 1337</span>${icon('down',18)}</summary>
+    <div class="hxBody">
+     <div class="hxLabel">10 Misfortune each</div>
+     <dl>${haxorCommands.slice(0,4).map(row).join('')}</dl>
+     <div class="hxLabel">Spend to unlock</div>
+     <dl>${row(haxorCommands[4])}</dl>
+     <p>The first nuke takes 10 command uses. The next spending thresholds are 200 and 400 Misfortune. Auto-use carries over between rounds.</p>
+    </div>
+   </details>
+   <div class="hxPreview">${live?'':haxorPreview(damage*misfortuneFactor(50),false)}</div>
+  </section>`
+}
+function haxorPreview(damage,live){
+ const basis=live?'this build’s attack damage':'attack damage at 50 bonus stacks'
+ return `<div><strong>Nuke estimate</strong><b>${num(damage*2.5)}</b></div><small>2.5 × ${num(damage)} if the nuke uses ${basis}. This burst is separate from DPS.</small>`
+}
 function passiveList(u,fold=false){
  const heading=`Unit passives <span class="passiveCount">${u.passives.length}</span>`
  const content=u.passives.length?`<dl class="passiveList">${u.passives.map(([title,body])=>
@@ -1895,11 +1950,11 @@ function farmComparison(){
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
- const title=speedPlan?'Let Pop King tag the pack and Speed finish it. c00lkid can reach his 50-stack damage cap from assists, Raga scales each wave and Gowjo can freeze the map.':t.intro
+ const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. c00lkid earns Misfortune from assists and can spend 10 on a 10s stun at U9.':t.intro
  const steps=speedPlan?[
   'Open with Pop King for ¥1,000. Save ¥1,550 for Speed and let him finish weakened enemies before stronger attacks take the kills.',
   'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. For Tempo, Pop King’s base cone and U1 line both attack every 5.5s.',
-  'Use Gowjo’s freeze to keep targets in reach. Each subscriber goal gives Speed 15s of double damage. The reset raises his cap, and more kills refill it.'
+  'Stagger c00lkid’s /STUN and Gowjo’s freeze to keep targets in range during Speed’s 15s Rage. Each subscriber reset raises his Aura cap by 50.'
  ]:t.steps
  $('#content').innerHTML=`<div class="teamTabs tabs">${Object.keys(strategies).map(k=>`<button data-plan="${k}" aria-pressed="${strategy===k}">${icon(modes.includes(k)?k==='inf'?'infinity':'layers':k)}${waves[k]||roles[k]}</button>`).join('')}</div>
  <section class="panel teamSheet"><div class="flexBetween"><div><div class="eyebrow">${modes.includes(strategy)?waves[strategy]:'Co-op support'} · ${farm===2?'2 farms':'1 farm'}</div><h2>${t.title}</h2></div><div class="picker"><span>Farm slots</span><div class="segments">${farmLabels.map((s,i)=>`<button aria-pressed="${farm===i}" data-farm="${i}">${s}${i===t.best?`<span title="Recommended" aria-label="Recommended">${icon('tick',16)}</span>`:''}</button>`).join('')}</div></div></div>
@@ -1933,7 +1988,7 @@ function showDialog(key){
  dialogPage=key
  const titles={search:'Search units',saved:'Saved units',filters:'Filter units',help:'How rankings work',econ:'Farm comparison'}
  let html=''
- if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit, attack, passive or trait" aria-label="Unit, attack, passive or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
+ if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit, attack, passive, command or trait" aria-label="Unit, attack, passive, command or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
  if(key==='filters')html=[['Rarity','rare',rarity,rarityList],['Damage type','damage',damage,['Physical','Magical','True']]].map(([label,id,val,opts])=>`<div class="field"><strong>${label}</strong>${select(id,label,Object.fromEntries(['',...opts].map(v=>[v,v||'All'])),val)}</div>`).join('')+`<label class="savedOnly"><input id="onlySaved" type="checkbox" ${onlySaved?'checked':''}>Saved units only</label><div class="flexBetween"><button class="link" data-reset>Reset</button><button class="action" data-apply>Apply filters</button></div>`
  if(key==='help')html=`<div class="explain"><p>The guide uses 28 playable units, 84 passives and attack patterns from 98 screenshots. The Dec 25 update checked every upgrade against the in-game wiki. We tested Misfortune and Aura in Sandbox. Tiers estimate overall usefulness across waves without simulating maps or enemy counts.</p>
  <h3>Read the board</h3><p>S is highest and D is lowest. The leftmost units are our first picks within each row. Open a unit for the passive effects behind its grade in that role.</p>
@@ -1955,7 +2010,7 @@ function showDialog(key){
 function searchResults(){
  const q=lower($('#query')?.value||'')
  $('#query')?.removeAttribute('aria-activedescendant')
- const matchingTitle=u=>q&&u.passives.find(([title])=>lower(title).includes(q))?.[0]
+ const matchingTitle=u=>q&&(u.passives.find(([title])=>lower(title).includes(q))?.[0]||(u.id===3&&['Haxor Panel 1337',...haxorCommands.map(([name])=>name)].find(name=>lower(name).includes(q))))
  const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):[...rankOrder(),byId(7)]).filter(u=>[u.short,u.name,u.element,...attackTypes(u),gameNames[u.id]||'',u.id===1?'Gojo':'',...((attacks[u.id]||[]).map(m=>m[1]+' '+m[2])),isPeak()&&u.id!==7?peakBuild(u).trait:u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q))||matchingTitle(u))
  $('#results').innerHTML=results.map(u=>{
    const title=matchingTitle(u)
@@ -1988,7 +2043,7 @@ function damageExample(u,s,b){
  const line=(amount,label)=>`<p class="rankExample"><strong>${num(amount)}</strong> ${label}</p>`
  switch(u.id){
  case 1:return line(damage*5,'damage per enemy from Hollow Nuke at ten charges, before resistances.')
- case 3:return line(dps*misfortuneFactor(50),'direct DPS at 50 stacks before Slash. Each of the three hits deals a third of the attack. A Slash tick deals 5% of the triggering hit before Enhance.')
+ case 3:return line(dps*misfortuneFactor(50),'direct DPS at 50 bonus stacks, excluding Slash and the nuke. The three hits split one attack. Before Enhance, each Slash tick deals 5% of the triggering hit.')
  case 8:return line(damage*1.75*dot,'extra Slash damage per application if all five ticks land, before Rupture.')
  case 9:return line(dps*3,'basic DPS per copy against a boss at 25% HP, before resistance.')
  case 10:return line(dps*2,'basic DPS at 100 stacks, before the mark and orbit.')
@@ -2036,6 +2091,7 @@ function unitPanel(id){
  ${isCurses()?cursePanel(u):''}
  ${standardReason(u,viewing)}
  ${attackProfile(u)}
+ ${haxorPanel(u,final[1])}
  <h3>Best traits</h3><div class="traitDetails">${[u.trait,u.alt].map((n,i)=>`<div><small>${i?'Alternative':'Top pick'}</small>${traitTag(n)}<p>${traitMap[n].desc}</p></div>`).join('')}</div>
  <p>${u.why}</p>${isCurses()?'':cursePanel(u)}
  ${passiveList(u)}
@@ -2130,7 +2186,7 @@ const curseStats={
 }
 const cursePicks={
  1:['damage','range','Black Flash and Hollow Nuke multiply his damage. Give up a little reach if Red still covers the lane.'],
- 3:['spa','range','Lower SPA shortens the wait for his stun every five attacks. Even at U8, the three hits count as one attack.'],
+ 3:['spa','range','Lower SPA triggers the passive stun sooner. The three hits at U8 count as one attack. For /STUN, extra range lets him catch more enemies.'],
  5:['spa','damage','Chad only needs to reach an enemy once to slow it permanently. Keep his reach and shorten the wait between groups.'],
  6:['range','damage','Extra range helps Hype Squad reach more farms. Dancing Girl has no attack, so only spend fingers if a range roll helps your layout.'],
 
@@ -2458,23 +2514,23 @@ const bChoices=[...liveRoster].sort((a,b)=>a.name.localeCompare(b.name,'en',{num
 const bTraitChoices=['Mythical','Legendary','Epic','Rare']
 let build=null,pinnedBuild=null
 function bPassiveLabel(b){
- if(b.id===3&&b.stacks)return b.stacks+' Misfortune'
+ if(b.id===3&&b.stacks)return b.stacks+' bonus stacks'
  if(b.id===14&&(b.aura||b.rage))return bFmt(b.aura)+' Aura'+(b.rage?' · Rage':'')
  return ''
 }
 function bPassiveFields(b){
  if(![3,14].includes(b.id))return ''
  const speed=b.id===14
- const title=speed?'Aura':'Misfortune stacks',amount=speed?b.aura:b.stacks,max=speed?2000:50
+ const title=speed?'Aura':'Misfortune bonus',amount=speed?b.aura:b.stacks,max=speed?2000:50
  return `<div class="stackBonus">
   <div class="bHeading"><label for="stackSlide">${title}</label>
-  ${speed?`<label class="rageChoice"><input type="checkbox" data-field="rage" ${b.rage?'checked':''}>Rage · 15s</label>`:'<small>50 stack cap</small>'}</div>
+  ${speed?`<label class="rageChoice"><input type="checkbox" data-field="rage" ${b.rage?'checked':''}>Rage · 15s</label>`:'<small>+50% max</small>'}</div>
   <div class="bLevel"><input type="range" id="stackSlide" data-field="stackSlide" min="0" max="${max}" value="${amount}">
   ${bField('stackValue',title,amount,0,max)}</div><p id="stackNote" class="bDescription"></p>
  </div>`
 }
 function bStackNote(b){
- if(b.id===3)return `+${b.stacks}% damage. Kills and assists grant one stack each. The damage bonus caps at 50 stacks.`
+ if(b.id===3)return `+${b.stacks}% damage. Kills and assists give 1% each up to 50%. Your spendable Misfortune can go higher.`
  const f=auraFactors(b.aura,b.rage),goals=Math.ceil((b.aura-1000)/50)
  const note=goals>0?`Estimate beyond the first cap. This much Aura needs at least ${goals} subscriber ${goals===1?'reset':'resets'}.`:'The cap starts at 1,000 and rises by 50 each reset. Range stays fixed.'
  return `${bFmt(f.damage,3)}× damage · ${bSign(100*(f.spa-1))} SPA. ${note}`
@@ -2499,6 +2555,7 @@ function buildPage(){
  <div id="levelHint"></div>
  ${attacks[u.id]?'<div id="moveControl"></div>':''}
  ${bPassiveFields(b)}
+ ${haxorPanel(u)}
  <div id="traitControl"></div>
  ${passiveList(u,true)}
  </section>
@@ -2608,7 +2665,7 @@ function bNotes(s){
  $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
  <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
  ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
- ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>The Sandbox test reached +50% damage by 51 takedowns and stayed there through 220. The tooltip sets the bonus at 1% per stack up to 50. Haxxor effects and Slash damage are separate.</p>':''}
+ ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. Enhance gives +10% Slash chance and +10% Slash damage per use, but how these bonuses stack is unconfirmed.</p>':''}
  ${mode?`<p><strong>${b.form}</strong> multiplies damage by ${mode[0]}, SPA by ${mode[1]} and range by ${mode[2]}. The build includes these bonuses.</p>`:''}
  ${bAttack(u)?`<p>Level 50 uses rounded in-game wiki values. Lower levels assume 1.75% growth per level. Only damage scales. Enter unmodified damage for this level and upgrade to override the estimate.</p>
  <p>Direct DPS divides total damage per attack by SPA. Hits split that damage evenly. Attack Time is the animation length and adds no extra delay. DPS at cap assumes every allowed copy is attacking the same enemy. Results use full precision before rounding.</p>`:''}
@@ -2630,6 +2687,11 @@ function bLevelHint(){
 function updateBuild(){
  const s=computeBuild(build)
  if($('#stackNote'))$('#stackNote').textContent=bStackNote(build)
+ if(s.u.id===3){
+   const preview=$('#builder .hxPreview')
+   const ready=build.step===s.u.rows.length-1
+   preview.innerHTML=ready?haxorPreview(s.out.damage,true):'<small>Choose Upgrade 9 to preview the nuke.</small>'
+ }
  if(attacks[s.u.id]){
    $('#buildType').textContent=attackModes[s.u.id]?.[s.b.form]?.[3]||s.u.type
    renderMoveControl(s)
@@ -2790,7 +2852,7 @@ const peakRanks={
  dps:[[12,1,10,14,16,3,8,25,29],[23,9,27,18,20,30],[5,21,22,32],[37,33,38],[34,36,35]],
  buff:[[30,25,29,6],[27,23],[22,47]],
  debuff:[[8,21],[20],[35,32]],
- cc:[[1,22,21,5],[10,34,33,47],[30,3],[32]],
+ cc:[[1,3,22,21,5],[10,34,33,47],[30],[32]],
  farm:[[47],[46]]
 }
 for(const [r,groups] of Object.entries(peakRanks))idsByRole[r].peak=groups
@@ -2798,7 +2860,7 @@ const peakNotes={
  dps:{
   12:'After 60 waves and eight adaptations, Raga has +120% wave damage, +30% adaptation damage and −16% SPA. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
   14:'At max, line up Stand: BEN with the pack. Each goal doubles damage for 15s. Each reset adds 50 to the Aura cap. Ten resets unlock 1,500 and twenty unlock 2,000. He still needs kills to fill the higher cap. At 1,000 Aura he has double damage and half SPA. Damage beyond that point is an estimate. The final cap is unknown.',
-  3:'At 50 stacks, Misfortune gives +50% damage. U8 unlocks a three-hit Full AoE. Enhance can improve Slash, but its exact bonus is unverified and excluded from the example.',
+  3:'At 50 bonus stacks, Misfortune gives +50% damage. U8 unlocks a three-hit Full AoE. Each Enhance adds +10% Slash chance and +10% Slash damage. The stacking rules are still untested.',
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Doubled burn and 50% death explosions can wipe a crowd in a chain. Against a lone boss he loses the chain entirely.',
   29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
@@ -2850,7 +2912,7 @@ const peakNotes={
   34:'Void requires Golden Feddy linked to Feddy, Fozzy and Bonni. With the full group each hit pushes one stud. Stun still has a five-second cooldown.',
   33:'Use a dense pack to build stun chance to 45% with chain hits. Three-second stuns are powerful, but he lacks the evolved area stun.',
   30:'Stagger both copies for repeated half-second stuns. Even with fast attacks, each stop is short.',
-  3:'Speed up his attacks to reach the two-second stun every fifth attack. Misfortune and Enhance mainly improve damage.',
+  3:'Save 10 Misfortune for /STUN when a pack fills his range. It stops enemies for 10s. Bullseye widens coverage. His separate 2s stun triggers every fifth attack. This rank assumes one well-timed cast.',
   32:'Keep five skeletons active for faster Hex cycles. Each fifth attack slows by only 10% for four seconds.'
  },
  farm:{
@@ -2863,7 +2925,7 @@ function peakTrait(u,r){
  if(u.farm)return 'Financier'
  if(r==='buff')return [25,27,22].includes(u.id)?'Bullseye':'Origin'
  if(r==='cc'&&u.id===1)return 'Cooldown III'
- if((r==='cc'&&[10,5].includes(u.id))||(r==='debuff'&&[20,35].includes(u.id)))return 'Bullseye'
+ if((r==='cc'&&[10,5,3].includes(u.id))||(r==='debuff'&&[20,35].includes(u.id)))return 'Bullseye'
  if(r!=='dps')return u.cap>1?'Haste III':'Emperor'
  if([8,20,25].includes(u.id))return 'Ether'
  if(u.cap>1&&u.id!==9)return 'Knight'
@@ -2925,6 +2987,7 @@ function peakPanel(u){
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
  ${r==='dps'?damageExample(u,s,b):''}
  ${attackProfile(u)}
+ ${haxorPanel(u,s.damage)}
  ${passiveList(u,true)}`
 }
 
