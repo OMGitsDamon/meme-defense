@@ -1484,7 +1484,7 @@ const strategies={
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
   'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
-  'Place Raga early for his wave bonus. Let c00lkid earn assists on the same targets. At U9, spend spare Misfortune on Enhance to grow Slash damage. Save 10 for /STUN between Gowjo’s freezes.',
+  'Place Raga early and let c00lkid assist on the same targets. At U9, five Enhances cost 50 Misfortune and raise Slash ticks by 50%. Save 10 for /STUN between Gowjo’s freezes.',
   'Save ten Black Flash charges for Hollow Nuke against a full wave. Time Domain so your other carries can attack throughout its 6.65s freeze.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies hitting his recent targets gain ten seconds of Tempo.',
@@ -1531,7 +1531,7 @@ const mgRanks={
 }
 const mgReasons={
  1:'Gowjo already has one placement. Black Flash and Hollow Nuke scale with his damage, and Domain buys time for the other five slots. He stops attacking during the freeze.',
- 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. Repeated Enhance uses raise Slash damage separately. His three hits at max share one attack.',
+ 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. His three hits share one attack. Five Enhances increase Slash ticks by 50% without changing direct DPS.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
  
  8:'La Pasion at U6 lets one copy spread Slash across his full range. A Slashed death nearby enables Rupture for physical teams.',
@@ -1793,7 +1793,7 @@ const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
 // Panel 1337 spends Misfortune independently of the Builder's damage-bonus slider.
 const haxorCommands=[
- ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. The first use raises a tick from 5% to 5.5% of a hit. Later uses continue to raise damage. No cap has been observed.'],
+ ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. Five uses raised each tick from 1,544 to 2,316 in testing. Each use adds 10% of the original tick. The damage cap is unknown.'],
  ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
  ['/STUN','Stuns enemies in range for 10 seconds.'],
  ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds.'],
@@ -2046,7 +2046,7 @@ function standardReason(u,view){
  const [,damage,spa]=u.rows.at(-1)
  const row=ranks.map(([key,label])=>`<div${view===key?' class="current"':''}><small>${label}</small>${peakTag(grade(u.id,r,key))}</div>`).join('')
  return `<h3>${roles[r]} ranking</h3><div class="rankStrip">${row}</div>
- <p class="rankReason">${reasons[r][u.id]}${u.id===14?' '+speedWindows[view]:u.id===3&&r==='dps'&&view==='inf'?' In Infinite, repeated Enhance uses raise Slash damage separately from the 50% direct damage bonus. The long-run limit is unknown.':''}</p>
+ <p class="rankReason">${reasons[r][u.id]}${u.id===14?' '+speedWindows[view]:u.id===3&&r==='dps'&&view==='inf'?' In Infinite, spending 50 Misfortune on five Enhances boosts Slash ticks by 50%. That bonus is separate from direct damage.':''}</p>
  ${r==='dps'?damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa}):''}`
 }
 // Isolated conditions for a single target. Never feed these back into raw DPS.
@@ -2385,14 +2385,14 @@ const bConditions={
 }
 // Apply linear gains within each passive. Speed's observed SPA bottomed out at half.
 const misfortuneFactor=stacks=>1+bClamp(stacks,0,50)/100
-// Enhance affects the Slash tick, never the attack itself. The first use is
-// known. Show both interpretations for subsequent uses until measured.
+// Five Enhances took a 1,544 Slash tick to 2,316. No cap was established.
+// Keep the damage model separate from Slash chance and direct attacks.
+const testedEnhanceUses=5
 const maxEnhanceInput=Math.floor(Number.MAX_SAFE_INTEGER/10)
 function slashTicks(perHit,uses,dotBonus=0){
  const base=perHit*.05*bPercent(dotBonus)
- const added=base*(1+uses/10)
- const compounded=base*1.1**uses
- return {base,added,compounded:Number.isFinite(compounded)?compounded:null}
+ const bonus=uses*10
+ return {base,enhanced:base*bPercent(bonus),bonus,projected:uses>testedEnhanceUses}
 }
 function auraFactors(aura,rage){
  const gain=1+aura/1000
@@ -2692,7 +2692,9 @@ function bNotes(s){
  $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
  <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
  ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
- ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. A base Slash tick deals 5% of one hit. The first Enhance raises that to 5.5%. Later uses increase damage, but the stacking rule and caps are unconfirmed. The two estimates compare adding 10% of the original tick each time with multiplying the previous tick by 1.10. The bonus slider stays fixed when you change Enhance uses.</p>':''}
+ ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?`<p>In Sandbox, direct damage stayed at +50% from 51 to 220 takedowns. Changing Enhance uses keeps the Misfortune bonus slider fixed. Whether spending Misfortune reduces this bonus is untested.</p>
+ <p>Slash starts at 5% of one hit per tick. Each Enhance adds 10% of the original tick. Five uses raised a test tick from 1,544 to 2,316, a 50% increase. Higher counts assume the same gain. The test did not establish a damage cap or how Slash chance stacks.</p>
+ <p>The nuke estimate uses the full attack before the hit split. Direct DPS excludes Slash and the nuke.</p>`:''}
  ${mode?`<p><strong>${b.form}</strong> multiplies damage by ${mode[0]}, SPA by ${mode[1]} and range by ${mode[2]}. The build includes these bonuses.</p>`:''}
  ${bAttack(u)?`<p>Level 50 uses rounded in-game wiki values. Lower levels assume 1.75% growth per level. Only damage scales. Enter unmodified damage for this level and upgrade to override the estimate.</p>
  <p>Direct DPS divides total damage per attack by SPA. Hits split that damage evenly. Attack Time is the animation length and adds no extra delay. DPS at cap assumes every allowed copy is attacking the same enemy. Results use full precision before rounding.</p>`:''}
@@ -2719,15 +2721,13 @@ function renderSlash(s){
  counter.hidden=!ready
  counter.querySelector('[data-b=lessEnhance]').disabled=!uses
  counter.querySelector('[data-b=moreEnhance]').disabled=uses>=maxEnhanceInput
- const {base,added,compounded}=slashTicks(out.perHit,uses,effects.dot)
- const fmt=x=>x===null?'Beyond display range':x>=1e10?x.toExponential(2):bFmt(x)
+ const {base,enhanced,bonus,projected}=slashTicks(out.perHit,uses,effects.dot)
+ const fmt=x=>x>=1e10?x.toExponential(2):bFmt(x)
  const tick=(name,value)=>`<div><strong>${name}</strong><b>${fmt(value)}</b></div>`
- const detail=uses>1?
-   tick('If each adds 10% of base',added)+tick('If each multiplies by 1.10',compounded)+
-   '<small>Two estimates per tick. The stacking rule after the first use is unconfirmed.</small>':
-   uses===1?tick('Enhanced Slash tick',added)+'<small>First use increases tick damage by 10%.</small>':''
+ const detail=uses?tick(projected?'Projected Slash tick':'Enhanced Slash tick',enhanced)+
+   `<small>+${fmt(bonus)}% of the base tick. ${projected?'Beyond five uses, the cap is unknown.':'Each use adds 10% of the original tick.'}</small>`:''
  $('#builder .hxPreview').innerHTML=tick('Base Slash tick',base)+
-   `<small>5% of a single hit${effects.dot?' with +'+effects.dot+'% from '+b.trait:''}. Each hit starts with a 50% Slash chance.${uses?' These uses cost '+bFmt(uses*10)+' Misfortune.':''}</small>`+
+   `<small>5% of a single hit${effects.dot?' with +'+effects.dot+'% from '+b.trait:''}. Each hit starts with a 50% Slash chance.${uses?' Enhance cost · '+bFmt(uses*10)+' Misfortune.':''}</small>`+
    detail+(ready?haxorPreview(out.damage,true):'<small>Choose Upgrade 9 to try Enhance and preview the nuke.</small>')
 }
 function updateBuild(){
@@ -2910,7 +2910,7 @@ const peakNotes={
  dps:{
   12:'After 60 waves and eight adaptations, Raga has +120% wave damage, +30% adaptation damage and −16% SPA. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
   14:'At max, line up Stand: BEN with the pack. Each goal doubles damage for 15s. Each reset adds 50 to the Aura cap. Ten resets unlock 1,500 and twenty unlock 2,000. He still needs kills to fill the higher cap. At 1,000 Aura he has double damage and half SPA. Damage beyond that point is an estimate. The final cap is unknown.',
-  3:'Misfortune caps at +50% direct damage. Each of the three hits from U8 onward can apply Slash. At U9, repeat Enhance to raise Slash damage and work toward the nuke. No Slash damage cap has been observed.',
+  3:'Misfortune caps at +50% direct damage. Each of the three hits from U8 onward can apply Slash. At U9, five Enhances raise a Slash tick from 5% to 7.5% of the triggering hit and cover half the spending needed for the first nuke.',
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Doubled burn and 50% death explosions can wipe a crowd in a chain. Against a lone boss he loses the chain entirely.',
   29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
