@@ -1282,6 +1282,7 @@ dialog::backdrop{background:#030307bf;backdrop-filter:blur(4px)}
 .hxPreview{padding:12px 15px;background:#18232b;border-top:1px solid #30444b}
 .hxPreview>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:4px;font-size:.92rem}
 .hxPreview b{font-size:1.16rem;color:#87efce;font-weight:850;font-variant-numeric:tabular-nums}
+.hxPreview small+div,.hxPreview small+small{margin-top:10px;padding-top:10px;border-top:1px solid #30444b}
 #builder .hxBody dl>div{grid-template-columns:1fr;gap:3px}
 @media(max-width:570px){
  .hxBody dl>div{grid-template-columns:1fr;gap:3px}
@@ -1476,7 +1477,7 @@ const strategies={
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
   'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
-  'Place Raga early for his wave bonus. Let c00lkid assist on the same targets. At U9, save 10 Misfortune for /STUN and time it outside Gowjo’s freeze.',
+  'Place Raga early for his wave bonus. Let c00lkid earn assists on the same targets. At U9, spend spare Misfortune on Enhance to grow Slash damage. Save 10 for /STUN between Gowjo’s freezes.',
   'Save ten Black Flash charges for Hollow Nuke against a full wave. Time Domain so your other carries can attack throughout its 6.65s freeze.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies hitting his recent targets gain ten seconds of Tempo.',
@@ -1523,7 +1524,7 @@ const mgRanks={
 }
 const mgReasons={
  1:'Gowjo already has one placement. Black Flash and Hollow Nuke scale with his damage, and Domain buys time for the other five slots. He stops attacking during the freeze.',
- 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. Slash and the nuke add separate damage. His three hits at max share one attack.',
+ 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. Repeated Enhance uses raise Slash damage separately. His three hits at max share one attack.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
  
  8:'La Pasion at U6 lets one copy spread Slash across his full range. A Slashed death nearby enables Rupture for physical teams.',
@@ -1785,7 +1786,7 @@ const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
 // Panel 1337 spends Misfortune independently of the Builder's damage-bonus slider.
 const haxorCommands=[
- ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage.'],
+ ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. Later uses still raised Slash damage in play. No cap has been observed yet.'],
  ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
  ['/STUN','Stuns enemies in range for 10 seconds.'],
  ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds.'],
@@ -1950,7 +1951,7 @@ function farmComparison(){
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
- const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. c00lkid earns Misfortune from assists and can spend 10 on a 10s stun at U9.':t.intro
+ const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, c00lkid can spend Misfortune from assists on Enhance for stronger Slash ticks. Save 10 for /STUN when a wave gets through.':t.intro
  const steps=speedPlan?[
   'Open with Pop King for ¥1,000. Save ¥1,550 for Speed and let him finish weakened enemies before stronger attacks take the kills.',
   'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. For Tempo, Pop King’s base cone and U1 line both attack every 5.5s.',
@@ -2032,7 +2033,7 @@ function standardReason(u,view){
  const [,damage,spa]=u.rows.at(-1)
  const row=ranks.map(([key,label])=>`<div${view===key?' class="current"':''}><small>${label}</small>${peakTag(grade(u.id,r,key))}</div>`).join('')
  return `<h3>${roles[r]} ranking</h3><div class="rankStrip">${row}</div>
- <p class="rankReason">${reasons[r][u.id]}${u.id===14?' '+speedWindows[view]:''}</p>
+ <p class="rankReason">${reasons[r][u.id]}${u.id===14?' '+speedWindows[view]:u.id===3&&r==='dps'&&view==='inf'?' In Infinite, repeated Enhance uses raise Slash damage separately from the 50% direct damage bonus. The long-run limit is unknown.':''}</p>
  ${r==='dps'?damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa}):''}`
 }
 // Isolated conditions for a single target. Never feed these back into raw DPS.
@@ -2665,7 +2666,7 @@ function bNotes(s){
  $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
  <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
  ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
- ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. Enhance gives +10% Slash chance and +10% Slash damage per use, but how these bonuses stack is unconfirmed.</p>':''}
+ ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. Repeated Enhance uses increased Slash damage in play. The exact formula, chance cap and damage cap are unknown. The base Slash tick uses 5% of a single hit before Enhance or damage-over-time bonuses.</p>':''}
  ${mode?`<p><strong>${b.form}</strong> multiplies damage by ${mode[0]}, SPA by ${mode[1]} and range by ${mode[2]}. The build includes these bonuses.</p>`:''}
  ${bAttack(u)?`<p>Level 50 uses rounded in-game wiki values. Lower levels assume 1.75% growth per level. Only damage scales. Enter unmodified damage for this level and upgrade to override the estimate.</p>
  <p>Direct DPS divides total damage per attack by SPA. Hits split that damage evenly. Attack Time is the animation length and adds no extra delay. DPS at cap assumes every allowed copy is attacking the same enemy. Results use full precision before rounding.</p>`:''}
@@ -2690,7 +2691,9 @@ function updateBuild(){
  if(s.u.id===3){
    const preview=$('#builder .hxPreview')
    const ready=build.step===s.u.rows.length-1
-   preview.innerHTML=ready?haxorPreview(s.out.damage,true):'<small>Choose Upgrade 9 to preview the nuke.</small>'
+   preview.innerHTML=`<div><strong>Base Slash tick</strong><b>${bFmt(s.out.perHit*.05)}</b></div>
+    <small>5% of one ${bFmt(s.out.perHit)} hit before Enhance or other Slash bonuses. Each hit has a 50% base chance.</small>`+
+    (ready?haxorPreview(s.out.damage,true):'<small>Choose Upgrade 9 to preview the nuke.</small>')
  }
  if(attacks[s.u.id]){
    $('#buildType').textContent=attackModes[s.u.id]?.[s.b.form]?.[3]||s.u.type
@@ -2860,7 +2863,7 @@ const peakNotes={
  dps:{
   12:'After 60 waves and eight adaptations, Raga has +120% wave damage, +30% adaptation damage and −16% SPA. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
   14:'At max, line up Stand: BEN with the pack. Each goal doubles damage for 15s. Each reset adds 50 to the Aura cap. Ten resets unlock 1,500 and twenty unlock 2,000. He still needs kills to fill the higher cap. At 1,000 Aura he has double damage and half SPA. Damage beyond that point is an estimate. The final cap is unknown.',
-  3:'At 50 bonus stacks, Misfortune gives +50% damage. U8 unlocks a three-hit Full AoE. Each Enhance adds +10% Slash chance and +10% Slash damage. The stacking rules are still untested.',
+  3:'Misfortune caps at +50% direct damage. Each of the three hits from U8 onward can apply Slash. At U9, repeat Enhance to raise Slash damage and work toward the nuke. No Slash damage cap has been observed.',
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Doubled burn and 50% death explosions can wipe a crowd in a chain. Against a lone boss he loses the chain entirely.',
   29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
@@ -2967,7 +2970,7 @@ function peakHelp(){
  <h3>What counts</h3><p>Start from the max upgrade and the placement limit after the chosen trait. Allow full stacks, favorable stages, compatible allies and well-timed abilities. Each weapon, form or random outcome gets its own window. Peak ignores price and setup time.</p>
  <h3>What the numbers mean</h3><p>Builds use the strongest grade 67 rolls for available stats and a recommended trait for this role. The example curse trades a 2% penalty for a 12% benefit. Its actual limits are unconfirmed. Adjust the roll in Builder. Farms skip curses and stat rolls.</p>
  <p>Tables and comparisons show build stats before unit passives, damage over time and teammate effects. The tiers account for those effects separately, so a bigger DPS number can still rank lower.</p>
- <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. No final cap is listed. Rankings are estimates. Sandbox runs checked Speed’s Aura and c00lkid’s Misfortune. They did not measure long-run team performance.</p></div>`
+ <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. Repeated Enhance uses also increased c00lkid’s Slash damage in play. No final cap is confirmed, so these ranks do not assume unlimited scaling. Sandbox runs checked Speed’s Aura and c00lkid’s Misfortune. They did not measure long-run team performance.</p></div>`
 }
 function peakPair(u){
  const c=peakBuild(u).curse
