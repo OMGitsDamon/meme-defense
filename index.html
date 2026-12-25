@@ -1278,6 +1278,17 @@ dialog::backdrop{background:#030307bf;backdrop-filter:blur(4px)}
 .hxBody dt{font-family:Consolas,monospace;font-size:.94rem;letter-spacing:.015em;font-weight:bold;color:#faf0cb}
 .hxBody dl:last-of-type dt{color:#ffacaf}
 .hxBody dd{color:#e4e8f1}
+.hxTiming{margin-top:10px;padding:11px 12px;background:#101e29;border:1px solid #334d5a;border-radius:9px}
+.hxTiming strong{display:block;color:#a5e4ff;font-size:.82rem}
+.hxTrack{position:relative;display:grid;grid-template-columns:26% 37% 37%;margin:10px 0;font-weight:800;font-variant-numeric:tabular-nums}
+.hxTrack:before{content:"";position:absolute;top:4px;left:0;right:0;height:3px;background:linear-gradient(90deg,#92dbff 44.44%,#90f2cd 44.44%);border-radius:3px}
+.hxTrack span{position:relative;padding-top:15px;color:#c8ecff}
+.hxTrack span:before{content:"";position:absolute;top:0;left:0;background:#92dbff;border:2px solid #101e29;box-sizing:border-box;width:11px;height:11px;border-radius:50%}
+.hxTrack span:nth-child(2){text-align:center;color:#90f2cd}
+.hxTrack span:nth-child(2):before{left:calc(50% - 5.5px);background:#90f2cd}
+.hxTrack span:last-child{text-align:right;color:#90f2cd}
+.hxTrack span:last-child:before{left:auto;right:0;background:#90f2cd}
+.hxTrack small{display:block;font-size:.74rem;color:#c3d0db;font-weight:600}
 .haxor .hxBody p,.haxor .hxPreview small{display:block;margin:0;color:#bec9d3;font-size:.81rem;line-height:1.55}
 .hxPreview{padding:12px 15px;background:#18232b;border-top:1px solid #30444b}
 .hxPreview>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:4px;font-size:.92rem}
@@ -1391,10 +1402,10 @@ const idsByRole={
   inf:[[21,8],[20],[35,32]]
  },
  cc:{
-  all:[[21,34,1,5],[3,22,10,33],[30],[47,32]],
-  '15':[[34,21],[5,22,1,33,3],[10,30],[47],[32]],
-  '20':[[21,34,1,5],[3,22,10,33],[30],[47,32]],
-  inf:[[1,21,10,22,5],[3,34,33],[30],[47,32]]
+  all:[[21,34,3,1,5],[22,10,33],[30],[47,32]],
+  '15':[[34,21],[5,3,22,1,33],[10,30],[47],[32]],
+  '20':[[21,3,34,1,5],[22,10,33],[30],[47,32]],
+  inf:[[3,1,21,10,22,5],[34,33],[30],[47,32]]
  },
  farm:{all:[[46,47]],'15':[[46],[47]],'20':[[46,47]],inf:[[47],[46]]}
 }
@@ -1450,7 +1461,7 @@ const reasons={
  },
  cc:{
   1:'Domain freezes enemies and holds spawns for 6.65s across the map. Plan for a 5.35s windup and 180s cooldown. Other attackers must cover the freeze.',
-  3:'At U9, /STUN stops enemies in range for 10s. It costs 10 Misfortune and preserves the earned damage bonus. The late unlock and need for kills or assists limit its reliability. His separate 2s stun triggers every fifth attack.',
+  3:'At U9, two /STUN casts 8s apart held one enemy for 18s. Each costs 10 Misfortune. His separate 2s stun triggers every fifth attack.',
   5:'At upgrade 6, Full AoE lets Chad apply his permanent slow across the whole area. Multiple copies can catch fresh groups. The slow percentage is unknown.',
   10:'Close enemies can be slowed by up to 35% once he has enough Devour stacks. Distance and competition for kills limit the effect.',
   21:'Upgrade 1 gives the fastest attempts at 4.8s each. Max upgrade covers the whole area. At ten charges the next attack stuns enemies in range for two seconds and raises the stun chance cap to 60%.',
@@ -1484,8 +1495,8 @@ const strategies={
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
   'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
-  'Place Raga early and let c00lkid assist on the same targets. At U9, five Enhances cost 50 Misfortune and raise Slash ticks by 50%. He keeps his direct damage bonus. Save 10 for /STUN between Gowjo’s freezes.',
-  'Save ten Black Flash charges for Hollow Nuke against a full wave. Time Domain so your other carries can attack throughout its 6.65s freeze.']},
+  'Place Raga early and let c00lkid assist on the same targets. At U9, reserve 20 Misfortune for two /STUN casts. Spend extra on Enhance for stronger Slash ticks.',
+  'Cast /STUN when a group enters range and recast about 8s later. Save Gowjo’s Domain for enemies outside that area or gaps between stuns. Ten Black Flash charges unlock Hollow Nuke.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies hitting his recent targets gain ten seconds of Tempo.',
   'Ultra Knight reaches 25 range at U1 and 22 at max. Fit the physical attackers inside his aura and JJK units inside Itaduro’s. Extra copies of either aura do not stack.',
@@ -1494,10 +1505,10 @@ const strategies={
   'Open with Sorceress (Hex) for ¥1,000. Upgrade 1 is her fastest attack interval. Every fifth attack creates four seconds of physical vulnerability.',
   'At U6, Butcher spreads Slash across his full range. After a Slashed enemy dies nearby, his attacks can apply Rupture for six seconds, boosting physical damage by 30%.',
   'Time magical hits after Overcharged Zapper’s non-stun chain. Shock lasts four seconds. Honeybun’s resistance reduction has no listed percentage.']},
- cc:{title:'Lane lockdown',best:0,core:[34,21,22,1],flex:5,intro:'Stagger repeatable stuns, send targets back through the lane and save the map-wide freeze for emergencies.',steps:[
+ cc:{title:'Lane lockdown',best:0,core:[34,21,3,1],flex:22,intro:'Feddy and Zapper cover the opening. Once c00lkid reaches U9, use consecutive stuns to keep dangerous enemies in range of your attackers.',steps:[
   'Open with Feddy for ¥1,000. Keep both copies at base and stagger their five-second attacks. The two-second stun works without Void.',
-  'Place Golden Feddy where a 15-stud setback returns enemies to your stuns. A third displacement on one enemy starts Nightmare Loop.',
-  'Use Overcharged Zapper to cover gaps. Cast Gowjo’s Domain 5.35s ahead of a leak so the freeze lands on time.']}
+  'Place c00lkid where he can earn assists. Save 20 Misfortune. Cast /STUN when the enemy enters range and recast about 8s after it stops moving. This held one enemy for 18s in testing.',
+  'Use Overcharged Zapper while c00lkid rebuilds Misfortune. If enemies slip beyond his range, allow 5.35s for Gowjo’s Domain to start freezing the map.']}
 }
 const farmLabels=['Mr. B.E.S.T','Hakuro','Both farms']
 const flexText={
@@ -1506,7 +1517,7 @@ const flexText={
  inf:'Eight eliminations give Speed 280 Aura if he stays active. He starts gaining subscribers at 250. Each reset raises his cap by 50.',
  buff:'Lazybones doubles positive stage bonuses for every player.',
  debuff:'Doom can cancel death blasts and help listed allies gain a stack on a Mana Fissure kill.',
- cc:'Chad slows enemies permanently on contact. For a 10s stun instead, swap in c00lkid and save 10 Misfortune for /STUN at U9.'
+ cc:'Place Golden Feddy just past c00lkid’s coverage so a 15-stud setback can send escaped enemies back into stun range.'
 }
 const farmAdvice=[
  'Once the opening is safe, place Mr. B.E.S.T for ¥550 per copy. At upgrade 2 the pair earns ¥5,500 per wave. Take the timed challenge every third wave. The last upgrade needs six payouts to break even.',
@@ -1531,7 +1542,7 @@ const mgRanks={
 }
 const mgReasons={
  1:'Gowjo already has one placement. Black Flash and Hollow Nuke scale with his damage, and Domain buys time for the other five slots. He stops attacking during the freeze.',
- 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. His three hits share one attack. Five Enhances increase Slash ticks by 50% without changing direct DPS.',
+ 3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. His three hits share one attack. Reserve 20 Misfortune for two /STUN casts or spend it on Enhance for stronger Slash ticks.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
  
  8:'La Pasion at U6 lets one copy spread Slash across his full range. A Slashed death nearby enables Rupture for physical teams.',
@@ -1759,7 +1770,7 @@ function mgPage(){
 }
 function mgHelp(){
  return `<div class="explain"><p>These rankings cover the ${mgUnits.length} units with direct attack damage. Each has Meme God and one placement. Ranks reflect what each unit contributes to a six-slot team.</p>
- <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Sandbox tests checked Misfortune, Slash damage and Aura.</p>
+ <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Sandbox tests checked Misfortune, Slash damage, repeated stuns and Aura.</p>
  <h3>Direct damage</h3><p>+300% damage gives 4× damage per attack. Multiply SPA by 0.95 and range by 1.05. Raw DPS is the boosted attack damage divided by the new SPA. Hits share that damage. Animation length adds no extra cooldown. Values use the wiki’s rounded stats and exclude additional targets, buffs, abilities, burns and other passive damage.</p>
  <h3>One placement per unit</h3><p>Slot gain compares a single boosted unit against all its usual copies at the same upgrade. Buying one copy also costs less than buying two or three. A non-stacking aura keeps its strength, but protecting separate lanes gets harder.</p>
  <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
@@ -1795,14 +1806,19 @@ const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
 const haxorCommands=[
  ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. Five uses raised each tick from 1,544 to 2,316 in testing. Each use adds 10% of the original tick. The damage cap is unknown.'],
  ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
- ['/STUN','Stuns enemies in range for 10 seconds.'],
+ ['/STUN','Stuns enemies in range for 10 seconds. Recasting before the enemy moves can extend the stun.'],
  ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds. In testing, spending 10 Misfortune took the balance from 50 to 40 with no drop in damage.'],
  ['ROOT ENEMY = NIL','After spending 100 Misfortune, trigger a nuke for 250% of his damage. The spending requirement doubles with each use.']
 ]
+const stunTiming=`<div class="hxTiming">
+  <strong>20 Misfortune · 18s held</strong>
+  <div class="hxTrack"><span>0s<small>Stun</small></span><span>8s<small>Recast</small></span><span>18s<small>Moved</small></span></div>
+  <p>With 100 Misfortune, repeated casts held one enemy for about 60s. Timing may vary. Boss behavior is unconfirmed.</p>
+ </div>`
 function haxorPanel(u,damage){
  if(u.id!==3)return ''
  const live=damage==null
- const row=([command,description])=>`<div><dt>${command}</dt><dd>${description}</dd></div>`
+ const row=([command,description])=>`<div><dt>${command}</dt><dd>${description}${command==='/STUN'?stunTiming:''}</dd></div>`
  return `<section class="haxor">
    <details${live?'':' open'}>
     <summary><span>Haxor Panel 1337</span>${icon('down',18)}</summary>
@@ -1964,11 +1980,11 @@ function farmComparison(){
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
- const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, c00lkid can spend Misfortune on Enhance and keep his earned damage bonus. Reserve 10 for /STUN if enemies get through.':t.intro
+ const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, reserve 20 Misfortune for two /STUN casts from c00lkid. Spend extra on Enhance.':t.intro
  const steps=speedPlan?[
   'Open with Pop King for ¥1,000. Save ¥1,550 for Speed and let him finish weakened enemies before stronger attacks take the kills.',
   'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. For Tempo, Pop King’s base cone and U1 line both attack every 5.5s.',
-  'Stagger c00lkid’s /STUN and Gowjo’s freeze to keep targets in range during Speed’s 15s Rage. Each subscriber reset raises his Aura cap by 50.'
+  'Cast /STUN as Speed enters his 15s Rage. Recast about 8s later to keep targets in reach through the burst. Hold Gowjo’s freeze for enemies outside c00lkid’s range.'
  ]:t.steps
  $('#content').innerHTML=`<div class="teamTabs tabs">${Object.keys(strategies).map(k=>`<button data-plan="${k}" aria-pressed="${strategy===k}">${icon(modes.includes(k)?k==='inf'?'infinity':'layers':k)}${waves[k]||roles[k]}</button>`).join('')}</div>
  <section class="panel teamSheet"><div class="flexBetween"><div><div class="eyebrow">${modes.includes(strategy)?waves[strategy]:'Co-op support'} · ${farm===2?'2 farms':'1 farm'}</div><h2>${t.title}</h2></div><div class="picker"><span>Farm slots</span><div class="segments">${farmLabels.map((s,i)=>`<button aria-pressed="${farm===i}" data-farm="${i}">${s}${i===t.best?`<span title="Recommended" aria-label="Recommended">${icon('tick',16)}</span>`:''}</button>`).join('')}</div></div></div>
@@ -2040,13 +2056,19 @@ function bookmark(){
  el.innerHTML=icon('book',21)
 }
 function standardReason(u,view){
- const current=page==='teams'&&modes.includes(strategy)?({29:'buff',23:'buff'})[u.id]:page==='teams'?strategy:page==='tiers'?role:''
+ const current=page==='teams'&&modes.includes(strategy)?({29:'buff',23:'buff',3:'cc'})[u.id]:page==='teams'?strategy:page==='tiers'?role:''
  const r=u.farm&&page==='teams'?'farm':u.roles.includes(current)?current:u.farm?'farm':u.roles[0]
  const ranks=[['all','All'],['15','15 waves'],['20','20 waves'],['inf','Infinite'],['peak','Peak']]
  const [,damage,spa]=u.rows.at(-1)
  const row=ranks.map(([key,label])=>`<div${view===key?' class="current"':''}><small>${label}</small>${peakTag(grade(u.id,r,key))}</div>`).join('')
+ let context=''
+ if(u.id===14)context=speedWindows[view]||''
+ if(u.id===3&&r==='cc')context=view==='inf'
+   ?'With 100 Misfortune, he held one target for about 60s. Frequent assists help fund repeated casts in Infinite.'
+   :'Reaching U9 and earning enough Misfortune takes time, especially in 15 waves.'
+ if(u.id===3&&r==='dps'&&view==='inf')context='Five Enhances boost Slash ticks by 50%. Reserve 20 Misfortune for two /STUN casts if enemies are leaving range.'
  return `<h3>${roles[r]} ranking</h3><div class="rankStrip">${row}</div>
- <p class="rankReason">${reasons[r][u.id]}${u.id===14?' '+speedWindows[view]:u.id===3&&r==='dps'&&view==='inf'?' In Infinite, spending 50 Misfortune on five Enhances boosts Slash ticks by 50%. That bonus is separate from direct damage.':''}</p>
+ <p class="rankReason">${reasons[r][u.id]}${context?' '+context:''}</p>
  ${r==='dps'?damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa}):''}`
 }
 // Isolated conditions for a single target. Never feed these back into raw DPS.
@@ -2902,7 +2924,7 @@ const peakRanks={
  dps:[[12,1,10,14,16,3,8,25,29],[23,9,27,18,20,30],[5,21,22,32],[37,33,38],[34,36,35]],
  buff:[[30,25,29,6],[27,23],[22,47]],
  debuff:[[8,21],[20],[35,32]],
- cc:[[1,3,22,21,5],[10,34,33,47],[30],[32]],
+ cc:[[3,1,22,21,5],[10,34,33,47],[30],[32]],
  farm:[[47],[46]]
 }
 for(const [r,groups] of Object.entries(peakRanks))idsByRole[r].peak=groups
@@ -2962,7 +2984,7 @@ const peakNotes={
   34:'Void requires Golden Feddy linked to Feddy, Fozzy and Bonni. With the full group each hit pushes one stud. Stun still has a five-second cooldown.',
   33:'Use a dense pack to build stun chance to 45% with chain hits. Three-second stuns are powerful, but he lacks the evolved area stun.',
   30:'Stagger both copies for repeated half-second stuns. Even with fast attacks, each stop is short.',
-  3:'Save 10 Misfortune for /STUN when a pack fills his range. It stops enemies for 10s. Bullseye widens coverage. His separate 2s stun triggers every fifth attack. This rank assumes one well-timed cast.',
+  3:'With 100 Misfortune, repeated /STUN casts held one enemy for about a minute. That makes him our first pick for sustained control in range. Bullseye covers more of the lane. Gowjo still covers the entire map and pauses spawns.',
   32:'Keep five skeletons active for faster Hex cycles. Each fifth attack slows by only 10% for four seconds.'
  },
  farm:{
