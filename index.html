@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101116">
-<meta name="description" content="Build Meme Defense units with levels, upgrades, traits, stat grades and curses. Calculate DPS, compare teams and explore tier lists for 15 waves, 20 waves or Infinite.">
+<meta name="description" content="Build Meme Defense units with levels, upgrades, traits, stat grades and curses. Calculate DPS, compare teams and explore peak potential and tier lists for 15 waves, 20 waves or Infinite.">
 <title>Meme Defense | Unit Tier List</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTE4LjYgMi44YTMgMyAwIDAgMSAyLjggMGwxNS4xIDcuOGExLjU1IDEuNTUgMCAwIDEgMCAyLjhsLTE1LjEgNy44YTMgMyAwIDAgMS0yLjggMEwzLjUgMTMuNGExLjU1IDEuNTUgMCAwIDEgMC0yLjhaIiBmaWxsPSIjQzFCMEZGIi8+CiAgPHBhdGggZD0ibTcuNiAxOCAxMSA1LjdhMyAzIDAgMCAwIDIuOCAwbDExLTUuNyA0LjEgMi4xYTEuNTUgMS41NSAwIDAgMSAwIDIuOGwtMTUuMSA3LjhhMyAzIDAgMCAxLTIuOCAwTDMuNSAyMi45YTEuNTUgMS41NSAwIDAgMSAwLTIuOFoiIGZpbGw9IiM5OTc5RjciLz4KICA8cGF0aCBkPSJtNy42IDI3LjMgMTEgNS43YTMgMyAwIDAgMCAyLjggMGwxMS01LjcgMy43IDEuOWExLjI1IDEuMjUgMCAwIDEgMCAyLjJsLTE0LjcgNy40YTMgMyAwIDAgMS0yLjggMEwzLjkgMzEuNGExLjI1IDEuMjUgMCAwIDEgMC0yLjJaIiBmaWxsPSIjNzU1NUREIi8+Cjwvc3ZnPgo=">
 <style>*{box-sizing:border-box}
@@ -936,6 +936,41 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
  .indexRow{font-size:.755rem}
  .indexHead{font-size:.7rem}
  .bFormula{font-size:.72rem}
+}
+
+</style>
+<style>.peakSwitch{display:flex;gap:4px;border:1px solid #32333e;border-radius:12px;padding:4px;background:#191a22}
+.peakSwitch button{font-size:.91rem;letter-spacing:-.01em;min-height:35px;padding:0 16px;color:#bfc0cc;border-radius:8px;white-space:nowrap}
+.peakSwitch button:hover{background:#282934;color:#fff}
+.peakSwitch button[aria-pressed=true]{background:#38304f;color:#d9cbff;box-shadow:inset 0 0 0 1px #5c4f82}
+.peakSwitch [data-ranking=peak] svg,.peakTitle,.peakInfo h2 .icon{color:#ffd37b}
+.peakSwitch [data-ranking=peak][aria-pressed=true]{background:#3a3023;color:#ffda8a;box-shadow:inset 0 0 0 1px #79623a}
+.layout:has(.peakInfo) .tile small{color:#baa9f3;line-height:1.15;margin-top:-3px;font-size:.78rem;font-weight:600}
+.peakInfo p,.peakMoves p,.peakHint{font-size:.89rem;color:var(--sub);margin-top:12px;line-height:1.55}
+.peakRolls{display:grid;gap:7px;margin:16px 0 0;font-size:.9rem}
+.peakRolls span{display:flex;justify-content:space-between;color:#c7c9d4}
+.peakRolls b{color:#c6b3ff}
+.peakMoves p{margin:5px 0 13px}
+.peakMoves button{width:100%;padding:9px 0;justify-content:start;gap:10px;font-size:.9rem;border-top:1px solid var(--edge)}
+.peakMoves button>.portrait{width:36px;height:36px;border-radius:8px;flex-shrink:0}
+.peakMoves .peekCost{display:none}
+.peakMoves button>span:last-child{margin-left:auto;display:flex;gap:7px;align-items:center}
+.peakTitle,.peakLoad{display:flex;align-items:center;gap:9px;font-weight:680;flex-wrap:wrap}
+.peakLoad .cursePair{margin-left:auto}
+@media(max-width:960px){
+ #hero:has(.peakSwitch){flex-wrap:wrap}
+ .peakSwitch{order:3;width:100%;margin-top:9px;grid-column:1/-1;grid-row:3}
+ .peakSwitch button{flex:1}
+}
+@media(max-width:740px){
+ .layout:has(.peakInfo) .toolbar .tools .square{flex:1;width:auto;font-size:.84rem}
+ .layout:has(.peakInfo) .viewSwitch::after{content:"Stat table"}
+ .layout:has(.peakInfo) .viewSwitch:has(.ic-grid)::after{content:"Tier cards"}
+ .layout:has(.peakInfo) [data-filters]::after{content:"Filters"}
+}
+@media(max-width:530px){
+ .peakSwitch button{font-size:.84rem;padding:0 4px;gap:5px}
+ .peakLoad .cursePair{margin-left:0}
 }
 
 </style>
@@ -2931,7 +2966,7 @@ function tile(id,mini=false){
 }
 function banner(){
  const [, ,title]=pages[page]
- document.title=`Meme Defense | ${title}`
+ document.title=`Meme Defense | ${isPeak()?'Peak potential':title}`
  const sub={tiers:`${icon('team',17)} 29 units <i></i> ${icon('calendar',16)} Updated Dec 24, 2026`,teams:`${icon('team',17)} 6 slots <i></i> ${icon('farm',17)} 1 or 2 farms`,traits:`${icon('team',17)} 29 units <i></i> ${icon('gem',16)} 49 traits`}
  sub['meme-god']=`${icon('team',17)} ${mgUnits.length} attackers <i></i> ${icon('target',16)} 1 placement each`
  sub.curses=`${icon('team',17)} ${curseUnits.length} units <i></i> ${icon('curse',16)} Cursed Fingers`
@@ -2942,7 +2977,7 @@ function banner(){
  <div class="actions"><button class="searchBtn" data-search aria-label="Search units">${icon('search',19)} <span>Search units...</span><kbd>/</kbd></button>
  <button data-saved class="square savedBtn" aria-label="Saved units" title="Saved units">${icon('book',20)}<span class="count" ${count?'':'hidden'}>${count}</span></button></div>`
  $('#hero').innerHTML=`<div class="heroText"><h1>${title}</h1><div class="meta">${sub[page]}</div></div>
- <div class="heroActions"><button data-compare>${icon('compare',17)}Compare<span> units</span></button><button data-share aria-label="Share" title="Share this view">${icon('share',17)}<span>Share</span></button></div>`
+ ${page==='tiers'?peakSwitch():''}<div class="heroActions"><button data-compare>${icon('compare',17)}Compare<span> units</span></button><button data-share aria-label="Share" title="Share this view">${icon('share',17)}<span>Share</span></button></div>`
  if(page==='builder')$('.heroActions').innerHTML=`<button data-b="reset" aria-label="Reset build">${icon('reset',17)}Reset</button><button data-share aria-label="Share build">${icon('share',17)}<span>Share build</span></button>`
 }
 function option(value,title,current){return `<option value="${value}"${value===current?' selected':''}>${title}</option>`}
@@ -2974,9 +3009,9 @@ function route(){
    mgView=q==='dps'?'dps':'tiers'
    mgRole=Object.hasOwn(mgRoles,params.get('role'))?params.get('role'):''
  }else if(page==='tiers'){
-   mode=modes.includes(q)?q:'all'
+   mode=q==='peak'||modes.includes(q)?q:'all'
    role=Object.hasOwn(roles,p)?p:'dps'
-   preview=mode==='all'?'15':mode
+   preview=mode==='all'||isPeak()?'15':mode
    tableView=params.get('view')==='stats'
  }else if(page==='teams'){
    strategy=Object.hasOwn(strategies,p)?p:'15'
@@ -3012,20 +3047,21 @@ function tierPage(){
  const groups=grades(role,mode).map(ids=>ids.filter(id=>matches(byId(id))))
  const shown=groups.flat().map(byId)
  const rows=groups.map((units,i)=>{
-   return units.length?`<section class="tier t${i}" aria-label="${tierColors[i]} tier"><h2 class="grade"><span class="letter">${tierColors[i]}</span></h2><div class="cards">${units.map(id=>tile(id)).join('')}</div></section>`:''
+   return units.length?`<section class="tier t${i}" aria-label="${tierColors[i]} tier"><h2 class="grade"><span class="letter">${tierColors[i]}</span></h2><div class="cards">${units.map(id=>isPeak()?peakTile(id):tile(id)).join('')}</div></section>`:''
  }).join('')
  $('#content').innerHTML=`<div class="layout"><div class="board">
  <div class="toolbar"><div class="tabs">${Object.entries(roles).map(([k,v])=>`<button data-role="${k}" aria-pressed="${role===k}">${icon(k,20)}<span>${v}</span>${k==='cc'?'<span class="narrow">CC</span>':''}</button>`).join('')}</div>
- <div class="tools">${select('wave','Rank by wave count',waves,mode)}
+ <div class="tools">${isPeak()?'':select('wave','Rank by wave count',waves,mode)}
  <button class="square viewSwitch" data-view aria-label="${tableView?'Show tier cards':'Show stat table'}" title="${tableView?'Show tier cards':'Show stat table'}">${icon(tableView?'grid':'list',19)}</button>
  <button class="square ${filters?'marked':''}" data-filters title="Filter units" aria-label="Filter units">${icon('filter',19)}</button></div></div>
+ ${isPeak()?`<div class="mg-caption"><span>${role==='farm'?'Best payout with max upgrades and an active farm passive.':'Max upgrades, grade 67 rolls and active passives. Setup time and cost don’t affect tiers.'}</span><button data-help aria-label="How peak rankings work">${icon('info',19)}</button></div>`:''}
  ${filters?`<div class="applied">${[rarity,damage,onlySaved?'Saved only':''].filter(Boolean).join(' · ')} <button class="link" data-reset>Clear filters</button></div>`:''}
  ${tableView&&shown.length?statTable(shown,false):`<div id="rows">${rows||'<div class="empty">No matching units in this role.<button class="action" data-reset>Clear filters</button></div>'}</div>`}
- ${role==='farm'?farmComparison():''}
- <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>Normal units · ${role==='farm'?'Lv 1':'Lv 50 combat stats'}</span></div></div>
- <aside><section class="panel" id="preview"></section>
+ ${role==='farm'&&!isPeak()?farmComparison():''}
+ <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>${isPeak()?'Peak builds':'Normal units'} · ${role==='farm'?'Lv 1':'Lv 50 combat stats'}</span></div></div>
+ <aside>${isPeak()?peakSidebar():'<section class="panel" id="preview"></section>'}
  <section class="panel key"><h2>${icon('layers',22)}Tier guide</h2>${labels.map((s,i)=>`<div class="line"><span class="tiny t${i}">${tierColors[i]}</span>${s}</div>`).join('')}<button data-help class="infoLink">Ranking criteria ${icon('info',16)}</button></section></aside></div>`
- previewPanel()
+ if(!isPeak())previewPanel()
 }
 function previewPanel(){
  const s=strategies[preview],ids=teamIds(preview,s.best)
@@ -3085,6 +3121,7 @@ function showDialog(key){
  if(key==='econ')html=farmComparison()
  if(isMG()&&key==='filters')html='<div class="field"><strong>Role</strong>'+select('mgFilter','Role',{'':'All attackers',...mgRoles},mgRole)+'</div>'+html
  if(isMG()&&key==='help'){titles.help='Meme God rankings';html=mgHelp()}
+ if(isPeak()&&key==='help'){titles.help='Peak potential';html=peakHelp()}
  modal.className=key
  modal.innerHTML=`<div class="dialogHead"><h2 id="dialog-title">${titles[key]}</h2>${btnClose}</div>${html}`
  if(key==='search'||key==='saved')searchResults()
@@ -3095,8 +3132,8 @@ function showDialog(key){
 function searchResults(){
  const q=lower($('#query')?.value||'')
  $('#query')?.removeAttribute('aria-activedescendant')
- const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
- $('#results').innerHTML=results.map(u=>`<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${u.rarity} · ${u.element} · ${u.type}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(u.trait)}</button>`).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
+ const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,isPeak()?peakBuild(u).trait:u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
+ $('#results').innerHTML=results.map(u=>`<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${u.rarity} · ${u.element} · ${u.type}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:u.trait)}</button>`).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
  const active=favs.includes(activeUnit)
@@ -3109,10 +3146,10 @@ function bookmark(){
 function unitPanel(id){
  const u=byId(id),rows=u.rows,final=rows.at(-1),dps=r=>r[2]?num(r[1]/r[2]):'—'
  activeUnit=id
- const viewing=page==='teams'?(modes.includes(strategy)?strategy:'all'):(page==='traits'||isCurses())?'all':mode
+ const viewing=page==='teams'?(modes.includes(strategy)?strategy:'all'):page==='tiers'?mode:'all'
  const scores=u.roles.map(k=>`<span><span class="tiny t${tierColors.indexOf(grade(id,k,viewing))}">${grade(id,k,viewing)}</span>${roles[k]}</span>`).join('')
  let cost=0
- detail.innerHTML=isMG()?mgPanel(u):`<div class="dialogHead"><span class="dim">Unit details</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
+ detail.innerHTML=isPeak()?peakPanel(u):isMG()?mgPanel(u):`<div class="dialogHead"><span class="dim">Unit details</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
  <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${u.type} · ${u.element} · Max ${u.cap} placed</div></div></div>
  <div class="scores">${scores}<small>${waves[viewing]}</small></div>
  <div class="figures">${[[u.farm?'Max ¥ / wave':'Max raw DPS',u.farm?yen(final[1]):dps(final)],['Placement',yen(rows[0][0])],['Max cost',yen(u.full)],['Max-upgrade range',final[3]??'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
@@ -3161,6 +3198,7 @@ document.addEventListener('click',e=>{
    decorate()
  }
  if('mgView' in d){mgView=d.mgView;sortKey='';refreshMG()}
+ if('ranking' in d)switchRank(d.ranking)
  if('role' in d){role=d.role;sortKey='';refreshBoard(tierPage)}
  if('preview' in d){preview=d.preview;previewPanel();decorate()}
  if('plan' in d)switchTeam(d.plan)
@@ -3690,7 +3728,7 @@ function bSwitch(next){
 function bGo(id){
  const params=new URLSearchParams()
  if(isMG())params.set('trait','Meme God')
- const next=buildFromParams(id,params)
+ const next=isPeak()?peakBuild(byId(id)):buildFromParams(id,params)
  if(isCurses()&&hasCurse(byId(id))){
    const [gain,cost]=bPair(byId(id))
    next.curse={gain,cost,bonus:10,loss:2}
@@ -3790,9 +3828,155 @@ document.addEventListener('click',e=>{
 
 
 ;
+// Peak is a separate role ranking. Never include it in wave or team selectors.
+const isPeak=()=>page==='tiers'&&mode==='peak'
+let lastStandard='all'
+waves.peak='Peak potential'
+const peakRanks={
+ dps:[[12,14,3,1,25,29],[9,10,16,27,8,23],[18,20,30,32,5,21],[22,7,37,38],[36,33,34,35]],
+ buff:[[30,25,29,6],[27,23,22],[47]],
+ debuff:[[8,21],[20,35],[32]],
+ cc:[[1,22,21,47],[10,5,34,33],[30,3],[32]],
+ farm:[[47],[46]]
+}
+for(const [r,groups] of Object.entries(peakRanks))idsByRole[r].peak=groups
+const peakNotes={
+ dps:{
+  12:'After 60 waves and eight adaptations, Raga has +120% wave damage, +30% adaptation damage and −16% SPA. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
+  14:'Keep feeding Speed kills between subscriber goals. Each reset raises his Aura cap by 50, and each goal doubles damage for 15s. At 1,000 Aura he has about 2.70× damage from Aura alone and hits the 50% SPA reduction cap. Ten resets let him reach 1,500 Aura for about 4.45× damage before the burst. No final reset limit is listed.',
+  3:'Build 200 Misfortune stacks and use Enhance for stronger, more frequent Slash procs. His already huge hits make this a top damage window. The tooltip leaves the stacking formula unclear, so the rank assumes no specific multiplier.',
+  1:'Use Red for harder hits, time Black Flash for 1.5× hits and attack resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
+  25:'Pack 20 burning enemies together for +60% explosion size. Doubled burn and 50% death explosions can wipe a crowd in a chain. Against a lone boss he loses the chain entirely.',
+  29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
+  9:'Catch a boss at 25% HP for +200% damage. Emperor’s damage and attack speed bonuses double, and he ignores half of damage-type resistance. Time Soldier Boy or Lazer here. His best window covers only the end of the fight.',
+  10:'Stack Devour to 100 and bring a marked target within eight studs. Double damage, a personal 35% mark and 6,500 orbit damage per second overlap there. The mark only helps CaseOh.',
+  16:'Run both copies with Playful Cloud for 1.65× hits and a chance to Slash. The shorter reach limits coverage. Switch to Inverted Spear for true damage against heavy resistance.',
+  27:'After six seconds idle, open on a boss. His double-damage opener stacks with the boss bonus for a 4× true hit with no cooldown. Subsequent attacks lose the idle bonus.',
+  8:'Kill a Slashed enemy to trigger six seconds of faster attacks and apply Rupture. Slash ticks for 35% per second over five seconds, making Ether especially valuable if targets survive the full effect.',
+  23:'Reach 100% Black Flash chance and surround him with fast JJK attackers. Every hit now gets the 1.5× Flash and a delayed follow-up, with extra resets from allied hits still dependent on chance.',
+  18:'Reach four stat stacks and keep nearby units doing the 67 idle. Line up Shatter with a crowd for 250% damage in range. His long attack interval limits the extra true hits on attacks six and seven.',
+  20:'Keep Doom inside Jogu’s aura for doubled burn. His five ticks start at 50% of hit damage each, but his small initial hit holds back single-target damage.',
+  30:'Break shields for 1.1× damage and use both copies. His Earth buff creates a bigger advantage for a full physical team than his personal shield-break bonus does.',
+  32:'With five skeletons, Witch gains +30% damage and −12.5% SPA. Each summon inherits 15% damage. The summons help, but their individual hits are small.',
+  5:'Place both copies along the same lane to land heavy hits on slowed enemies. The permanent slow buys time without increasing his damage per attack.',
+  21:'Build ten stun stacks and spend them on a triple-damage area attack. Missed stuns chain through crowds, but each burst spends the stacks and resets the buildup.',
+  22:'Use both copies to hit displaced enemies again. The Void transformation boosts his linked friends, leaving his own damage dependent on basic hits.',
+  7:'Two fully upgraded copies deliver steady magical hits. He has no passive multiplier or burst ability to push them higher.',
+  37:'Cluster allies in range to maximize Voting. Its description gives +5% per ally but leaves the affected stat unclear, so no extra damage multiplier is assumed.',
+  38:'Keep all three skeletons active. Each inherits just 7.5% of her damage, so even the full group adds relatively little.',
+  36:'Aim across the longest possible lane for Goat Sniper. Its distance multiplier is unspecified, and the starting hit is small even at max upgrade.',
+  33:'Miss a stun in a dense group to chain through every enemy in range. Each extra hit deals only 5% damage.',
+  34:'Use the Void link to keep enemies in reach for extra attacks. The push and stun add control, with little personal burst.',
+  35:'Catch resistant targets in Stinky Cloud. The resistance drop helps allies too, but her own hits are small and the reduction is unspecified.'
+ },
+ buff:{
+  30:'Group Earth physical attackers in his aura for 1.5× damage. A stage with an Earth penalty turns that penalty into a double-strength bonus for everyone.',
+  25:'Place burn dealers such as Doom in his aura to double their burn damage. That makes him a top specialist on a burn team. A second aura adds nothing.',
+  29:'Keep allies hitting Pop King’s latest target for ten seconds of +30% damage and −10% SPA. Build album price with up to 500 kills between sales to help nearby farms too.',
+  6:'Max Party Time for map-wide damage and upgrade savings. Put farms in range for Hype Squad, whose extra payout grows every two waves.',
+  27:'Choose a stage that already favors the team’s elements. Doubling those positive bonuses helps every player, but a neutral stage provides nothing to double.',
+  23:'Cover a JJK lineup for +15% damage and −5% SPA. Multiple copies spread coverage without stacking the aura.',
+  22:'Link Feddy, Fozzy and Bonni to unlock one Void group with 1.25× damage, 1.2× range, 0.85× SPA and new passives. The effect is limited to those three allies.',
+  47:'Roll 555 with five nearby JJK units for +0.25× buff effectiveness over 15 seconds. It strengthens eligible buffs and requires a specific team.'
+ },
+ debuff:{
+  8:'Let a Slashed enemy die in range, then attack during the six-second window. Rupture makes the victim take 30% more physical damage from the whole team.',
+  21:'A failed stun chains through every enemy in range and makes them take 20% more magical damage for four seconds. Time magical bursts during that window.',
+  20:'Cover explosive enemies to cancel death blasts and burn leakers to cut base damage to 25%. Allies can earn an extra stack by killing a Mana Fissure target.',
+  35:'Target a resistant group with Stinky Cloud to lower both physical and magical resistance. The reduction and duration are unknown, making the exact tier uncertain.',
+  32:'With five skeletons speeding her up, every fifth attack applies Hex for four seconds. Its 10% physical vulnerability is smaller than Rupture.'
+ },
+ cc:{
+  1:'Start Domain 5.35 seconds before a dangerous push. Its 6.65-second freeze also pauses spawns, buying time across the map even though Gowjo stops attacking.',
+  22:'Trigger a third displacement on the same enemy. The 15-stud push gains another five studs per second for five seconds, for 40 studs total if uninterrupted.',
+  21:'Spend ten stacks for a two-second area stun and unlock the permanent 60% stun chance cap. Dense groups help rebuild his chance with chains.',
+  47:'Roll 777 just before a leak. For seven seconds, enemies reaching the base move back 7.7 studs. This emergency save earns S on peak impact despite the random roll.',
+  10:'Reach 100 Devour stacks and place him at a tight bend. The closest enemies take the full 35% slow, which weakens farther away.',
+  5:'Approach as many enemies as possible during attacks. His slow lasts permanently, though its strength is unspecified.',
+  34:'Activate Void through Golden Feddy. Each hit now pushes one stud in addition to the two-second stun on a five-second cooldown.',
+  33:'Use a dense pack to build stun chance to 45% with chain hits. Three-second stuns are powerful, but he lacks the evolved area stun.',
+  30:'Stagger both copies for repeated half-second stuns. Even with fast attacks, each stop is short.',
+  3:'Speed up his attacks to reach the two-second stun every fifth hit. Misfortune and Enhance mainly improve damage.',
+  32:'Keep five skeletons active for faster Hex cycles. Each fifth attack slows by only 10% for four seconds.'
+ },
+ farm:{
+  47:'Roll 888 ahead of a fifth-wave Financier payout. He can double his next payment, while 999 gives a separate one-time ¥9,999. The two rolls are scored separately.',
+  46:'Max both farms and finish the timed Beast Challenge every three waves. Two copies produce ¥14,000 on a Financier wave before challenge rewards. The challenge payout is unspecified.'
+ }
+}
+const peakRole=(u,r=role)=>u.roles.includes(r)?r:u.farm?'farm':u.roles[0]
+function peakTrait(u,r){
+ if(u.farm)return 'Financier'
+ if(r==='buff')return [25,27,22].includes(u.id)?'Bullseye':'Origin'
+ if(r==='cc'&&u.id===1)return 'Cooldown III'
+ if((r==='cc'&&[10,5].includes(u.id))||(r==='debuff'&&[20,35].includes(u.id)))return 'Bullseye'
+ if(r!=='dps')return u.cap>1?'Haste III':'Emperor'
+ if([8,20,25].includes(u.id))return 'Ether'
+ if(u.cap>1&&u.id!==9)return 'Knight'
+ return [1,27,14,29].includes(u.id)?'Meme God':'Emperor'
+}
+function peakBuild(u,r=role){
+ r=peakRole(u,r)
+ const trait=peakTrait(u,r)
+ const gain=r==='buff'||trait==='Bullseye'||trait==='Cooldown III'?'range,damage,12,2':'spa,range,12,2'
+ return buildFromParams(u.id,new URLSearchParams({trait,n:trait==='Knight'?2:trait==='Financier'?5:0,damage:22,spa:-12,range:12,gain}))
+}
+function peakSwitch(){
+ return `<div class="peakSwitch" role="group" aria-label="Ranking criteria"><button data-ranking="standard" aria-pressed="${!isPeak()}">Standard</button><button data-ranking="peak" aria-pressed="${isPeak()}">${icon('trophy',17)}Peak potential</button></div>`
+}
+function switchRank(which){
+ if(isPeak()===(which==='peak'))return
+ if(!isPeak())lastStandard=mode
+ mode=which==='peak'?'peak':lastStandard
+ preview=mode==='all'||isPeak()?'15':mode
+ sortKey=''
+ banner();refreshBoard(tierPage)
+ $('.peakSwitch [aria-pressed=true]').focus({preventScroll:true})
+}
+function peakTile(id){
+ const u=byId(id),t=peakBuild(u).trait
+ return `<button class="tile" data-unit="${id}" aria-label="${u.name}, ${t}, open peak build">${portrait(u)}<span class="name">${u.short}</span><small>${t}</small></button>`
+}
+function peakTag(letter){return `<span class="tiny t${tierColors.indexOf(letter)}">${letter}</span>`}
+function peakSidebar(){
+ const ids=peakRanks[role].flat().filter(id=>grade(id,role,'peak')!==grade(id,role,'all'))
+ return `<section class="panel peakInfo"><h2>${icon('trophy',21)}Peak conditions</h2>
+ ${role==='farm'?'<p>Max upgrades and all copies on a fifth-wave Financier payout. Each farm gets its strongest payout event.</p>':'<p>Level 50, max upgrades and all allowed copies. Each unit gets its best matchup and time to build stacks.</p><div class="peakRolls"><strong>Grade 67 rolls</strong><span>Damage <b>+22%</b></span><span>SPA <b>−12%</b></span><span>Range <b>+12%</b></span></div>'}
+ <p>Open a unit to see its setup and why it earned its tier.</p><button data-help class="infoLink">How we rank ${icon('info',16)}</button></section>
+ ${ids.length?`<section class="panel peakMoves"><h2>${icon('compare',21)}Tier changes</h2><p>All waves to peak potential</p>
+ ${ids.map(id=>`<button data-unit="${id}">${portrait(byId(id))}${byId(id).short}<span>${peakTag(grade(id,role,'all'))}${icon('arrow',15)}${peakTag(grade(id,role,'peak'))}</span></button>`).join('')}</section>`:''}`
+}
+function peakHelp(){
+ return `<div class="explain"><p>Peak potential ranks a unit’s strongest contribution in one team slot. Standard weighs how reliably you get that value over a run.</p>
+ <h3>What counts</h3><p>Use all allowed placements at max upgrade, level 50 for combat units and level 1 for farms. Allow full stacks, favorable stages, compatible allies and well-timed abilities. Ignore price, setup time and how often the ideal window occurs. Mutually exclusive effects are judged separately.</p>
+ <h3>What the numbers mean</h3><p>Builds use the strongest grade 67 rolls for available stats and a recommended trait for this role. The example curse trades a 2% penalty for a 12% benefit. Its actual limits are unconfirmed. Adjust the roll in Builder. Farms skip curses and stat rolls.</p>
+ <p>Tables and comparisons show build stats before unit passives, damage over time and teammate effects. The tiers account for those effects separately, so a bigger DPS number can still rank lower.</p>
+ <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. No final cap is listed. These are estimates based on ability descriptions, with no match testing or exact ordering within a tier.</p></div>`
+}
+function peakPair(u){
+ const c=peakBuild(u).curse
+ return c?`<span class="cursePair">${curseTag(c.gain,true)}${curseTag(c.cost,false)}</span>`:''
+}
+function peakPanel(u){
+ const r=peakRole(u),b=peakBuild(u,r),s=computeBuild(b).out
+ const stats=u.farm?[['Per copy',yen(s.income)],['All copies',yen(s.allIncome)]]:bAttack(u)?[['DPS / copy',num(s.dps)],s.cap===1?['Damage',num(s.damage)]:['All copies',num(s.slot)],['SPA',+s.spa.toFixed(2)+'s'],['Range',+s.range.toFixed(2)]]:[['Range',+s.range.toFixed(2)]]
+ return `<div class="dialogHead"><span class="peakTitle">${icon('trophy',18)} Peak potential</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
+ <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${roles[r]} · Lv ${b.level} · Max upgrade</div></div></div>
+ <div class="scores"><span>${peakTag(grade(u.id,r,'peak'))}Peak</span><span>${peakTag(grade(u.id,r,'all'))}All waves</span></div>
+ <p class="tip">${peakNotes[r][u.id]}</p>
+ <h3>Recommended setup</h3><div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'placement':'placements'}</small>${peakPair(u)}</div>
+ <p class="peakHint">${traitMap[b.trait].desc}${b.trait==='Knight'?' Use two Knight stacks.':''}${u.farm&&r!=='farm'?' This trait boosts income. Fever rolls supply the support effect.':''}</p>
+ ${b.curse?`<p class="peakHint">Grade 67 · ${bAttack(u)?'+22% damage, −12% SPA, ':''}+12% range. Sample curse · ${b.curse.gain==='spa'?'−12% SPA, −2% range':'+12% range, −2% damage'}. Adjust it in Builder.</p>`:''}
+ <h3>${u.farm?'Fifth-wave income':'Build stats'} before passives</h3>
+ <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ ${u.id===14?`<p class="peakHint"><strong>Example burst at 1,500 Aura</strong> · About ${num(s.dps*4*1.01**150)} DPS for 15 seconds if the 2× goal bonus and halved attack time multiply independently with this build. This estimate assumes continuous attacks.</p>`:''}
+ <details><summary>Unit passives ${icon('down',18)}</summary><p>${u.passive}</p></details>`
+}
+
+;
 // The comparison uses the same upgrade rows and trait math as the board.
 function openCompare(firstId) {
-  const boosted = isMG()
+  const boosted = isMG(), peak=isPeak()
   const pool = [...(boosted ? mgUnits : isCurses() ? curseUnits : roster)].sort((a,b)=>a.name.localeCompare(b.name, 'en', {numeric:true}))
   const canPick = id=>pool.some(u=>u.id===id)
   const seen = Array.from(document.querySelectorAll('#content [data-unit]:not(.mini)'), el=>+el.dataset.unit).filter(canPick)
@@ -3835,9 +4019,14 @@ function openCompare(firstId) {
     <div class="vs-stats"></div>
     <p class="vs-note"></p>
     <span class="vs-status" role="status"></span>`
+  if(peak)box.querySelector('.vs-tools').innerHTML='<strong>Peak builds · Before passives</strong>'
   document.body.append(box)
 
   function readUnit(u) {
+    if(peak){
+      const {out:s}=computeBuild(peakBuild(u))
+      return {cap:s.cap,cost:s.total,fullCost:s.cap*s.total,range:s.range||null,dps:s.dps||null,allDps:s.slot||null,hit:s.damage||null,spa:s.spa||null,income:s.income||null,allIncome:s.allIncome||null}
+    }
     const row = u.rows.at(maxed?-1:0)
     const s = mgStats(u,row)
     const dps = boosted ? s.dps : s.baseDps
@@ -3888,14 +4077,14 @@ function openCompare(firstId) {
       ${metric('cost',maxed?'Max cost':'Place cost',yen,true)}
       ${metric('cap','Placements')}
       ${multi?metric('allDps','DPS · all copies')+metric('allIncome','¥/wave · all copies',yen)+metric('fullCost','Cost · all copies',yen,true):''}
-      ${boosted?'':`<div class="vs-line vs-traits">${traitTag(pair[0].trait)}<span>Best trait</span>${traitTag(pair[1].trait)}</div>`}`
+      ${boosted?'':`<div class="vs-line vs-traits">${traitTag(peak?peakBuild(pair[0]).trait:pair[0].trait)}<span>Best trait</span>${traitTag(peak?peakBuild(pair[1]).trait:pair[1].trait)}</div>`}`
     if(pair.some(hasCurse)){
-      const side=u=>cursePair(u)||'<span aria-label="Not applicable">—</span>'
+      const side=u=>(peak?peakPair(u):cursePair(u))||'<span aria-label="Not applicable">—</span>'
       box.querySelector('.vs-stats').insertAdjacentHTML('beforeend',`<div class="vs-line vs-curses">${side(pair[0])}<span>Curse</span>${side(pair[1])}</div>`)
     }
     box.querySelector('.vs-note').textContent =
       `Per copy${multi?' unless marked “all copies”':''}. ` +
-      (boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
+      (peak?'Includes recommended traits and applicable grade 67 rolls and example curses. Farm income uses wave five. Tiers also consider passive effects.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
         (farms?'Lv 1 farms'+(pair.every(u=>u.farm)?'':' and Lv 50 combat units'):'Lv 50 combat units')+(pair.some(hasCurse)?'. Excludes traits, curses and passives.':'. Excludes traits and passives.'))
     box.querySelector('[role="status"]').textContent = `${pair[0].name} versus ${pair[1].name} at ${maxed?'max':'base'} upgrade.`
   }
@@ -3945,7 +4134,7 @@ async function makeTierPoster(){
    }))
  })).filter(row=>row.cards.length)
  if(!rows.length)throw Error('No visible units')
- const mg=isMG(),dps=mg||role==='dps',income=!mg&&role==='farm'
+ const peak=isPeak(),rankRole=role,mg=isMG(),dps=mg||role==='dps',income=!mg&&role==='farm'
  const count=rows.reduce((sum,row)=>sum+row.cards.length,0)
  const title=(mg?'Meme God':roles[role])+' tier list'
  const meta=waves[mg?mgMode:mode]+'   ·   '+count+(count===1?' unit':' units')
@@ -3957,7 +4146,7 @@ async function makeTierPoster(){
  const pitch=cols===2?286:cols===3?244:214,size=pitch-40
  const pad=42,badge=cols<4?112:132,gap=16
  const w=pad*2+badge+24+cols*pitch
- const top=202+(filters?43:0),box=size+(dps||income?112:81)
+ const top=202+(filters?43:0),box=size+(peak||dps||income?112:81)
  const h=top+rows.length*(box+gap)+76
  const canvas=document.createElement('canvas')
  canvas.width=w;canvas.height=h
@@ -3981,6 +4170,7 @@ async function makeTierPoster(){
    c.restore()
  }
  function stat(unit){
+   if(peak)return peakBuild(unit,rankRole).trait
    const last=unit.rows.at(-1)
    if(income)return yen(last[1])+' / wave'
    if(dps)return num(mg?mgStats(unit).dps:last[1]/last[2])+' DPS'
@@ -4021,7 +4211,7 @@ async function makeTierPoster(){
    })
    c.restore()
  })
- const note=dps?'Raw DPS at max upgrade':income?'Base income at max upgrade':'Unofficial unit rankings'
+ const note=peak?'Peak builds with active passives':dps?'Raw DPS at max upgrade':income?'Base income at max upgrade':'Unofficial unit rankings'
  label(note,pad,h-39,21,muted,w*.385,'left',500)
  label('omgitsdamon.github.io/meme-defense/',w-pad,h-39,21,accent,w*.49,'right',500)
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG export failed')),'image/png'))
@@ -4090,6 +4280,10 @@ function statTable(units,mg){
  const asc=sortKey===key?sortAsc:!mg
  const rows=units.map((u,index)=>{
    const last=u.rows.at(-1),s=mgStats(u)
+   if(isPeak()){
+     const {out}=computeBuild(peakBuild(u))
+     return {u,index,name:u.name,rank:peakRanks[role].findIndex(g=>g.includes(u.id)),dps:out.dps||null,place:out.place,cost:out.total,spa:out.spa||null,reach:out.range||null,cap:out.cap,income:out.income}
+   }
    return {u,index,name:u.name,rank:mg?mgBoardGrade(u.id):grades(role,mode).findIndex(g=>g.includes(u.id)),base:s.baseDps,boost:s.dps,gain:s.baseDps?mgEffects.damage/mgEffects.spa/u.cap:null,
    dps:!u.farm&&last[2]?last[1]/last[2]:null,place:u.rows[0][0],cost:u.full,spa:last[2]||null,reach:last[3]||null,cap:u.cap,income:last[1]}
  })
@@ -4101,13 +4295,13 @@ function statTable(units,mg){
  const head=cols.map(k=>`<button data-sort="${k}" class="c-${k}" aria-label="Sort by ${sortNames[k]}${k===key?(asc?', ascending':', descending'):''}" aria-pressed="${k===key}">${sortNames[k]}${icon(k===key?(asc?'up':'down'):'sort',14)}</button>`).join('')
  const cell=(r,k)=>{
    const u=r.u,v=r[k]
-   if(k==='name')return `<span class="unitName c-name">${portrait(u)}<span>${u.name}<small>${mg?'Max '+u.cap+' → 1':u.element+' · '+u.type}</small></span></span>`
+   if(k==='name')return `<span class="unitName c-name">${portrait(u)}<span>${u.name}<small>${mg?'Max '+u.cap+' → 1':isPeak()?peakBuild(u).trait:u.element+' · '+u.type}</small></span></span>`
    if(k==='rank')return `<span class="c-rank"><span class="tiny t${v}">${tierColors[v]}</span></span>`
-   const value=v==null?'—':k==='gain'?v.toFixed(2)+'×':k==='cost'||k==='income'||k==='place'?yen(v):k==='spa'?v+'s':k==='reach'?v:num(v)
+   const value=v==null?'—':k==='gain'?v.toFixed(2)+'×':k==='cost'||k==='income'||k==='place'?yen(v):k==='spa'?mgNum(v)+'s':k==='reach'?mgNum(v):num(v)
    return `<span class="c-${k}">${value}</span>`
  }
  return `<div class="statsWrap ${mg?'mg-table':'normalStats'} ${farming?'farmStats':''}"><div class="statLine statHead">${head}</div>${rows.map(r=>`<button data-unit="${r.u.id}" class="statLine ${mg?'mg-row':''}">${cols.map(k=>cell(r,k)).join('')}</button>`).join('')}</div>
- ${mg?'':`<p class="statsNote">${farming?'Income per maxed farm before passive payouts.':'Max-upgrade raw DPS per placement before passives and traits. SPA is seconds per attack.'}</p>`}`
+ ${mg?'':`<p class="statsNote">${isPeak()?farming?'Financier income per copy on wave five, before farm passives.':'Per copy with the recommended build, before passives and damage over time. Open a unit for its peak conditions.':farming?'Income per maxed farm before passive payouts.':'Max-upgrade raw DPS per placement before passives and traits. SPA is seconds per attack.'}</p>`}`
 }
 function animateIn(node,from,ms=200){
  if(node&&!reduceMotion.matches&&node.animate)node.animate([from,{transform:'none',opacity:1}],{duration:ms,easing:'cubic-bezier(.17,.74,.24,1)'})
