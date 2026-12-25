@@ -1405,7 +1405,7 @@ const roles={dps:'DPS',buff:'Buffers',debuff:'Debuffers',cc:'Crowd Control',farm
 const reasons={
  dps:{
   1:'From upgrade 4, Red hits in a size 6 line for 10% extra damage. Blue splits the attack into two hits in a size 5 circle and adds 10% range. Black Flash can refresh attacks, and ten charges unlock a map-wide nuke.',
-  3:'Kills and assists give +1% damage each up to +50%. He gets Full AoE at U8 and a 250% nuke after spending 100 Misfortune at U9. The ¥3,150 opening cost and late upgrades slow him down in 15 waves.',
+  3:'Kills and assists give +1% damage each up to +50%. Spending Misfortune keeps that bonus intact. He gets Full AoE at U8 and a 250% nuke after spending 100 Misfortune at U9. The ¥3,150 placement and late upgrades slow him down in 15 waves.',
   5:'Giga Impact reaches the full area from upgrade 6. Both copies can cover groups and keep enemies nearby with a permanent slow. Mogger gives no direct damage bonus.',
   
   8:'At upgrade 6, La Pasion changes from a narrow line to Full AoE. Butcher can spread Slash throughout his range with both copies. A Slashed death nearby cuts SPA by 15% for six seconds and enables Rupture.',
@@ -1450,7 +1450,7 @@ const reasons={
  },
  cc:{
   1:'Domain freezes enemies and holds spawns for 6.65s across the map. Plan for a 5.35s windup and 180s cooldown. Other attackers must cover the freeze.',
-  3:'At U9, /STUN stops enemies in range for 10s at a cost of 10 Misfortune. That late unlock and the need for kills or assists limit its reliability. His separate 2s stun triggers every fifth attack.',
+  3:'At U9, /STUN stops enemies in range for 10s. It costs 10 Misfortune and preserves the earned damage bonus. The late unlock and need for kills or assists limit its reliability. His separate 2s stun triggers every fifth attack.',
   5:'At upgrade 6, Full AoE lets Chad apply his permanent slow across the whole area. Multiple copies can catch fresh groups. The slow percentage is unknown.',
   10:'Close enemies can be slowed by up to 35% once he has enough Devour stacks. Distance and competition for kills limit the effect.',
   21:'Upgrade 1 gives the fastest attempts at 4.8s each. Max upgrade covers the whole area. At ten charges the next attack stuns enemies in range for two seconds and raises the stun chance cap to 60%.',
@@ -1484,7 +1484,7 @@ const strategies={
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
   'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
-  'Place Raga early and let c00lkid assist on the same targets. At U9, five Enhances cost 50 Misfortune and raise Slash ticks by 50%. Save 10 for /STUN between Gowjo’s freezes.',
+  'Place Raga early and let c00lkid assist on the same targets. At U9, five Enhances cost 50 Misfortune and raise Slash ticks by 50%. He keeps his direct damage bonus. Save 10 for /STUN between Gowjo’s freezes.',
   'Save ten Black Flash charges for Hollow Nuke against a full wave. Time Domain so your other carries can attack throughout its 6.65s freeze.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies hitting his recent targets gain ten seconds of Tempo.',
@@ -1759,7 +1759,7 @@ function mgPage(){
 }
 function mgHelp(){
  return `<div class="explain"><p>These rankings cover the ${mgUnits.length} units with direct attack damage. Each has Meme God and one placement. Ranks reflect what each unit contributes to a six-slot team.</p>
- <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Two sandbox runs checked the base mechanics of Misfortune and Aura, without Meme God.</p>
+ <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Sandbox tests checked Misfortune, Slash damage and Aura.</p>
  <h3>Direct damage</h3><p>+300% damage gives 4× damage per attack. Multiply SPA by 0.95 and range by 1.05. Raw DPS is the boosted attack damage divided by the new SPA. Hits share that damage. Animation length adds no extra cooldown. Values use the wiki’s rounded stats and exclude additional targets, buffs, abilities, burns and other passive damage.</p>
  <h3>One placement per unit</h3><p>Slot gain compares a single boosted unit against all its usual copies at the same upgrade. Buying one copy also costs less than buying two or three. A non-stacking aura keeps its strength, but protecting separate lanes gets harder.</p>
  <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
@@ -1796,7 +1796,7 @@ const haxorCommands=[
  ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. Five uses raised each tick from 1,544 to 2,316 in testing. Each use adds 10% of the original tick. The damage cap is unknown.'],
  ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
  ['/STUN','Stuns enemies in range for 10 seconds.'],
- ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds.'],
+ ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds. In testing, spending 10 Misfortune took the balance from 50 to 40 with no drop in damage.'],
  ['ROOT ENEMY = NIL','After spending 100 Misfortune, trigger a nuke for 250% of his damage. The spending requirement doubles with each use.']
 ]
 function haxorPanel(u,damage){
@@ -1964,7 +1964,7 @@ function farmComparison(){
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
- const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, c00lkid can spend Misfortune from assists on Enhance for stronger Slash ticks. Save 10 for /STUN when a wave gets through.':t.intro
+ const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, c00lkid can spend Misfortune on Enhance and keep his earned damage bonus. Reserve 10 for /STUN if enemies get through.':t.intro
  const steps=speedPlan?[
   'Open with Pop King for ¥1,000. Save ¥1,550 for Speed and let him finish weakened enemies before stronger attacks take the kills.',
   'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. For Tempo, Pop King’s base cone and U1 line both attack every 5.5s.',
@@ -2541,7 +2541,7 @@ const bChoices=[...liveRoster].sort((a,b)=>a.name.localeCompare(b.name,'en',{num
 const bTraitChoices=['Mythical','Legendary','Epic','Rare']
 let build=null,pinnedBuild=null
 function bPassiveLabel(b){
- if(b.id===3&&b.stacks)return b.stacks+' bonus stacks'
+ if(b.id===3&&b.stacks)return '+'+b.stacks+'% Misfortune damage'
  if(b.id===14&&(b.aura||b.rage))return bFmt(b.aura)+' Aura'+(b.rage?' · Rage':'')
  return ''
 }
@@ -2557,7 +2557,7 @@ function bPassiveFields(b){
  </div>`
 }
 function bStackNote(b){
- if(b.id===3)return `+${b.stacks}% damage. Kills and assists give 1% each up to 50%. Your spendable Misfortune can go higher.`
+ if(b.id===3)return `+${b.stacks}% damage. Count the first 50 kills and assists. Spending Misfortune keeps the earned bonus intact.`
  const f=auraFactors(b.aura,b.rage),goals=Math.ceil((b.aura-1000)/50)
  const note=goals>0?`Estimate beyond the first cap. This much Aura needs at least ${goals} subscriber ${goals===1?'reset':'resets'}.`:'The cap starts at 1,000 and rises by 50 each reset. Range stays fixed.'
  return `${bFmt(f.damage,3)}× damage · ${bSign(100*(f.spa-1))} SPA. ${note}`
@@ -2692,7 +2692,7 @@ function bNotes(s){
  $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
  <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
  ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
- ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?`<p>In Sandbox, direct damage stayed at +50% from 51 to 220 takedowns. Changing Enhance uses keeps the Misfortune bonus slider fixed. Whether spending Misfortune reduces this bonus is untested.</p>
+ ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?`<p>Each kill or assist earns +1% direct damage, up to +50%. The spendable balance can exceed 50. In Sandbox, SUDO HACK CASH took the balance from 50 to 40 and displayed damage stayed at +50%. The slider tracks the earned bonus and stays fixed when you spend Misfortune.</p>
  <p>Slash starts at 5% of one hit per tick. Each Enhance adds 10% of the original tick. Five uses raised a test tick from 1,544 to 2,316, a 50% increase. Higher counts assume the same gain. The test did not establish a damage cap or how Slash chance stacks.</p>
  <p>The nuke estimate uses the full attack before the hit split. Direct DPS excludes Slash and the nuke.</p>`:''}
  ${mode?`<p><strong>${b.form}</strong> multiplies damage by ${mode[0]}, SPA by ${mode[1]} and range by ${mode[2]}. The build includes these bonuses.</p>`:''}
@@ -2910,7 +2910,7 @@ const peakNotes={
  dps:{
   12:'After 60 waves and eight adaptations, Raga has +120% wave damage, +30% adaptation damage and −16% SPA. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
   14:'At max, line up Stand: BEN with the pack. Each goal doubles damage for 15s. Each reset adds 50 to the Aura cap. Ten resets unlock 1,500 and twenty unlock 2,000. He still needs kills to fill the higher cap. At 1,000 Aura he has double damage and half SPA. Damage beyond that point is an estimate. The final cap is unknown.',
-  3:'Misfortune caps at +50% direct damage. Each of the three hits from U8 onward can apply Slash. At U9, five Enhances raise a Slash tick from 5% to 7.5% of the triggering hit and cover half the spending needed for the first nuke.',
+  3:'The first 50 takedowns give +50% direct damage. He keeps the bonus when spending Misfortune. Each of the three hits from U8 onward can apply Slash. At U9, five Enhances raise each tick from 5% to 7.5% of the triggering hit and cover half the spending needed for the first nuke.',
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Doubled burn and 50% death explosions can wipe a crowd in a chain. Against a lone boss he loses the chain entirely.',
   29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
