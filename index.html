@@ -1283,6 +1283,13 @@ dialog::backdrop{background:#030307bf;backdrop-filter:blur(4px)}
 .hxPreview>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:4px;font-size:.92rem}
 .hxPreview b{font-size:1.16rem;color:#87efce;font-weight:850;font-variant-numeric:tabular-nums}
 .hxPreview small+div,.hxPreview small+small{margin-top:10px;padding-top:10px;border-top:1px solid #30444b}
+.hxPreview div+div{margin-top:8px}
+.hxUses:not([hidden]),.hxUses span{display:flex;align-items:center;gap:6px}
+.hxUses:not([hidden]){padding:12px 15px;justify-content:space-between;flex-wrap:wrap;font-size:.9rem;font-weight:750}
+.hxUses button{width:36px;height:38px;background:#223b39;border:1px solid #45786e;border-radius:8px;font-size:1.25rem;color:#abfbe1;cursor:pointer}
+.hxUses button:disabled{opacity:.4;cursor:default}
+.hxUses button:hover:not(:disabled){background:#30534f}
+#builder .hxUses input[type=number]{height:38px;width:69px}
 #builder .hxBody dl>div{grid-template-columns:1fr;gap:3px}
 @media(max-width:570px){
  .hxBody dl>div{grid-template-columns:1fr;gap:3px}
@@ -1786,7 +1793,7 @@ const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
 // Panel 1337 spends Misfortune independently of the Builder's damage-bonus slider.
 const haxorCommands=[
- ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. Later uses still raised Slash damage in play. No cap has been observed yet.'],
+ ['::ENHANCE','Each use gives +10% Slash chance and +10% Slash damage. The first use raises a tick from 5% to 5.5% of a hit. Later uses continue to raise damage. No cap has been observed.'],
  ['/E SLOW','Slows enemies in range by 10% for 10 seconds.'],
  ['/STUN','Stuns enemies in range for 10 seconds.'],
  ['SUDO HACK CASH','Gives ¥1,000 over 15 seconds.'],
@@ -1807,6 +1814,12 @@ function haxorPanel(u,damage){
      <p>The first nuke takes 10 command uses. The next spending thresholds are 200 and 400 Misfortune. Auto-use carries over between rounds.</p>
     </div>
    </details>
+   ${live?`<div class="hxUses">
+    <label for="hxUses">Enhance uses</label>
+    <span><button type="button" data-b="lessEnhance" aria-label="Remove one Enhance">−</button>
+    ${bField('enhance','Enhance uses',build.enhance,0,maxEnhanceInput,1,'id="hxUses"')}
+    <button type="button" data-b="moreEnhance" aria-label="Add one Enhance">+</button></span>
+   </div>`:''}
    <div class="hxPreview">${live?'':haxorPreview(damage*misfortuneFactor(50),false)}</div>
   </section>`
 }
@@ -2372,6 +2385,15 @@ const bConditions={
 }
 // Apply linear gains within each passive. Speed's observed SPA bottomed out at half.
 const misfortuneFactor=stacks=>1+bClamp(stacks,0,50)/100
+// Enhance affects the Slash tick, never the attack itself. The first use is
+// known. Show both interpretations for subsequent uses until measured.
+const maxEnhanceInput=Math.floor(Number.MAX_SAFE_INTEGER/10)
+function slashTicks(perHit,uses,dotBonus=0){
+ const base=perHit*.05*bPercent(dotBonus)
+ const added=base*(1+uses/10)
+ const compounded=base*1.1**uses
+ return {base,added,compounded:Number.isFinite(compounded)?compounded:null}
+}
 function auraFactors(aura,rage){
  const gain=1+aura/1000
  return {damage:gain*(rage?2:1),spa:1/Math.min(gain,2)}
@@ -2388,7 +2410,10 @@ function buildFromParams(id,params=new URLSearchParams()){
   rolls:{},flat:bAttack(u)&&Number(get('base'))>0?bNum(get('base'),0.01,99999999,0,2):0,
   curse:null
  }
- if(u.id===3)b.stacks=bNum(get('stacks'),0,50)
+ if(u.id===3){
+   b.stacks=bNum(get('stacks'),0,50)
+   b.enhance=b.step===u.rows.length-1?bNum(get('enhance'),0,maxEnhanceInput):0
+ }
  if(u.id===14){
    b.aura=bNum(get('aura'),0,2000)
    b.rage=get('rage')==='1'
@@ -2412,6 +2437,7 @@ function buildHash(b){
  if(b.step!==byId(b.id).rows.length-1)p.set('up',b.step)
  if(b.form)p.set('form',b.form)
  if(b.stacks)p.set('stacks',b.stacks)
+ if(b.id===3&&b.enhance&&b.step===byId(3).rows.length-1)p.set('enhance',b.enhance)
  if(b.aura)p.set('aura',b.aura)
  if(b.rage)p.set('rage',1)
  if(b.trait)p.set('trait',b.trait)
@@ -2666,7 +2692,7 @@ function bNotes(s){
  $('#buildNotes').innerHTML=`${parts.length?`<p>Each stat starts at the selected level and upgrade. The builder multiplies its roll, trait and curse factors separately. Stacking rules are estimates.</p>
  <div class="bFormula"><div><span>Stat</span><span>Base</span><span>Roll</span><span>Trait</span><span>Curse</span></div>
  ${parts.map(row=>`<div>${row.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}</div>`:''}
- ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. Repeated Enhance uses increased Slash damage in play. The exact formula, chance cap and damage cap are unknown. The base Slash tick uses 5% of a single hit before Enhance or damage-over-time bonuses.</p>':''}
+ ${b.id===14?'<p>Sandbox readings fit a damage factor of 1 + Aura / 1,000. Divide SPA by that factor, down to half the previous interval. Rage doubles damage for 15s. The slider previews up to 2,000 Aura. Values above 1,000 are projections.</p>':b.id===3?'<p>In Sandbox, damage stayed at +50% from 51 to 220 takedowns. The slider sets the damage bonus directly. We still need to test whether spending Misfortune reduces it. The nuke estimate uses the full attack before the hit split. Direct DPS excludes the nuke and Slash. A base Slash tick deals 5% of one hit. The first Enhance raises that to 5.5%. Later uses increase damage, but the stacking rule and caps are unconfirmed. The two estimates compare adding 10% of the original tick each time with multiplying the previous tick by 1.10. The bonus slider stays fixed when you change Enhance uses.</p>':''}
  ${mode?`<p><strong>${b.form}</strong> multiplies damage by ${mode[0]}, SPA by ${mode[1]} and range by ${mode[2]}. The build includes these bonuses.</p>`:''}
  ${bAttack(u)?`<p>Level 50 uses rounded in-game wiki values. Lower levels assume 1.75% growth per level. Only damage scales. Enter unmodified damage for this level and upgrade to override the estimate.</p>
  <p>Direct DPS divides total damage per attack by SPA. Hits split that damage evenly. Attack Time is the animation length and adds no extra delay. DPS at cap assumes every allowed copy is attacking the same enemy. Results use full precision before rounding.</p>`:''}
@@ -2685,16 +2711,29 @@ function bLevelHint(){
  <div id="baseField" ${build.flat?'':'hidden'}><label>Unmodified damage ${bField('flat','Unmodified damage',build.flat||'',.01,99999999,.01)}</label>
  <p class="bDescription">Use damage before mode bonuses, traits, rolls and curses at this level and upgrade. Changing either clears this value.</p></div>`
 }
+function renderSlash(s){
+ const {b,u,out,effects}=s
+ const ready=b.step===u.rows.length-1
+ const uses=ready?b.enhance:0
+ const counter=$('#builder .hxUses')
+ counter.hidden=!ready
+ counter.querySelector('[data-b=lessEnhance]').disabled=!uses
+ counter.querySelector('[data-b=moreEnhance]').disabled=uses>=maxEnhanceInput
+ const {base,added,compounded}=slashTicks(out.perHit,uses,effects.dot)
+ const fmt=x=>x===null?'Beyond display range':x>=1e10?x.toExponential(2):bFmt(x)
+ const tick=(name,value)=>`<div><strong>${name}</strong><b>${fmt(value)}</b></div>`
+ const detail=uses>1?
+   tick('If each adds 10% of base',added)+tick('If each multiplies by 1.10',compounded)+
+   '<small>Two estimates per tick. The stacking rule after the first use is unconfirmed.</small>':
+   uses===1?tick('Enhanced Slash tick',added)+'<small>First use increases tick damage by 10%.</small>':''
+ $('#builder .hxPreview').innerHTML=tick('Base Slash tick',base)+
+   `<small>5% of a single hit${effects.dot?' with +'+effects.dot+'% from '+b.trait:''}. Each hit starts with a 50% Slash chance.${uses?' These uses cost '+bFmt(uses*10)+' Misfortune.':''}</small>`+
+   detail+(ready?haxorPreview(out.damage,true):'<small>Choose Upgrade 9 to try Enhance and preview the nuke.</small>')
+}
 function updateBuild(){
  const s=computeBuild(build)
  if($('#stackNote'))$('#stackNote').textContent=bStackNote(build)
- if(s.u.id===3){
-   const preview=$('#builder .hxPreview')
-   const ready=build.step===s.u.rows.length-1
-   preview.innerHTML=`<div><strong>Base Slash tick</strong><b>${bFmt(s.out.perHit*.05)}</b></div>
-    <small>5% of one ${bFmt(s.out.perHit)} hit before Enhance or other Slash bonuses. Each hit has a 50% base chance.</small>`+
-    (ready?haxorPreview(s.out.damage,true):'<small>Choose Upgrade 9 to preview the nuke.</small>')
- }
+ if(s.u.id===3)renderSlash(s)
  if(attacks[s.u.id]){
    $('#buildType').textContent=attackModes[s.u.id]?.[s.b.form]?.[3]||s.u.type
    renderMoveControl(s)
@@ -2760,7 +2799,9 @@ function bHandleInput(el,final){
    if(!final)return
    if(field==='id')bSwitch(buildFromParams(v))
    else if(field==='step'){
-     build.step=+v;build.form=validForm(byId(build.id),build.step,build.form);build.flat=0;bLevelHint();updateBuild()
+     build.step=+v;build.form=validForm(byId(build.id),build.step,build.form);build.flat=0
+     if(build.id===3&&build.step!==byId(3).rows.length-1){build.enhance=0;bInput('enhance').value=0}
+     bLevelHint();updateBuild()
    }else if(field==='form'){build.form=validForm(byId(build.id),build.step,v);updateBuild()}
    else if(field==='trait')bPickTrait(v)
    else if(field==='pair')bPickCurse(v?v.split('/'):null)
@@ -2783,7 +2824,8 @@ function bHandleInput(el,final){
    if(build.id===14)build.aura=n
    if(build.id===3)build.stacks=n
    bInput(field==='stackSlide'?'stackValue':'stackSlide').value=n
- }else if(field==='condition')build.condition=n
+ }else if(field==='enhance'&&build.id===3)build.enhance=n
+ else if(field==='condition')build.condition=n
  else if(field==='bonus'||field==='loss')build.curse[field]=n
  else if(field==='slide'||field==='val'){
    const r=build.rolls[k]
@@ -2817,6 +2859,11 @@ document.addEventListener('click',e=>{
  if(openBuilder){bGo(+openBuilder);return}
  if(page!=='builder')return
  const u=byId(build.id)
+ if((act==='moreEnhance'||act==='lessEnhance')&&u.id===3&&build.step===u.rows.length-1){
+   build.enhance=bClamp(build.enhance+(act==='moreEnhance'?1:-1),0,maxEnhanceInput)
+   bInput('enhance').value=build.enhance
+   updateBuild()
+ }
  if(gradePick){
    bApplyGrade(gradePick,g);modal.close();updateBuild()
    bInput('val-'+gradePick).focus({preventScroll:true})
