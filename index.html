@@ -974,6 +974,21 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
 }
 
 </style>
+<style>.passiveCount{display:inline-block;vertical-align:2px;min-width:24px;margin-left:4px;padding:1px 7px;border-radius:7px;background:#b19aff1c;color:#c6b5ff;font-size:.8rem;font-weight:700;text-align:center}
+.passiveList{display:grid;gap:9px;margin:10px 0 0;overflow-wrap:anywhere}
+.passiveList>div{min-width:0;padding:14px 16px;background:#11121a;border:1px solid #303240;border-radius:11px}
+.passiveList dt{color:#8ddfff;font-size:1rem;font-weight:720;letter-spacing:-.01em;line-height:1.35}
+.passiveList dd{margin:5px 0 0;white-space:pre-line;font-size:.94rem;line-height:1.56;color:#e0e1ec}
+.passiveList .payout{display:flex;align-items:baseline;gap:7px;margin-top:5px;white-space:normal}
+.passiveList .payout b{flex:none;font-variant-numeric:tabular-nums;color:#c6b5ff}
+.passiveFold{margin:16px 0 0}
+.passiveFold summary:hover{background:#2c2f3a}
+.passiveFold .dim{margin:10px 0 0}
+@media(max-width:520px){
+ .passiveList>div{padding:12px}
+ .passiveList dd{font-size:.91rem}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap mast"></div></header>
@@ -1058,7 +1073,40 @@ const roster = [
     27
    ]
   ],
-  "passive": "Cursed Energy regenerates at 2.5/s, gaining 0.05/s per kill up to 150 kills. The Spark window shifts each cycle. Black Flash hits for 1.5× damage, refreshes the attack cooldown and grants a charge. At 10 charges, Hollow Nuke deals 5× damage map-wide (120s cooldown). After a 5.35s windup, Domain freezes enemies and pauses spawns for 6.65s, stopping his own attacks (180s cooldown). Blue gives a circle with 1.1× range. Red gives a line with 1.1× damage.",
+  "passives": [
+   [
+    "Cursed Energy",
+    "Cursed energy circulates non-stop each second. Regen is 2.5/s, and each elimination up to 150 eliminations, gaining 0.05/s per elimination."
+   ],
+   [
+    "Spark",
+    "Each Cursed Energy cycle, the Black Flash window position and size shifts randomly."
+   ],
+   [
+    "Black Flash",
+    "While Cursed Energy is within Spark threshold, Gowjo is able to perform a Black Flash, yielding 1 Black Flash Charge (MAX 10 Charges). Black Flash has x1.5 DMG for the attack duration; if Gowjo is on cooldown, the cooldown is refreshed. If an active attack is in progress, the Black Flash is queued to happen after attack end."
+   ],
+   [
+    "Domain Expansion",
+    "Gowjo casts his Domain Expansion, covering the inside map with Void. After a 5.35s windup, enemies are frozen in place and the wave spawn is held for the next 6.65s. Gowjo cannot attack himself while Domain is active. 180s Cooldown."
+   ],
+   [
+    "Chant: Hollow Nuke",
+    "Requires 10 Black Flash Charges. Gowjo casts a map-wide Hollow Nuke, by chanting Red and Blue, dealing x5 his DMG to ALL enemies. 120s Cooldown."
+   ],
+   [
+    "Shaman",
+    "Gowjo is able to switch between Blue and Red Cursed Techniques."
+   ],
+   [
+    "Blue",
+    "Gowjo attacks with Blue, AOE Circle (size 5), x1.1 RNG"
+   ],
+   [
+    "Red",
+    "Gowjo attacks with Red, AOE Line (size 6), x1.1 DMG"
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "The damage bonus strengthens both regular attacks and Hollow Nuke without costing a placement."
@@ -1132,7 +1180,24 @@ const roster = [
     26
    ]
   ],
-  "passive": "Kills and assists give Misfortune. The tooltip lists +10% damage for the first 200 stacks without specifying how it stacks. Haxxor spends Misfortune on commands that can run automatically. Each hit has a 50% chance to inflict Slash for 5% of hit damage every 0.8s for 7s. Enhance raises its chance and damage. Every fifth attack stuns for 2s.",
+  "passives": [
+   [
+    "Misfortune",
+    "Killing/getting an assist on an enemy grants him a stack of misfortune. Gains +10% damage for the first 200 Misfortune stacks he gets."
+   ],
+   [
+    "Sl4sh",
+    "Each hit has a 50% chance to leave the enemy Slashed, dealing 5% of the hit's damage every 0.8 seconds for 7 seconds. Hacking's enhance raises the chance and the damage."
+   ],
+   [
+    "c00lkid's r4ge",
+    "Every 5th attack stuns enemies for 2 seconds."
+   ],
+   [
+    "Haxxor",
+    "Opens a hacking panel with different commands, each costing varying amounts of misfortune. He can put auto use on a command to automatically use it when possible. This persists through rounds."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Ether",
   "why": "Bigger hits increase Slash damage, and the one-placement limit already applies."
@@ -1194,7 +1259,12 @@ const roster = [
     27
    ]
   ],
-  "passive": "Mogger permanently slows enemies he approaches during an attack. The slow percentage is unspecified.",
+  "passives": [
+   [
+    "Mogger",
+    "The enemies are intimidated, and when he approaches them with an attack they are permanently slowed. They're sad they're not HIM."
+   ]
+  ],
   "trait": "Haste III",
   "alt": "Bullseye",
   "why": "Faster attacks give both Chads more chances to slow new enemies before they escape."
@@ -1232,7 +1302,16 @@ const roster = [
     10
    ]
   ],
-  "passive": "Party Time reduces upgrade costs and boosts damage for all your units anywhere on the map. Both effects scale with her upgrades. Hype Squad gives each farm in range an extra ¥500 per payout, growing by ¥50 every two waves.",
+  "passives": [
+   [
+    "Party Time",
+    "Lowers the cost of upgrading your units (scales with upgrades) and gives a Damage Boost (scales with upgrades) to all of your units wherever they are."
+   ],
+   [
+    "Hype Squad",
+    "Farms in range generate additional 500 YEN every payout, scaling by +50 Yen every 2 waves."
+   ]
+  ],
   "trait": "Origin",
   "alt": "Bullseye",
   "why": "Target her global damage boost with extra buff effectiveness and cluster farms inside her short range."
@@ -1282,7 +1361,7 @@ const roster = [
     28
    ]
   ],
-  "passive": "No passive abilities. His output depends on direct magical hits.",
+  "passives": [],
   "trait": "Knight",
   "alt": "Meme God",
   "why": "Knight improves damage and attack speed while keeping both placements available."
@@ -1344,7 +1423,16 @@ const roster = [
     28
    ]
   ],
-  "passive": "Every basic attack inflicts Slash for 35% of damage per second for 5s. A Slashed enemy dying in range grants Dexter −15% SPA for 6s and lets him apply Rupture on attack. Ruptured targets take 30% more physical damage.",
+  "passives": [
+   [
+    "Surgical Precision",
+    "Every basic attack applies Slash, dealing 35% of this unit damage per 1 second for 5 seconds"
+   ],
+   [
+    "Grim Scene",
+    "When a Slashed enemy is eliminated within this unit range then unit gets -15% SPA for 6 seconds, additionally applying Rupture on attack making enemies take 30% more physical damage."
+   ]
+  ],
   "trait": "Ether",
   "alt": "Haste III",
   "why": "Ether boosts the guaranteed Slash damage over time and keeps both placements for physical teams."
@@ -1394,7 +1482,28 @@ const roster = [
     27
    ]
   ],
-  "passive": "Ignores half of enemy damage-type resistance. Bonus boss damage starts below 75% HP, hits +100% at 50% HP and +200% at 25% HP. Emperor buffs double while its range penalty stays the same. Soldier Boy hits all enemies in range four times at 75% damage each. Lazer deals 250% to all in range.",
+  "passives": [
+   [
+    "Not playing your games.",
+    "Homelander ignores 50% of enemies' damage type resistance (e.g. Darkrock's 100% Physical resistance becomes 50%)."
+   ],
+   [
+    "Pathetic ant.",
+    "Homelander deals more DMG to bosses the less HP they have, starting below 75% HP: +100% at 50% HP, up to +200% at 25% HP."
+   ],
+   [
+    "Superiority Complex",
+    "Buffs from the Emperor trait are x2 as strong on Homelander. Its range penalty stays the same."
+   ],
+   [
+    "Soldier Boy",
+    "Homelander calls in Soldier Boy and they fight, hitting every enemy in his range 4 times for 75% of his current damage each."
+   ],
+   [
+    "Lazer",
+    "Homelander fires his lasers, dealing 250% of his current damage to all enemies in his range."
+   ]
+  ],
   "trait": "Emperor",
   "alt": "Knight",
   "why": "His passive doubles Emperor’s buffs, so place him near fewer than four other units to activate the extra bonuses."
@@ -1468,7 +1577,24 @@ const roster = [
     30
    ]
   ],
-  "passive": "Each kill adds a Devour stack, giving +1% damage and +0.1% range up to 100 stacks. Orbiting enemies deal 65 physical damage per stack each second within 8 studs. Every 6s he marks a random unmarked enemy in range. It takes 35% extra damage from CaseOh and gives +25% Yen and two stacks on death. The closer enemies get, the more they slow, up to 35%. Slow potency starts at 10% and gains 5% per 10 stacks.",
+  "passives": [
+   [
+    "Supermassive Black Hole",
+    "Enemies killed by CaseOh give +1 stack to Devour count. Max 100 stacks. +1% Damage per stack, +0.1% range per stack. Grows in size up to x2 in size. Absorbed enemies orbit around CaseOh."
+   ],
+   [
+    "Jupiter's Belt",
+    "In a range of 8 studs, orbiting enemies deal (Devour count x 65) Physical damage to enemies every 1 second."
+   ],
+   [
+    "MODS, BAN THAT GUY!!!",
+    "Every 6 seconds, CaseOh targets a random non-banned enemy in his range and marks them as Banned. Marked enemies take +35% bonus damage from CaseOh. On death, Banned enemies grant +25% more YEN and count as 2 Devour stacks, instead of one."
+   ],
+   [
+    "Gravitational Pull",
+    "The closer the enemy is to CaseOh, the slower they get, up to 35%. CaseOh gets +5% slowdown potency per 10 Devour stacks, starting at 10%."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "Stronger early hits help him secure the kills that build his damage, orbit and slow."
@@ -1542,7 +1668,24 @@ const roster = [
     30
    ]
   ],
-  "passive": "Gains 2% damage per wave, up to +120%. Adapts to each negative status after its first application and gradually clears stat debuffs. Each repeat block or cleanse adds −2% SPA and +3.75% damage permanently, capped at −16% and +30%. Each kill on a modified enemy removes 2.5% of the maximum attack cooldown, up to 25% per attack.",
+  "passives": [
+   [
+    "General's Will",
+    "Each wave that passes, this unit gains 2% DMG increase (max 120%)"
+   ],
+   [
+    "Divine Adaptation",
+    "When the unit suffers a negative status effect (like stun), after the first application, adapts. The same negative status effect cannot be suffered more than once. In case of stats debuff they slowly get cleared."
+   ],
+   [
+    "Accelerated Spin",
+    "Every time Divine Adaptation blocks a repeat status effect or clears a debuff, Raga gains -2% SPA and +3.75% DMG permanently (stacking up to -16% SPA and +30% DMG)"
+   ],
+   [
+    "Sacred Blade",
+    "When Raga eliminates an enemy with modifiers, his active attack cooldown is reduced by 2.5% of the max cooldown time (per each enemy kill, up to 25% per attack)"
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "Raga already has a one-unit cap, so the damage bonus gives immediate value while wave bonuses build."
@@ -1598,7 +1741,24 @@ const roster = [
     25
    ]
   ],
-  "passive": "Kills give 35 Aura, initially capped at 1,000. Every 10 Aura boosts his stats by 1% multiplicatively, with SPA reduction capped at 50%. After 7s idle he loses 15 Aura/s. At 250+ Aura, subscribers grow from 20M toward 50M. Hitting the goal doubles damage for 15s. Each reset adds 5M to the goal and 50 to the Aura cap.",
+  "passives": [
+   [
+    "W Aura",
+    "Speed gains 35 Aura for each elimination, up to 1000 Aura. For each 10 Aura, Speed gains x0.01 (1% multiplicative) buff to all stats. SPA reduction is capped at 50%."
+   ],
+   [
+    "CHAT NOOOOOOO!!!!!!!!",
+    "While Speed is ENRAGED, his damage is multiplied by x2 (Stacks with Aura). Rage duration is 15s."
+   ],
+   [
+    "L Aura",
+    "If Speed is idle for 7+ seconds, he starts losing 15 Aura/s. The timer doesn't tick if Speed is either attacking or Aura is at 0."
+   ],
+   [
+    "The Jurney to 100B Subscribers",
+    "Speed starts with 20M Subscribers and gains Subscribers when he has at least 250 Aura. Subscriber gain increases with current Aura. When Subscriber count reaches the goal (50M base) - Subscribers start trolling and mass-unsubscribe, making Speed RAGEEEE. At the end of the trolling cycle, Speed's Subscriber count returns back to the 20M, making the Goal increase by 5M and Aura cap by 50."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "The early damage helps secure kills for Aura and boosts his 15-second rage bursts."
@@ -1660,7 +1820,24 @@ const roster = [
     27
    ]
   ],
-  "passive": "Each takedown refunds 6% of placement cost (¥84 at base). Playful Cloud deals 1.65× physical damage at 0.8× range with a 30% chance of two 30% Slash ticks one second apart. Soul Split Katana deals 1.25× magical damage at 0.9× range and SPA, executing non-bosses at 15% HP or less. Inverted Spear deals 1.15× true damage at 1.2× range and 0.85× SPA.",
+  "passives": [
+   [
+    "Assassins Contract",
+    "Each enemy he takes down, grants him +6% of his placement cost back as cash."
+   ],
+   [
+    "Cursed Tool: Playful Cloud",
+    "Pure brute force. Switches to Physical Damage Type. x1.65 DMG, x0.8 RNG. With a 30% chance, applies Slash (2 tick, 1 sec/tick, 30% DMG per tick)"
+   ],
+   [
+    "Cursed Tool: Soul Split Katana",
+    "Elegant death, cutting thru the Essence. Switches to Magical Damage Type. x1.25 DMG, x0.9 RNG. x0.9 SPA. Non-boss enemies with 15% or less HP are instantly killed on hit."
+   ],
+   [
+    "Cursed Tool: Inverted Spear",
+    "Above them all in Heaven. Switches to True Damage Type. x1.15 DMG, x1.2 RNG. x0.85 SPA."
+   ]
+  ],
   "trait": "Knight",
   "alt": "Meme God",
   "why": "Knight keeps both placements, letting you run two weapons and earn cash from both sets of kills."
@@ -1722,7 +1899,24 @@ const roster = [
     30
    ]
   ],
-  "passive": "Each nearby unit doing the 67 idle gives 67 Kid +6.7% damage and −0.67% SPA. Every sixth and seventh attack adds a +6.7% stat stack (up to four) and deals extra hits for 67% of the hit as true damage. Shatter hits every enemy in range for 250% of current damage.",
+  "passives": [
+   [
+    "67??!!",
+    "67 Stats buff this unit stats by +6.7%, buff multiplied by 67 Stat Count"
+   ],
+   [
+    "67 67 67",
+    "All units idle animation in range are swapped for 67 idle. Every unit doing 67, 67 Kid gets +6.7% damage and -0.67% SPA"
+   ],
+   [
+    "Is there an end to 67...?",
+    "Every 6th and 7th attack this unit increases their 67 stat counter by 1 up to 4 stacks. On these attacks this unit deals additional hits as 67% of the hit DMG as True Damage."
+   ],
+   [
+    "67 Shatter",
+    "67 does a mini nuke that deals 250% of his current damage to all enemies in his range."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Haste III",
   "why": "The one-placement limit already applies, and the damage boost feeds both Shatter and the extra true hits."
@@ -1772,7 +1966,20 @@ const roster = [
     28
    ]
   ],
-  "passive": "Green Flames burn for 50% damage each second for 5s and cut the victim’s damage to the base to 25%. Doom prevents Explosive and NUKE death blasts in range. Nearby magical hits have a 15% chance to apply Mana Fissure. Stacking units gain an extra stack on killing a marked target.",
+  "passives": [
+   [
+    "Forcefield",
+    "When Explosive or NUKE enemies die within Doom's range, their explosion is suppressed."
+   ],
+   [
+    "Sorcery Arts",
+    "Enemies hit by Doom burn with Green Flames, taking 50% of his DMG every 1 second for 5 seconds (250% total). Green Flames count as Burn, and enemies suffering from them only deal x0.25 DMG to the base."
+   ],
+   [
+    "Magical Essence",
+    "When enemies in Doom's range take Magical Damage, 15% chance to apply Mana Fissure. When a unit with stacking effects (Gowjo, CaseOh, Raga, Itadoru, Electro Wizard) kills such an enemy, it gets +1 stack to its effects."
+   ]
+  ],
   "trait": "Ether",
   "alt": "Bullseye",
   "why": "Ether boosts all five burn ticks and keeps both placements for wider explosion protection."
@@ -1822,7 +2029,24 @@ const roster = [
     26
    ]
   ],
-  "passive": "Each attack has a 30% chance to stun for 3s. A miss chains for 25% damage to all enemies in range, adds 1 percentage point of stun chance per enemy hit (45% cap) and makes them take 20% more magical damage for 4s. Each stun grants +2% damage and −2% SPA. At ten stacks, the next attack spends them for triple damage, a 2s area stun and a permanent 60% stun cap.",
+  "passives": [
+   [
+    "Electricity",
+    "Each attack has a 30% chance to stun enemies for 3 seconds. If this units attack does not stun, a lightning bolt chains to all enemies in range for 5% damage. (For each enemy hit by the bolt, increase stun chance by 1%, caps at 45%)"
+   ],
+   [
+    "Superconductor",
+    "Whenever Electricity triggers its chain lightning across all enemies in range, the chain DMG increases from 5% to 25% and applies Shocked - causing affected enemies to receive x1.2 more DMG from Magical Damage Type for 4 seconds"
+   ],
+   [
+    "Static Buildup",
+    "Every time Electricity stun chance triggers, E-Wizard gains 1 Charge stack (up to 10 stacks), granting -2% SPA and +2% DMG per stack."
+   ],
+   [
+    "Overcharged Arc",
+    "At 10 Charge stacks, the next attack consumes all stacks, dealing x3 DMG for that attack, stunning all enemies in range for 2 seconds, and permanently raising Electricity's stun cap from 45% to 60% for the rest of the match."
+   ]
+  ],
   "trait": "Haste III",
   "alt": "Knight",
   "why": "At max upgrade, 4.4s between attacks gives both placements more chances to stun or apply Shock."
@@ -1878,7 +2102,20 @@ const roster = [
     27
    ]
   ],
-  "passive": "Attacks have a 25% chance to send enemies back 15 studs and slow them 10% for 5s (6s cooldown per target). Every third displacement sends that enemy back another 5 studs each second for 5s. Link Feddy, Fozzy and Bonni to Golden Feddy by range to turn one of each into a Void unit with ×1.25 damage, ×1.2 range, ×0.85 SPA and a new passive. One group at a time.",
+  "passives": [
+   [
+    "Unstable Energy",
+    "Each attack has a 25% chance to apply Displacement, teleporting enemies back 15 studs on the path and slowing them by 10% for 5 seconds (6 seconds cooldown per enemy)."
+   ],
+   [
+    "Nightmare Loop",
+    "When an enemy is Displaced 3 times by Unstable Energy, it keeps getting teleported 5 studs back every 1 second over 5 seconds. The counter resets afterwards."
+   ],
+   [
+    "My Friends...",
+    "When Feddy, Fozzy and Bonni are all connected to Golden Feddy by range (each unit in range of another), one of each turns into its Void version: its element becomes Void, and it gets x1.25 DMG, x1.2 RNG and x0.85 SPA (only one Void group at a time). Void Feddy, Fozzy and Bonni also unlock a new passive."
+   ]
+  ],
   "trait": "Bullseye",
   "alt": "Knight",
   "why": "Extra range keeps displaced enemies in reach for repeat teleports and makes the Void group easier to connect."
@@ -1940,7 +2177,24 @@ const roster = [
     28
    ]
   ],
-  "passive": "Nearby JJK units gain +15% damage and −5% SPA (does not stack). Each hit adds a 33% magical follow-up after 1s. Black Flash deals ×1.5 damage and starts at 10% chance, gaining 1 percentage point per trigger up to 100%. When another JJK unit deals damage, Itaduro has a 3% chance to reset his cooldown and immediately land a Black Flash.",
+  "passives": [
+   [
+    "Brotherhood",
+    "JJK units in range get +15% DMG and -5% SPA (does not stack)"
+   ],
+   [
+    "Divergent Fist",
+    "Any hit from this unit does an additional delayed hit (1s), dealing 33% DMG of initial hit DMG as Magical Damage."
+   ],
+   [
+    "Black Flash Prodigy",
+    "Each attack has a 10% chance (up to 100%) to turn into a Black Flash with an x1.5 DMG multiplier. Every Black Flash increases the chance by 1%"
+   ],
+   [
+    "Soul Pulse",
+    "Whenever another JJK unit damages an enemy, 3% chance that Itadoru will refresh his cooldown and instantly deliver a Black Flash attack. All effects of Black Flash Prodigy apply to this."
+   ]
+  ],
   "trait": "Knight",
   "alt": "Haste III",
   "why": "Two Knight placements can both trigger Black Flash and hit harder, while Brotherhood only needs one overlapping aura."
@@ -2002,7 +2256,24 @@ const roster = [
     27
    ]
   ],
-  "passive": "Hits burn for 20% damage every second for 5s. Jogu’s aura doubles burn damage in range and does not stack. Victims burning from Jogu explode on death for 50% damage within 8 studs, and explosion kills can chain. Each burning enemy in range adds 3% explosion size, up to 60%.",
+  "passives": [
+   [
+    "Molten Hits",
+    "Jogu's attacks apply Burn, dealing 20% of his DMG every 1 second for 5 seconds."
+   ],
+   [
+    "Immolation",
+    "Enemies burning from Jogu's flames explode on death, dealing 50% of his DMG to enemies within a range of 8."
+   ],
+   [
+    "Chain Immolation",
+    "Enemies killed by an Immolation explosion explode as well, with the same effects."
+   ],
+   [
+    "Heat Aura",
+    "Burn deals x2 DMG to enemies within Jogu's range. Multiple auras don't stack. Each Burning enemy in his range increases his Immolation explosion size by +3%, up to +60%."
+   ]
+  ],
   "trait": "Ether",
   "alt": "Bullseye",
   "why": "The damage-over-time bonus strengthens the burns that Jogu’s aura doubles, and extra range covers more of the lane."
@@ -2064,7 +2335,24 @@ const roster = [
     31
    ]
   ],
-  "passive": "Deals double damage with a boss in range. Each attack adds 20% true damage. After 6s without a target, the next attack deals double damage as true damage, stacks with the boss bonus and has no cooldown. Doubles positive stage element bonuses for all players while placed (does not stack).",
+  "passives": [
+   [
+    "Heh.",
+    "While a boss is in range, Lazybones does x2 DMG."
+   ],
+   [
+    "4th Wall Break",
+    "While Lazybones is placed, the stage's positive elemental buffs are x2 as strong for all units in the match, including teammates' (e.g. +20% Light becomes +40% Light). Multiple Lazybones don't stack."
+   ],
+   [
+    "True Soul",
+    "Every attack does an additional 20% of Lazybones' DMG as True Damage, ignoring damage debuffs and damage reduction."
+   ],
+   [
+    "Zzz...",
+    "After 6 seconds with no enemies in range, Lazybones falls asleep. When an enemy steps in his range, his next attack does x2 DMG (stacks with Heh.) as True Damage and has no cooldown, letting him attack again right away."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "A single boosted placement makes the most of boss windows and the true-damage opener after a gap."
@@ -2114,7 +2402,24 @@ const roster = [
     24
    ]
   ],
-  "passive": "Allies hitting a target Pop King recently struck gain Tempo for 10s (+30% damage, −10% SPA). Farms in range get 5% of his current album price per payout. Sell albums after five waves. Kills between sales (up to 500) set the price. Sales boost damage by 10% and range by 3% times the album number and add ¥50 to the base payout.",
+  "passives": [
+   [
+    "Pop King",
+    "Units that attack enemies that were attacked by MJ recently get \"Tempo\" buff for 10 seconds, changing their idle to MJ's idle, gaining -10% SPA and +30% DMG."
+   ],
+   [
+    "Global Acknowledgment",
+    "Sold Albums buff MJ's DMG by +10% x Album number and RNG by +3% x Album number, and increase the payout base amount by 50 YEN."
+   ],
+   [
+    "Absolute Wealth",
+    "Your farms in MJ's range award extra YEN on payout, equal to 5% of MJ's current Album price."
+   ],
+   [
+    "Bestseller",
+    "You can sell Albums 5 waves after they appear. Album price depends on MJ's kills in-between sells, up to 500: (500 YEN + kills) x kills / 5."
+   ]
+  ],
   "trait": "Origin",
   "alt": "Regent",
   "why": "Origin strengthens Tempo and extends its 10s window to 13s, especially useful when carries share targets."
@@ -2176,7 +2481,24 @@ const roster = [
     28
    ]
   ],
-  "passive": "Every attack stuns for 0.5s and deals +2 shield damage. Ultra Knight deals ×1.1 damage to targets with broken shields. Nearby physical allies deal ×1.25 damage, or ×1.5 for Earth allies. Earth stage penalties turn into buffs at double strength for everyone. Neither bonus stacks.",
+  "passives": [
+   [
+    "Heavy Hitter",
+    "Each attack stuns enemies for 0.5 seconds."
+   ],
+   [
+    "Shield Breaker",
+    "Does +2 additional shield damage. Enemies with broken shields take x1.1 more DMG from Ultra Knight."
+   ],
+   [
+    "Earth's Blessing",
+    "While Ultra Knight is placed, Earth debuffs on the stage become buffs instead, with x2 potency, for all units in the match (e.g. -10% Earth becomes +20% Earth). Multiple Ultra Knights don't stack."
+   ],
+   [
+    "Knight's Dignity",
+    "Other units with innate Physical damage type deal x1.25 DMG in Ultra Knight's range. Earth element units deal x1.5 DMG instead (does not stack)."
+   ]
+  ],
   "trait": "Knight",
   "alt": "Origin",
   "why": "Both placements keep their stuns, gain attack speed and can extend each other’s range to cover more allies."
@@ -2226,7 +2548,20 @@ const roster = [
     23
    ]
   ],
-  "passive": "Summons skeletons every two waves and with a 25% chance on nearby kills, up to five. They inherit 15% damage and gain −10% SPA. Each active skeleton grants Witch +6% damage and −2.5% SPA. Every fifth attack applies Hex for 4s, slowing targets 10% and making them take 10% more physical damage.",
+  "passives": [
+   [
+    "Reanimation",
+    "Spawns skeletons in her range every 2 waves which act as additional units, has cap of 5 skeletons. Skeletons inherit 15% of original unit damage and gain -10% SPA.\nUnit can spawn skeletons with 25% chance when enemy get eliminated in their range"
+   ],
+   [
+    "Undead Synergy",
+    "This unit gains +6% damage and -2.5% SPA for every active skeleton on the map"
+   ],
+   [
+    "Dark Hex",
+    "Every 5th attack this unit applies Hex on hit enemies, slowing them by 10% and causing them to take 10% more physical damage for 4 seconds"
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Haste III",
   "why": "Witch already has a one-placement cap, and the damage boost complements the attack speed from her skeletons."
@@ -2270,7 +2605,12 @@ const roster = [
     24
    ]
   ],
-  "passive": "Each attack has a 30% chance to stun for 3s. A miss on the stun chains lightning to every enemy in range for 5% damage, raising stun chance by 1 percentage point per enemy hit, up to 45%.",
+  "passives": [
+   [
+    "Electricity",
+    "Each attack has a 30% chance to stun enemies for 3 seconds. If this units attack does not stun, a lightning bolt chains to all enemies in range for 5% damage. (For each enemy hit by the bolt, increase stun chance by 1%, caps at 45%)"
+   ]
+  ],
   "trait": "Haste III",
   "alt": "Bullseye",
   "why": "At upgrade 1, Haste III cuts the time between stun attempts from 4.8s to 3.84s."
@@ -2320,7 +2660,16 @@ const roster = [
     20
    ]
   ],
-  "passive": "Attacks stun for 2s on a 5s cooldown. While Golden Feddy’s My Friends... makes Feddy Void, each hit also pushes enemies back 1 stud.",
+  "passives": [
+   [
+    "Jumpscare",
+    "Enemies are scared of this BEAR. Attacks stun enemies for 2 seconds. (5 seconds cooldown)"
+   ],
+   [
+    "Nightmare Scream",
+    "While Void (Golden Feddy's \"My Friends...\"): every attack hit pushes enemies back by 1 stud."
+   ]
+  ],
   "trait": "Bullseye",
   "alt": "Knight",
   "why": "Bullseye extends base range to 18.9 studs while keeping the 5s attack cycle in sync with the stun cooldown."
@@ -2370,7 +2719,12 @@ const roster = [
     22
    ]
   ],
-  "passive": "Stinky Cloud lowers enemy resistance to both physical and magical damage. The amount and duration are unspecified.",
+  "passives": [
+   [
+    "Stinky Cloud",
+    "Applies Stinky debuff, reducing enemy resistance to physical and magic damage."
+   ]
+  ],
   "trait": "Haste III",
   "alt": "Bullseye",
   "why": "Haste III cuts upgrade 3 to 6s per attack, giving Bandit more chances to spread Stinky."
@@ -2420,7 +2774,12 @@ const roster = [
     26
    ]
   ],
-  "passive": "Goat Sniper deals more damage the farther the target is from Lebron.",
+  "passives": [
+   [
+    "Goat Sniper",
+    "The further away the enemy is, the more damage this unit does."
+   ]
+  ],
   "trait": "Knight",
   "alt": "Meme God",
   "why": "Two Knights in each other’s range gain extra reach for long shots and keep two boosted attackers on the map."
@@ -2470,7 +2829,12 @@ const roster = [
     25
    ]
   ],
-  "passive": "True President Voting grants +5% per other unit in range. The tooltip leaves the affected stat unspecified.",
+  "passives": [
+   [
+    "True President Voting",
+    "+5% for each other unit in this unit range."
+   ]
+  ],
   "trait": "Knight",
   "alt": "Meme God",
   "why": "Place two Knights together to gain range and count more nearby units for Voting."
@@ -2514,7 +2878,12 @@ const roster = [
     21
    ]
   ],
-  "passive": "Every 2 waves, Necromancy spawns skeletons in range, up to 3 at once. Each acts as an extra unit and inherits 7.5% of the original unit’s damage.",
+  "passives": [
+   [
+    "Necromancy",
+    "Spawns skeletons in her range every 2 waves which act as additional units, has cap of 3 skeletons. Skeletons inherit 7.5% of original unit damage."
+   ]
+  ],
   "trait": "Meme God",
   "alt": "Emperor",
   "why": "Witch already has a one-placement cap, so she gets +300% damage without giving up a second copy."
@@ -2552,7 +2921,12 @@ const roster = [
     null
    ]
   ],
-  "passive": "Every 3 waves, click the exclamation mark to start a timed Beast Challenge. Finish it for extra Yen.",
+  "passives": [
+   [
+    "Beast Challenge",
+    "Every 3 waves this unit offers a timed challenge. Click him when he has a ! to start it and see what to do, and get big Yen rewards for completing it."
+   ]
+  ],
   "trait": "Midas",
   "alt": "Wealth",
   "why": "Midas discounts both copies’ upgrades and boosts the income you can reinvest in early defense."
@@ -2608,7 +2982,12 @@ const roster = [
     null
    ]
   ],
-  "passive": "Arcade Den gains 1 Fever per second and 3 per kill or Black Flash by a range-linked JJK unit. Full Fever rolls equal-odds triples. 111 and 222 pay ¥1,111 and ¥2,222. 333 gives other nearby farms +33% Yen next wave. 444 deals 4,444 true damage in range. 555 grants nearby JJK units +0.05× buff effectiveness per nearby JJK unit (up to 5) for 15s. 666 sends each enemy leaving range back 6.66 studs once over 6s. 777 sends enemies reaching base back 7.7 studs for 7s. 888 doubles his next payout. 999 pays ¥9,999 once per match.",
+  "passives": [
+   [
+    "Arcade Den",
+    "Needs a full Fever bar. Fever fills by 1 every second, +3 whenever a JJK unit connected to Hakuro by range gets a kill or a Black Flash.\nHakuro plays his slots and always hits a triple (equal odds):\n111: +¥1,111\n222: +¥2,222\n333: Other farms in range earn +33% Yen next wave\n444: Enemies in range take 4,444 True Damage\n555: JJK units in range get +0.05x buff effectiveness per JJK unit in range (up to 5) for 15s\n666: For 6s, enemies that leave his range are teleported 6.66 studs back (once each)\n777: For 7s the base is protected: enemies that reach it are teleported 7.7 studs back\n888: His next payout is doubled\n999: +¥9,999, once per match"
+   ]
+  ],
   "trait": "Midas",
   "alt": "Business Man",
   "why": "Midas saves ¥2,047.50 on Hakuro’s upgrades before rounding and boosts his ¥9,000 per-wave ceiling."
@@ -2951,12 +3330,20 @@ function mgPanel(u){
    const total=u.rows.slice(0,i+1).reduce((sum,a)=>sum+a[0],0)
    return `<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r.cost)}</td><td>${yen(total)}</td><td>${num(r.damage)}</td><td>${mgNum(r.spa)}</td><td>${mgNum(r.range)}</td><td>${num(r.dps)}</td></tr>`
  }).join('')}</tbody></table></div></details>
- <h3>Unit passives</h3><p>${u.passive}</p>
+ ${passiveList(u)}
  <small class="qualifier">Figures use max-upgrade stats and the listed +300% damage, −5% SPA and +5% range. Raw DPS excludes passives and curses. Meme God’s special passive is unspecified.</small>`
 }
 let traitTab='picks',traitQuery='',traitFilter='',activeUnit=null,dialogPage=''
 const escapeHTML=str=>str.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const rankOrder=()=>[...grades('dps','all').flat(),6,46,47].map(byId)
+function passiveList(u,fold=false){
+ const heading=`Unit passives <span class="passiveCount">${u.passives.length}</span>`
+ const content=u.passives.length?`<dl class="passiveList">${u.passives.map(([title,body])=>
+   `<div><dt>${escapeHTML(title)}</dt><dd>${escapeHTML(body).replace(/^(\d{3}:) (.+)(\n|$)/gm,'<span class="payout"><b>$1</b> $2$3</span>')}</dd></div>`
+ ).join('')}</dl>`:'<p class="dim">This unit has no passives.</p>'
+ return fold?`<details class="passiveFold"><summary><span>${heading}</span>${icon('down',18)}</summary>${content}</details>`
+   :`<section><h3>${heading}</h3>${content}</section>`
+}
 function portrait(u,cls=''){
  return `<span class="portrait ${cls} ${u.rarity}"><img src="${images[u.id+".webp"]}" alt="" width="216" height="216"></span>`
 }
@@ -3110,7 +3497,7 @@ function showDialog(key){
  dialogPage=key
  const titles={search:'Search units',saved:'Saved units',filters:'Filter units',help:'How rankings work',econ:'Farm comparison'}
  let html=''
- if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit name, element or trait" aria-label="Unit name, element or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
+ if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit, passive, element or trait" aria-label="Unit, passive, element or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
  if(key==='filters')html=[['Rarity','rare',rarity,rarityList],['Damage type','damage',damage,['Physical','Magical','True']]].map(([label,id,val,opts])=>`<div class="field"><strong>${label}</strong>${select(id,label,Object.fromEntries(['',...opts].map(v=>[v,v||'All'])),val)}</div>`).join('')+`<label class="savedOnly"><input id="onlySaved" type="checkbox" ${onlySaved?'checked':''}>Saved units only</label><div class="flexBetween"><button class="link" data-reset>Reset</button><button class="action" data-apply>Apply filters</button></div>`
  if(key==='help')html=`<div class="explain"><p>These are strategy picks based on 29 normal units in the Dec 23, 2026 screenshots. They have not been tested in live matches. Assume a neutral map and no trait bonuses when comparing numbers.</p>
  <h3>Read the board</h3><p>Each row runs from the strongest pick on the left to the most situational on the right. S is the highest tier, D the lowest. Only units relevant to a role appear. Select a portrait to see the full variant, upgrade costs, traits and recommended curses.</p>
@@ -3132,8 +3519,12 @@ function showDialog(key){
 function searchResults(){
  const q=lower($('#query')?.value||'')
  $('#query')?.removeAttribute('aria-activedescendant')
- const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,isPeak()?peakBuild(u).trait:u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q)))
- $('#results').innerHTML=results.map(u=>`<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${u.rarity} · ${u.element} · ${u.type}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:u.trait)}</button>`).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
+ const matchingTitle=u=>q&&u.passives.find(([title])=>lower(title).includes(q))?.[0]
+ const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):rankOrder()).filter(u=>[u.short,u.name,u.element,u.type,isPeak()?peakBuild(u).trait:u.trait,u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q))||matchingTitle(u))
+ $('#results').innerHTML=results.map(u=>{
+   const title=matchingTitle(u)
+   return `<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${title?escapeHTML(title):`${u.rarity} · ${u.element} · ${u.type}`}</small></span>${isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:u.trait)}</button>`
+ }).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
  const active=favs.includes(activeUnit)
@@ -3156,7 +3547,8 @@ function unitPanel(id){
  ${isCurses()?cursePanel(u):''}
  <p class="tip">${u.note}</p>
  <h3>Best traits</h3><div class="traitDetails">${[u.trait,u.alt].map((n,i)=>`<div><small>${i?'Alternative':'Top pick'}</small>${traitTag(n)}<p>${traitMap[n].desc}</p></div>`).join('')}</div>
- <p>${u.why}</p>${isCurses()?'':cursePanel(u)}<h3>Passives</h3><p>${u.passive}</p>
+ <p>${u.why}</p>${isCurses()?'':cursePanel(u)}
+ ${passiveList(u)}
  <details><summary>Upgrade stats · Lv ${u.farm?1:50} ${icon('down',18)}</summary>
  <div class="overflow"><table><thead><tr><th>Level</th><th>Cost</th><th>Total</th>${u.farm?'<th>¥ / wave</th>':'<th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th>'}</tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r[0])}</td><td>${yen(cost+=r[0])}</td>${u.farm?`<td>${yen(r[1])}</td>`:`<td>${num(r[1])}</td><td>${r[2]||'—'}</td><td>${r[3]}</td><td>${dps(r)}</td>`}</tr>`).join('')}</tbody></table></div></details>
@@ -3566,6 +3958,7 @@ function buildPage(){
  <div><span class="bCaption">In-match upgrade</span>${bSelect('step','In-match upgrade',levels)}</div></div>
  <div id="levelHint"></div>
  <div id="traitControl"></div>
+ ${passiveList(u,true)}
  </section>
  ${u.farm?'':`<section class="panel rollPanel">
  <div class="bHeading"><h2>${icon('builder')}Stat rolls</h2>
@@ -3970,7 +4363,7 @@ function peakPanel(u){
  <h3>${u.farm?'Fifth-wave income':'Build stats'} before passives</h3>
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
  ${u.id===14?`<p class="peakHint"><strong>Example burst at 1,500 Aura</strong> · About ${num(s.dps*4*1.01**150)} DPS for 15 seconds if the 2× goal bonus and halved attack time multiply independently with this build. This estimate assumes continuous attacks.</p>`:''}
- <details><summary>Unit passives ${icon('down',18)}</summary><p>${u.passive}</p></details>`
+ ${passiveList(u,true)}`
 }
 
 ;
