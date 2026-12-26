@@ -1443,7 +1443,7 @@ const reasons={
   23:'Each of Fuga’s six hits adds a delayed magical hit worth 33% of that hit’s damage. Black Flash chance starts at 10% and rises with successful flashes. Soul Pulse lists a 3% chance when another JJK unit deals damage. Its multi-hit trigger rate is unconfirmed.',
   25:'Meteor Blast spreads Burn along a size 9.5 line. Five ticks total 100% of his damage, or 200% inside Heat Aura. Enemies dying under Jogu’s burn can start an explosion chain.',
   27:'A boss in range doubles damage. Six quiet seconds set up a true-damage opener and an immediate second attack. Busy waves can deny sleep, though every attack still adds a 20% true hit.',
-  29:'The base cone and U1 line both attack every 5.5s. Album sales raise damage and range. His 16.5s interval at max makes it harder to keep Tempo active.',
+  29:'The base cone and U1 line both attack every 5.5s. Max upgrade unlocks album sales. Each of the first two added 10% of original damage and 3% of original range. The 16.5s base interval at max makes it harder to maintain Tempo.',
   30:'Two attackers deal an extra two shield damage per attack and hit broken shields 10% harder. Knight’s Dignity buffs other units, so it adds no personal multiplier here.',
   32:'She opens for ¥1,000 and reaches Full AoE at upgrade 5 for ¥12,800 total. Five skeletons give her 30% more damage and 12.5% lower SPA. Each also inherits 15% of her damage.',
   33:'A missed stun chains for 5% across the pack. There is no charged triple-damage attack or upgraded chain, leaving most of his value in control.',
@@ -1509,7 +1509,7 @@ const strategies={
   'Keep Raga and Gowjo inside Brotherhood. A second Itaduro adds attacks, but the 15% damage and 5% SPA bonuses apply only once.',
   'From U4, use Red for a stronger line or Blue for a two-hit circle with extra reach. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
-  'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Sell albums when available for longer-term damage and range.',
+  'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Upgrade to 5/5 for albums if you can afford slower attacks. Sell after five waves for damage and range. Place farms in his circle for about 5% of the current album price per payout.',
   'Place Raga early and let c00lkid assist on the same targets. At U9, reserve 20 Misfortune for two /STUN casts. Spend extra on Enhance for stronger Slash ticks.',
   'Cast /STUN when a group enters range and recast about 8s later. Save Gowjo’s Domain for enemies outside that area or gaps between stuns. Ten Black Flash charges unlock Hollow Nuke.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
@@ -1574,7 +1574,7 @@ const mgReasons={
  23:'One Itaduro preserves the entire non-stacking JJK aura. His follow-up and Black Flash reward a JJK team, but he gives up two attackers under the cap.',
  25:'His five burn ticks and death explosions benefit from stronger hits. One copy keeps the full burn aura. Tight groups make him much stronger than the raw DPS suggests.',
  27:'A boss in range doubles his damage. At max upgrade that is about 40,234 DPS before the extra true hit. The sleep opener is especially valuable in shorter runs.',
- 29:'Tempo rewards shared targets. Both base and U1 attack every 5.225s with Meme God. Album sales reward longer runs. Meme God does not increase the listed buff percentage.',
+ 29:'Tempo rewards shared targets. Both base and U1 attack every 5.225s with Meme God. At U5, album sales reward longer runs. Meme God does not increase the listed buff percentage.',
  30:'One placement keeps the non-stacking buff to physical and Earth allies. His stun and extra shield damage give him a role even when stronger attackers are available.',
  32:'A low max cost and a one-copy base limit make her an efficient early pick. Skeletons and Hex add utility beyond her own hits, though Hex needs five attacks.',
  33:'He can still stun, but one placement covers less ground. The Overcharged version adds Shock and stronger chains at the same placement cost.',
@@ -1786,7 +1786,7 @@ function mgPage(){
 }
 function mgHelp(){
  return `<div class="explain"><p>These rankings cover the ${mgUnits.length} units with direct attack damage. Each has Meme God and one placement. Ranks reflect what each unit contributes to a six-slot team.</p>
- <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Tests checked Misfortune, Slash, stuns, Aura, Green Flames, Tempo, Party Time and Emperor.</p>
+ <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Tests checked Misfortune, Slash, stuns, Aura, Green Flames, Tempo, Party Time, Emperor and the first two album sales.</p>
  <h3>Direct damage</h3><p>+300% damage gives 4× damage per attack. Multiply SPA by 0.95 and range by 1.05. Raw DPS is the boosted attack damage divided by the new SPA. Hits share that damage. Animation length adds no extra cooldown. Values use the wiki’s rounded stats and exclude additional targets, buffs, abilities, burns and other passive damage.</p>
  <h3>One placement per unit</h3><p>Slot gain compares a single boosted unit against all its usual copies at the same upgrade. Buying one copy also costs less than buying two or three. A non-stacking aura keeps its strength, but protecting separate lanes gets harder.</p>
  <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
@@ -2447,6 +2447,13 @@ function auraFactors(aura,rage){
  const gain=1+aura/1000
  return {damage:gain*(rage?2:1),spa:1/Math.min(gain,2)}
 }
+// First two sales measured at U5. Later sales extrapolate the same increments.
+const albumLimit=Math.floor(Number.MAX_SAFE_INTEGER/10000)
+function albumStats(sold,kills){
+ const base=500+50*sold
+ const value=kills?(base+kills)*kills/5:base
+ return {damage:1+sold*.10,range:1+sold*.03,price:Math.round(value),farm:Math.round(value*.05)}
+}
 function buildFromParams(id,params=new URLSearchParams()){
  const u=liveRoster.find(u=>u.id===Number(id))||byId(18)
  const get=k=>params.get(k)
@@ -2466,6 +2473,10 @@ function buildFromParams(id,params=new URLSearchParams()){
  if(u.id===14){
    b.aura=bNum(get('aura'),0,2000)
    b.rage=get('rage')==='1'
+ }
+ if(u.id===29){
+   b.albums=b.step===5?bNum(get('albums'),0,albumLimit):0
+   b.kills=b.step===5?bNum(get('kills'),0,500):0
  }
  b.form=validForm(u,b.step,get('form'))
  for(const k of bKeys(u)){
@@ -2489,6 +2500,10 @@ function buildHash(b){
  if(b.id===3&&b.enhance&&b.step===byId(3).rows.length-1)p.set('enhance',b.enhance)
  if(b.aura)p.set('aura',b.aura)
  if(b.rage)p.set('rage',1)
+ if(b.id===29&&b.step===5){
+   if(b.albums)p.set('albums',b.albums)
+   if(b.kills)p.set('kills',b.kills)
+ }
  if(b.trait)p.set('trait',b.trait)
  if(bConditions[b.trait])p.set('n',b.condition)
  if(b.flat)p.set('base',b.flat)
@@ -2568,11 +2583,13 @@ function computeBuild(b){
  }
  const pre=k=>base[k]*bPercent(b.rolls[k]?.value||0)*bPercent(curse[k])
  const mode=attackModes[u.id]?.[validForm(u,b.step,b.form)]
- const effects=traitEffects(b,pre('range')*(mode?.[2]||1))
+ const album=u.id===29&&b.step===5?albumStats(b.albums||0,b.kills||0):null
+ const effects=traitEffects(b,pre('range')*(mode?.[2]||1)*(album?.range||1))
  const out={...base}
  for(const k of buildStats)out[k]=pre(k)*bPercent(effects[k]||0)
 
  if(mode){out.damage*=mode[0];out.spa*=mode[1];out.range*=mode[2]}
+ if(album){out.damage*=album.damage;out.range*=album.range}
  if(u.id===3)out.damage*=misfortuneFactor(b.stacks||0)
  if(u.id===14){
    const factors=auraFactors(b.aura||0,b.rage)
@@ -2617,11 +2634,17 @@ const bChoices=[...liveRoster].sort((a,b)=>a.name.localeCompare(b.name,'en',{num
 const bTraitChoices=['Mythical','Legendary','Epic','Rare']
 let build=null,pinnedBuild=null
 function bPassiveLabel(b){
+ if(b.id===29&&b.step===5&&(b.albums||b.kills))return bFmt(b.albums)+' sold · '+bFmt(b.kills)+' stored kills'
  if(b.id===3&&b.stacks)return '+'+b.stacks+'% Misfortune damage'
  if(b.id===14&&(b.aura||b.rage))return bFmt(b.aura)+' Aura'+(b.rage?' · Rage':'')
  return ''
 }
 function bPassiveFields(b){
+ if(b.id===29)return `<div class="stackBonus" id="albumInputs">
+  <div class="bHeading">Albums · Upgrade 5</div>
+  <label class="traitCondition">Albums sold ${bField('albums','Albums sold',b.albums,0,albumLimit)}</label>
+  <label class="traitCondition">Kills since sale ${bField('kills','Kills since last sale',b.kills,0,500)}</label>
+  <p class="bDescription" id="albumNote"></p></div>`
  if(![3,14].includes(b.id))return ''
  const speed=b.id===14
  const title=speed?'Aura':'Misfortune bonus',amount=speed?b.aura:b.stacks,max=speed?2000:50
@@ -2739,7 +2762,12 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
- if(u.id===29)return panel('Tempo · Shared targets',[['Ally damage','+30%'],['Ally SPA','−10%'],['Duration','≈ 10s'],['With max traitless Dancing Girl','+49.5% DMG']],'Allies gain Tempo by hitting enemies Pop King recently attacked. At base, Origin gave the same damage and SPA as no trait. Tempo faded about 10s after Butcher’s last hit with Origin on Pop King. Party Time and Tempo multiply on the ally. Pop King’s own DPS excludes these bonuses.')
+ if(u.id===29){
+   const tempo=panel('Tempo · Shared targets',[['Ally damage','+30%'],['Ally SPA','−10%'],['Duration','≈ 10s'],['With max traitless Dancing Girl','+49.5% DMG']],'Allies gain Tempo by hitting enemies Pop King recently attacked. Base tests showed the same strength with or without Origin. Its duration was about 10s with Origin at base. U5 Tempo still needs testing. Party Time and Tempo multiply on the ally.')
+   if(b.step!==5)return tempo
+   const a=albumStats(b.albums,b.kills)
+   return panel('Album '+bFmt(b.albums+1)+' · Estimate',[['Album price',bMoney(a.price)],['Extra per farm in range','+'+bMoney(a.farm)],['Damage from sales',bSign(10*b.albums)],['Range from sales',bSign(3*b.albums)]],'Cash out after five waves. Nearby farms gain about 5% of the price at payout. The first two sales each added 10% of original damage and 3% of original range. SPA stayed fixed.'+(b.albums>=2?' Further sales and prices beyond the measured values are projected.':'')+(b.kills>0&&b.kills<5?' The price at 1–4 kills is unverified.':''))+tempo
+ }
  if(u.id===6){
    const origin=b.trait==='Origin',max=b.step===3
    const party=partyTime(b.step,b.trait)
@@ -2846,6 +2874,11 @@ function renderSlash(s){
 }
 function updateBuild(){
  const s=computeBuild(build)
+ if(build.id===29){
+   const ready=build.step===5
+   for(const key of ['albums','kills'])bInput(key).disabled=!ready
+   $('#albumNote').textContent=ready?'Use the current album’s stored kills, up to 500. Reset kills to zero after each sale.':'Choose upgrade 5 to unlock album sales. Tempo already works at base.'
+ }
  if($('#stackNote'))$('#stackNote').textContent=bStackNote(build)
  if(s.u.id===3)renderSlash(s)
  if(attacks[s.u.id]){
@@ -2916,6 +2949,7 @@ function bHandleInput(el,final){
    else if(field==='step'){
      build.step=+v;build.form=validForm(byId(build.id),build.step,build.form);build.flat=0
      if(build.id===3&&build.step!==byId(3).rows.length-1){build.enhance=0;bInput('enhance').value=0}
+     if(build.id===29&&build.step!==5)for(const key of ['albums','kills']){build[key]=0;bInput(key).value=0}
      bLevelHint();updateBuild()
    }else if(field==='form'){build.form=validForm(byId(build.id),build.step,v);updateBuild()}
    else if(field==='trait')bPickTrait(v)
@@ -2939,7 +2973,8 @@ function bHandleInput(el,final){
    if(build.id===14)build.aura=n
    if(build.id===3)build.stacks=n
    bInput(field==='stackSlide'?'stackValue':'stackSlide').value=n
- }else if(field==='enhance'&&build.id===3)build.enhance=n
+ }else if((field==='albums'||field==='kills')&&build.id===29&&build.step===5)build[field]=n
+ else if(field==='enhance'&&build.id===3)build.enhance=n
  else if(field==='condition')build.condition=n
  else if(field==='bonus'||field==='loss')build.curse[field]=n
  else if(field==='slide'||field==='val'){
@@ -3028,7 +3063,7 @@ const peakNotes={
   3:'The first 50 takedowns give +50% direct damage. He keeps the bonus when spending Misfortune. Each of the three hits from U8 onward can apply Slash. At U9, five Enhances raise each tick from 5% to 7.5% of the triggering hit and cover half the spending needed for the first nuke.',
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Heat Aura doubles each Burn tick. The Ether projection raises each boosted tick from 40% to 74%. Death explosions can chain through a crowd. Against a lone boss he loses the chain entirely.',
-  29:'Keep selling albums as soon as they are ready. Each sale increases damage and range based on the album number. A long run can overcome his slow attacks, but the tooltip gives no final album limit. This S assumes repeated sales over an extended run.',
+  29:'At U5, the first two sales raised damage from 47K to 51.7K to 56.4K and range from 26.7 to 27.5 to 28.3. SPA held at 15.4s in that build. The bonuses add up to +20% damage and +6% range. This S assumes continued sales beyond the two tested.',
   9:'Below 35 range with up to three other units nearby, Emperor gave 10× damage and about 0.48× SPA at U0. That projects to about 21× direct DPS per placement before the 3× boss finisher at 25% HP. He ignores half of damage-type resistance. Upgrade 4 favors sustained fire, while max upgrade gives bigger Soldier Boy and Lazer hits.',
   10:'Stack Devour to 100 and bring a marked target within eight studs. Double damage, a personal 35% mark and 6,500 orbit damage per second overlap there. The mark only helps CaseOh.',
   16:'Playful Cloud gives both copies 1.65× damage. Overlapping Slashes added 17.1% on average across three U3 attacks. Inverted Spear trades that multiplier for 1.15× true damage, 20% extra range and Full AoE. Never combine both modes on one copy.',
@@ -3053,7 +3088,7 @@ const peakNotes={
  buff:{
   30:'Earth attackers in range get 1.5× damage instead of the 1.25× physical buff. A stage with an Earth penalty turns it into a double-strength bonus for everyone.',
   25:'Keep burning enemies in range to double Burn from any source, including Doom’s Green Flames. The caster can stand outside. Multiple auras do not stack.',
-  29:'Use Haste III to tag enemies more often at max upgrade. Allies must hit his recent targets. With Origin at base, Tempo expired about 10s after Butcher’s last hit. Allow for gaps between packs. Up to 500 kills between album sales can raise nearby farm payouts.',
+  29:'Use Haste III to tag enemies more often at max upgrade. Allies must hit his recent targets. With Origin at base, Tempo expired about 10s after Butcher’s last hit. Allow for gaps between packs. At U5, store up to 500 kills per album. On wave 11, a ¥7,724 album paid a nearby farm ¥386 extra.',
   6:'Max Party Time with Origin for about +22.5% damage and 30% off upgrades across your team. Butcher’s first two upgrades cost ¥3,675 with Origin and ¥4,200 without it. Keep farms in range for Hype Squad. Its extra payout grows every two waves.',
   27:'Choose a stage that already favors the team’s elements. Doubling those positive bonuses helps every player, but a neutral stage provides nothing to double.',
   23:'Cover a JJK lineup for +15% damage and −5% SPA. Multiple copies spread coverage without stacking the aura.',
