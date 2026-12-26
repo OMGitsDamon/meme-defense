@@ -1550,7 +1550,7 @@ const reasons={
   22:'Both placements can send enemies back through allied attacks. There is no extra direct hit from Displacement, and the Void link boosts three other units.',
   23:'Each of Fuga’s six hits adds a delayed magical hit worth 33% of that hit’s damage. Black Flash chance starts at 10% and rises with successful flashes. Soul Pulse lists a 3% chance when another JJK unit deals damage. Its multi-hit trigger rate is unconfirmed.',
   25:'Meteor Blast spreads Burn along a size 9.5 line. Five ticks total 100% of his damage, or 200% inside Heat Aura. Enemies dying under Jogu’s burn can start an explosion chain.',
-  27:'A boss in range doubles damage. Six quiet seconds set up a true-damage opener and an immediate second attack. Busy waves can deny sleep, though every attack still adds a 20% true hit.',
+  27:'After 6s with no enemies in range, Lazybones wakes with a 2.4× true-damage attack and follows immediately with 1.2× damage. Both include True Soul. At base, each wake-up hit showed 3,989 against a normal Balloon, compared with 1,662 plus 332 on a regular hit.',
   29:'The base cone and U1 line both attack every 5.5s. Max upgrade unlocks album sales. Each of the first two added 10% of original damage and 3% of original range. At max, the base interval is 16.5s. At 15.4s SPA in the Sandbox, Tempo dropped three times against one Balloon.',
   30:'Two attackers deal an extra two shield damage per attack and hit broken shields 10% harder. Knight’s Dignity buffs other units, so it adds no personal multiplier here.',
   32:'She opens for ¥1,000 and reaches Full AoE at upgrade 5 for ¥12,800 total. Five skeletons give her 30% more damage and 12.5% lower SPA. Each also inherits 15% of her damage.',
@@ -1681,7 +1681,7 @@ const mgReasons={
  22:'A single Golden Feddy still sends enemies back 15 studs on a successful displacement. Extra range helps him hit them again, but losing the second copy costs control coverage.',
  23:'Meme God limits Itaduro to one placement. He still buffs nearby JJK allies, but needs another Itaduro in range to receive Brotherhood himself.',
  25:'His five burn ticks and death explosions benefit from stronger hits. One copy keeps the full burn aura. Tight groups make him much stronger than the raw DPS suggests.',
- 27:'A boss in range doubles his damage. At max upgrade that is about 40,234 DPS before the extra true hit. The sleep opener is especially valuable in shorter runs.',
+ 27:'A boss in range doubles his damage. True Soul adds 20% to regular attacks and scales with the wake-up attack. Leave his range clear for 6s before a boss arrives to set up the burst.',
  29:'Tempo rewards shared targets. Both base and U1 attack every 5.225s with Meme God. At U5, album sales reward longer runs. Meme God does not increase the listed buff percentage.',
  30:'One placement keeps the non-stacking buff to physical and Earth allies. His stun and extra shield damage give him a role even when stronger attackers are available.',
  32:'A low max cost and a one-copy base limit make her an efficient early pick. Skeletons and Hex add utility beyond her own hits, though Hex needs five attacks.',
@@ -2268,7 +2268,7 @@ function damageExample(u,s,b){
  case 20:return line(effect.hotDps,'DPS per copy with all five Green Flames ticks inside Heat Aura, up from '+num(effect.dps)+' outside. The aura doubles ticks only.')
  case 23:return line(part*.33,'extra magical damage one second after one of the six hits, before Brotherhood.')
  case 25:return line(effect.hotDps,'DPS per copy with five '+(b?.trait==='Ether'?74:40)+'% ticks inside Heat Aura. Includes the aura once and excludes explosions.')
- case 27:return line(dps*2,'basic DPS with a boss nearby, before the true hit or sleep opener.')
+ case 27:return line(lazybonesDamage(damage,damage/dps).pair,'estimated damage per target from the wake-up attack and immediate follow-up, including True Soul. At base, the opener dealt 2.4× damage and the follow-up dealt 1.2× against a normal Balloon. This excludes the boss bonus.')
  case 30:return line(slot*1.1,'combined basic DPS from both copies against an enemy with broken shields.')
  default:return ''
  }
@@ -2694,6 +2694,12 @@ function kidAttack(damage,stacks){
  const bonus=direct*.67
  return {direct,bonus,total:direct+bonus}
 }
+// Lazybones U0 on a normal Balloon: 1,662 + 332 per hit, 3,989 on waking.
+// The follow-up starts without waiting a full SPA. Sleep is a one-time burst.
+function lazybonesDamage(damage,spa){
+ const soul=damage*.2,normal=damage+soul,wake=2*normal
+ return {soul,normal,wake,pair:wake+normal,dps:normal/spa}
+}
 function combatDetail(id,form,s,dotBonus=0){
  // Theoretical Ether applies once to each delayed tick, after the direct attack bonus.
  const dot=bPercent(dotBonus)
@@ -3064,6 +3070,17 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
+ if(u.id===27){
+   const a=lazybonesDamage(out.damage,out.spa)
+   return panel('Lazybones · True Soul',[
+     ['True Soul per attack',a.soul],
+     ['Normal attack incl. True Soul',a.normal],
+     ['Sustained DPS',a.dps],
+     ['Wake-up attack · All true',a.wake],
+     ['Opener + follow-up',a.pair],
+     ['Boss opener + follow-up (est.)',2*a.pair]
+   ],'After 6s with no enemies in range, the opener deals 2.4× damage. The immediate follow-up deals 1.2×. Sustained DPS excludes sleep. '+(b.step?'This estimate uses the base attack’s scaling. ':'')+'The boss estimate assumes Heh. doubles both attacks. All values are per target before resistance.')
+ }
  if(u.id===23){
    const ally='Nearby JJK allies gain +15% damage and −5% SPA. Itaduro only receives Brotherhood from another copy in range.'
    if(out.cap===1)return panel('Brotherhood',[['Own bonus','None'],['JJK allies','+15% DMG · −5% SPA']],ally+' This trait limits you to one placement.')
@@ -3412,7 +3429,7 @@ const peakNotes={
   9:'Below 35 range with up to three other units nearby, Emperor gave 10× damage and about 0.48× SPA at U0. That projects to about 21× direct DPS per placement before the 3× boss finisher at 25% HP. He ignores half of damage-type resistance. Upgrade 4 unlocks Soldier Boy and favors sustained fire. Upgrade 5 adds Lazer and makes Soldier Boy hit harder.',
   10:'Stack Devour to 100 and bring a marked target within eight studs. Double damage, a personal 35% mark and 6,500 orbit damage per second overlap there. The mark only helps CaseOh.',
   16:'Playful Cloud gives both copies 1.65× damage. Overlapping Slashes added 17.1% on average across three U3 attacks. Inverted Spear trades that multiplier for 1.15× true damage, 20% extra range and Full AoE. Never combine both modes on one copy.',
-  27:'After six seconds idle, open on a boss. His double-damage opener stacks with the boss bonus for a 4× true-damage attack split across nine hits with no cooldown. Subsequent attacks lose the idle bonus.',
+  27:'Leave his range clear for 6s before a boss arrives. With True Soul, the wake-up attack and immediate follow-up dealt 3.6× damage on a normal Balloon at base. If the boss bonus doubles both, the pair should deal 7.2× at full strength before resistance.',
   8:'Both copies can overlap Slash on the same enemy. In the Emperor test, Grim Scene cut the attack interval from 5.10s to 4.35s. The fifth Slash tick landed even after the next attack began. Rupture boosted hits and ticks by 30% for about 6s from application.',
   23:'Reach 100% Black Flash chance and surround him with fast JJK attackers. Black Flash boosts the whole attack by 1.5×. Each of Fuga’s six hits gets a delayed follow-up. Allied cooldown resets still depend on chance.',
   18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The true damage estimate uses the full attack value observed against one target at base.',
