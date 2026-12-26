@@ -1470,6 +1470,10 @@ const traits=[
 ['Stakeholder','Banks 20% of the current wave’s Yen generation. Pays out every 3 waves with a 55% bonus.','0.5']
 ].map(([name,desc,odds],i)=>({name,desc,odds,i,rarity:i<21?'Rare':i<28?'Epic':i<41?'Legendary':'Mythical'}))
 // Roll pools are independent of the roles used to rank units.
+const attackTraits=new Set([
+ 'Meme God','Emperor','Ether','Knight','Adaptation','Bullseye','Guardian','Wealth',
+ ...['Force','Haste','Scout'].flatMap(base=>['I','II','III'].map(rank=>base+' '+rank))
+])
 const buffTraits=new Set([
  'Origin','Regent','Encore','Rhythm','Momentum','Ramp Up','Amplify',
  ...['Cooldown','Empower','Extension'].flatMap(base=>['I','II','III'].map(rank=>base+' '+rank))
@@ -1479,8 +1483,12 @@ const farmTraits=new Set([
  ...['Cashback','Discount','Prosperity'].flatMap(base=>['I','II','III'].map(rank=>base+' '+rank))
 ])
 const traitPools={attack:'Attack traits',buff:'Buff traits',farm:'Farm traits'}
-const traitPoolByName=new Map(traits.map(({name})=>[name,farmTraits.has(name)?'farm':buffTraits.has(name)?'buff':'attack']))
-const unitTraitPool=u=>u.farm?'farm':u.id===6?'buff':'attack'
+const traitPoolByName=new Map()
+for(const [pool,names] of Object.entries({attack:attackTraits,buff:buffTraits,farm:farmTraits})){
+ for(const name of names)traitPoolByName.set(name,pool)
+}
+const traitPity={'Meme God':3000,Emperor:1500,Ether:750,Knight:400,Origin:1500,Regent:300,Midas:1500,Stakeholder:300}
+const unitTraitPool=u=>u.farm?'farm':u.rows[0][2]>0?'attack':'buff'
 function canRoll(u,name){
  return !!u&&traitPoolByName.get(name)===unitTraitPool(u)
 }
@@ -2124,19 +2132,20 @@ function traitsPage(){
  traitRows()
 }
 function traitOddsSummary(pool){
- if(!Object.hasOwn(traitPools,pool))return 'Roll odds depend on the unit. Dancing Girl uses buff traits, Mr. B.E.S.T and Hakuro use farm traits, and the other units use attack traits.'
+ if(!Object.hasOwn(traitPools,pool))return 'Units that deal damage roll attack traits, including those that also support allies. Dancing Girl rolls buff traits. Mr. B.E.S.T and Hakuro roll farm traits.'
  const entries=traits.filter(t=>traitPoolByName.get(t.name)===pool)
  const odds=['Mythical','Legendary','Epic','Rare'].map(r=>{
-   const total=entries.filter(t=>t.rarity===r).reduce((n,t)=>n+Math.round(10*Number(t.odds)),0)
-   return r+' '+total/10+'%'
+   // Sum in hundredths of a percentage point so Ether and Knight retain both decimal places.
+   const total=entries.filter(t=>t.rarity===r).reduce((n,t)=>n+Math.round(100*Number(t.odds)),0)
+   return r+' '+total/100+'%'
  })
  const summary=[entries.length+' '+traitPools[pool].toLowerCase(),...odds].join(' · ')
- return pool==='attack'?summary+'. Provisional list based on the remaining traits. The listed rates add up to 100.1%.':summary
+ return pool==='attack'?summary+'. All damage dealers use this pool, including units that also buff allies.':summary
 }
 function traitRows(){
  const q=lower(traitQuery),lib=traitTab==='library'
  let data=lib?traits.filter(t=>(!traitFilter||traitPoolByName.get(t.name)===traitFilter||t.rarity===traitFilter)&&lower(t.name+' '+t.desc+' '+traitPools[traitPoolByName.get(t.name)]).includes(q)).reverse():rankOrder().filter(u=>(!traitFilter||u.roles.includes(traitFilter))&&lower((gameNames[u.id]||'')+(u.id===1?'Gojo':'')+u.name+u.short+u.trait+u.alt).includes(q))
- let items=lib?`<p class="muted">${traitOddsSummary(traitFilter)}</p><div class="traitGrid">${data.map(t=>`<section class="panel"><div class="flexBetween">${traitTag(t.name)}<span class="dim">${t.rarity} · ${t.odds}%</span></div><p><strong>${traitPools[traitPoolByName.get(t.name)]}</strong> · ${t.desc}</p>${t.name==='Ether'?'<p>Builder assumes the listed +85% works. We saw no extra tick damage on Butcher, Doom, Jogu or c00lkid. Use the alternatives marked “Equip now” while the bonus remains unverified.</p>':''}</section>`).join('')}</div>`:
+ let items=lib?`<p class="muted">${traitOddsSummary(traitFilter)}</p><div class="traitGrid">${data.map(t=>`<section class="panel"><div class="flexBetween">${traitTag(t.name)}<span class="dim">${t.rarity} · ${t.odds}%</span></div><p><strong>${traitPools[traitPoolByName.get(t.name)]}</strong> · ${t.desc}</p>${traitPity[t.name]?`<small class="dim">Pity · ${traitPity[t.name].toLocaleString('en-US')} rolls</small>`:''}${t.name==='Ether'?'<p>Builder assumes the listed +85% works. We saw no extra tick damage on Butcher, Doom, Jogu or c00lkid. Use the alternatives marked “Equip now” while the bonus remains unverified.</p>':''}</section>`).join('')}</div>`:
  `${data.some(u=>etherLeader(u.id))?'<p class="muted">Ether assumes the listed +85% damage over time. Our tests didn’t show that bonus, so equip the alternative on those three units for now.</p>':''}<div class="picks panel"><div class="pickRow columnHead"><span>Unit</span><span>Best trait</span><span>Alternative</span><span>Why it works</span></div>${data.map(u=>`<button class="pickRow" data-unit="${u.id}"><span class="unitName">${portrait(u)}${u.name}</span><span><small>${etherLeader(u.id)?'Projected best':'Best trait'}</small>${traitTag(u.trait)}</span><span><small>${etherLeader(u.id)?'Equip now':'Alternative'}</small>${traitTag(u.alt)}</span><span class="why">${u.why}</span></button>`).join('')}</div>`
  $('#traitItems').innerHTML=data.length?items:'<div class="empty">No matches. Try another name or filter.</div>'
 }
