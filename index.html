@@ -2326,7 +2326,7 @@ function unitPanel(id){
  <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${attackTypes(u).join(" / ")} · ${u.element} · Base limit ${u.cap}</div></div></div>
  <div class="scores">${scores}<small>${waves[viewing]}</small></div>
  ${usesOverall()?overallSummary(u,viewedRole(u)):`<div class="figures">${[[u.farm?'Max ¥ / wave':'Max raw DPS',u.farm?yen(final[1]):dps(final)],['Placement',yen(rows[0][0])],['Max cost',yen(u.full)],['Max-upgrade range',final[3]??'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
- ${isCurses()?cursePanel(u):''}
+ ${isCurses()?(curseRole?`<p class="tip">${guideCurse(u)[2]}</p>`:cursePanel(u)):''}
  ${standardReason(u,viewing)}
  ${usesOverall()&&viewedRole(u)==='dps'?traitTradeoff(u,viewedBuild(u)):''}
  ${sandboxNote(u)}
@@ -2462,18 +2462,50 @@ const curseUnits=roster.filter(hasCurse)
 const curseRoles=Object.keys(roles).filter(key=>curseUnits.some(u=>u.roles.includes(key)))
 const isCurses=()=>page==='curses'
 let curseFocus='',curseQuery='',curseRole=''
+// General rolls serve mixed teams. The role filters use the same pair as Overall.
+const rangeNotes={
+ 3:'Extend /STUN to catch new arrivals on a recast. A small damage penalty leaves the stun duration intact.',
+ 10:'Use extra reach to catch early kills and build Devour. The orbit itself stays at eight studs, so place him close to the bend.',
+ 20:'Keep the kill zone inside Forcefield and Mana Fissure. A small damage loss leaves the chance to mark magical hits unchanged.',
+ 23:'Reach more JJK allies with Brotherhood. One Itaduro buffs others. Two in mutual range also buff each other.',
+ 25:'Cover more of the path with Heat Aura so Doom’s Green Flames stay doubled. The damage penalty only weakens Jogu’s own hits.',
+ 30:'Extend Knight’s Dignity to more physical attackers. A small damage penalty preserves the strength of the aura.'
+}
+const attackNotes={
+ 5:'Cycle Giga Impact faster while preserving the damage of both Knights. Keep the pack inside the smaller Full AoE.',
+ 21:'Keep the full hit and chain damage. Faster attacks give more Electro Zap volleys, worth 1.41× on a missed stun against a fresh target.',
+ 22:'Attack more often across both placements. Keep the landing point of displaced enemies within the smaller radius.',
+ 29:'Shorten the long interval between album attacks without cutting damage. Keep shared targets in reach for Tempo.',
+ 33:'Both Knights gain more attacks and keep full chain damage. Only give up range if the lightning can still reach the pack.',
+ 34:'For damage, use both Knights and shorten the attack interval. For control, keep the base five-second stun timing instead.',
+ 35:'Keep full damage across each volley and attack more often. Stinky did not visibly break Darkrock immunity.'
+}
+function roleCurse(u,r){
+ if(!hasCurse(u))return []
+ if(r==='dps'&&attackNotes[u.id])return ['spa','range',attackNotes[u.id]]
+ if(r&&r!=='dps'&&u.roles.includes(r)&&rangeNotes[u.id]&&overallTrait(u,r)==='Bullseye')return ['range','damage',rangeNotes[u.id]]
+ return cursePicks[u.id]
+}
+const guideCurse=u=>roleCurse(u,isCurses()?curseRole:'')
+function builderPair(u,b){
+ const picks=u.roles.map(r=>roleCurse(u,r))
+ const selected=picks.find(([g,c])=>b.curse&&b.curse.gain===g&&b.curse.cost===c)
+ if(selected)return selected.slice(0,2)
+ const r=u.roles.find(r=>overallTrait(u,r)===b.trait)
+ return roleCurse(u,r).slice(0,2)
+}
 function curseTag(stat,good){
  const s=curseStats[stat]
  return `<span class="curseTag ${good?'benefit':'penalty'}" title="${good?s.description:s.loss}">${icon(s.icon,16)}${good?s.bonus:s.cost}</span>`
 }
 function cursePair(u){
  if(!hasCurse(u))return ''
- const [gain,cost]=cursePicks[u.id]
+ const [gain,cost]=guideCurse(u)
  return `<span class="cursePair">${curseTag(gain,true)}${curseTag(cost,false)}</span>`
 }
 function cursePanel(u){
  if(!hasCurse(u))return ''
- const [gain,cost,why]=cursePicks[u.id]
+ const [gain,cost,why]=guideCurse(u)
  return `<section class="cursePanel"><h3>${icon('curse',19)}Recommended curse</h3>
  <div class="curseCallout"><div class="curseLabels"><div><small>Target</small>${curseTag(gain,true)}</div><div><small>Small penalty</small>${curseTag(cost,false)}</div></div>
  <p>${why}</p></div></section>`
@@ -2484,19 +2516,19 @@ function cursePage(){
  <div class="tabs" role="group" aria-label="Filter by target bonus">${filters.map(([k,label])=>`<button data-curse-focus="${k}" aria-pressed="${k===curseFocus}">${icon(k?curseStats[k].icon:'grid',18)}${label}</button>`).join('')}</div>
  <div class="tools"><label class="textInput">${icon('search',18)}<input id="curseQuery" type="search" value="${escapeHTML(curseQuery)}" aria-label="Search units or traits" placeholder="Unit or trait..."></label>
  ${select('curseRole','Filter by unit role',{'':'All roles',...Object.fromEntries(curseRoles.map(r=>[r,roles[r]]))},curseRole)}</div></div>
- <div class="curseIntro">${icon('info',17)}<p>Aim for a large bonus with a small penalty. Lower SPA means faster attacks.</p><button class="link" data-roll-help>Roll examples</button></div>
+ <div class="curseIntro">${icon('info',17)}<p>Choose a role to match the Overall build, or use All roles for general picks. Lower SPA means faster attacks.</p><button class="link" data-roll-help>Roll examples</button></div>
  <div id="curseItems"></div>`
  curseRows()
 }
 function curseRows(){
  const q=lower(curseQuery)
  const matches=rankOrder().filter(hasCurse).filter(u=>
-  (!curseFocus||cursePicks[u.id][0]===curseFocus)&&(!curseRole||u.roles.includes(curseRole))&&
-  (!q||[u.name,gameNames[u.id]||"",u.id===1?"Gojo":"",u.short,u.trait,u.alt].some(label=>lower(label).includes(q))))
+  (!curseFocus||guideCurse(u)[0]===curseFocus)&&(!curseRole||u.roles.includes(curseRole))&&
+  (!q||[u.name,gameNames[u.id]||"",u.id===1?"Gojo":"",u.short,u.trait,u.alt,curseRole?overallTrait(u,curseRole):currentTrait(u)].some(label=>lower(label).includes(q))))
  $('#curseItems').innerHTML=matches.length?`<div class="picks panel curseBoard">
  <div class="pickRow columnHead"><span>Unit</span><span>Target</span><span>Small penalty</span><span>Why it works</span></div>
  ${matches.map(u=>{
-   const [gain,cost,why]=cursePicks[u.id]
+   const [gain,cost,why]=guideCurse(u)
    return `<button class="pickRow" data-unit="${u.id}"><span class="unitName">${portrait(u)}${u.name}</span>
    <span><small>Target</small>${curseTag(gain,true)}</span><span><small>Small penalty</small>${curseTag(cost,false)}</span>
    <span class="why">${why}</span></button>`
@@ -3132,7 +3164,7 @@ function renderRoll(k){
  <span class="percentField">${bField('val-'+k,title+' roll percent',value,min,max,.1)}<span>%</span></span>`
 }
 function renderCurse(){
- const c=build.curse,u=byId(build.id),[g,l]=bPair(u)
+ const c=build.curse,u=byId(build.id),[g,l]=builderPair(u,build)
  const choices=bKeys(u).flatMap(a=>buildStats.filter(b=>b!==a).map(b=>[a,b]))
  const options=bOption('','No curse',c?'on':'')+choices.map(([a,b])=>bOption(a+'/'+b,bPairLabel(a,b),c?c.gain+'/'+c.cost:'')).join('')
  $('#curseControl').innerHTML=`<div class="bHeading"><h2>${icon('curse')}Curse</h2>
@@ -3409,6 +3441,7 @@ function bPickTrait(name){
  build.trait=name
  build.condition=bConditions[name]?.[3]||0
  renderTrait()
+ if(hasCurse(byId(build.id)))renderCurse()
  updateBuild()
 }
 function bPickCurse(pair){
@@ -3427,9 +3460,10 @@ function bGo(id){
  if(isMG())params.set('trait','Meme God')
  else if(etherLeader(id))params.set('trait',byId(id).trait)
  const next=isPeak()?peakBuild(byId(id)):usesOverall()?viewedBuild(byId(id)):buildFromParams(id,params)
- if(isCurses()&&hasCurse(byId(id))){
-   const [gain,cost]=bPair(byId(id))
-   next.curse={gain,cost,bonus:10,loss:2}
+ if(isCurses()&&!curseRole&&hasCurse(byId(id))){
+   const [gain,cost]=guideCurse(byId(id))
+   next.trait=currentTrait(byId(id))
+   next.curse={gain,cost,bonus:12,loss:2}
  }
  const hash=buildHash(next)
  for(const d of [detail,modal])if(d.open)d.close()
@@ -3536,7 +3570,7 @@ document.addEventListener('click',e=>{
  if(act==='max'){bKeys(u).forEach(k=>bApplyGrade(k,'67'));updateBuild()}
  if(act==='index')bStatIndex()
  if(act==='recommendTrait'||act==='equipNow'){bPickTrait(act==='equipNow'?currentTrait(u):u.trait);$('.traitSwitch').focus({preventScroll:true})}
- if(act==='recommendCurse'){bPickCurse(bPair(u));bInput('pair').focus({preventScroll:true})}
+ if(act==='recommendCurse'){bPickCurse(builderPair(u,build));bInput('pair').focus({preventScroll:true})}
  if(act==='pin'){
    pinnedBuild=pinnedBuild?null:computeBuild(JSON.parse(JSON.stringify(build)))
    updateBuild();$('[data-b="pin"]').focus({preventScroll:true})
@@ -3726,7 +3760,7 @@ function peakPanel(u){
 // Overall grades model one slot in a regular run. Use the same setup for the
 // board, comparisons, team plan, profile and "Build" link. Peak has its own presets.
 const isOverall=()=>page==='tiers'&&!isPeak()
-const usesOverall=()=>isOverall()||page==='teams'
+const usesOverall=()=>isOverall()||page==='teams'||(isCurses()&&!!curseRole)
 function overallRole(u,r=role){
  return u.roles.includes(r)?r:u.farm?'farm':u.roles[0]
 }
@@ -3736,7 +3770,7 @@ function teamRole(u,plan=strategy){
  if(modes.includes(plan))return ({29:'buff',6:'buff'})[u.id]||'dps'
  return overallRole(u,plan)
 }
-const viewedRole=u=>page==='teams'?teamRole(u):overallRole(u,page==='tiers'?role:'')
+const viewedRole=u=>page==='teams'?teamRole(u):overallRole(u,page==='tiers'?role:isCurses()?curseRole:'')
 function overallTrait(u,r=role){
  r=overallRole(u,r)
  if(u.farm)return 'Midas'
@@ -3759,9 +3793,7 @@ function overallBuild(u,r=role,step=u.rows.length-1){
   params.set('damage',22)
   params.set('spa',sync?0:-12)
   params.set('range',12)
-  let [gain,cost]=bPair(u)
-  if(trait==='Bullseye'&&r!=='dps')[gain,cost]=['range','damage']
-  if(r==='dps'&&[5,21,22,29,33,34,35,36].includes(u.id))[gain,cost]=['spa','range']
+  const [gain,cost]=roleCurse(u,r)
   if(gain)params.set('gain',[gain,cost,12,2].join(','))
   if(u.id===1)params.set('form','Red')
   if(u.id===16)params.set('form','Inverted Spear')
