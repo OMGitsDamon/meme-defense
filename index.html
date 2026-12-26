@@ -741,7 +741,67 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
 .unitSwitch span{white-space:pre}
 .unitSwitch .icon{margin-left:8px}
 .unitPicker:hover .unitSwitch,.traitPicker:hover,#builder .buildSelect:hover select,#builder input[type=number]:hover{border-color:#69647f}
-.levelRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.levelRow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+.levelBox{display:flex;align-items:center;gap:18px}
+.levelBox>label{flex:none}
+.levelBox .bLevel,.levelBox .lockedLevel{flex:1;min-width:0}
+.levelRow .levelBox>label,.stageHead .bCaption{margin-bottom:0}
+.stagePicker{container-type:inline-size;min-width:0}
+.stageHead,.stageKeys,.stageTrack,.stageKeys span,.stageCell>span{display:flex;align-items:center}
+.stageHead{justify-content:space-between;gap:3px 12px;flex-wrap:wrap;margin-bottom:10px}
+#stageValue{font-size:.86rem;font-weight:630;color:#d8d5e4;white-space:nowrap}
+#stageValue strong{color:#ffdb81;margin-left:7px;font-variant-numeric:tabular-nums}
+.stageTrack{gap:6px;flex-wrap:wrap}
+.stageTrack,.stageKeys{--tone:113 214 83}
+.attackStage{--tone:255 200 61}
+.abilityStage{--tone:185 128 255}
+.stageCell{position:relative;flex:1 0 28px;min-width:0;cursor:pointer}
+.stageCell:first-child{flex:1.2 0 46px}
+.stageCell input{margin:0;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
+.stageCell>span{height:41px;justify-content:center;border-radius:7px;gap:5px;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums;
+ background:linear-gradient(180deg,rgb(var(--tone)/.18),rgb(var(--tone)/.065)),#0e0e12;
+ border:1px solid rgb(var(--tone)/.53);color:rgb(var(--tone));box-shadow:inset 0 2px #ffffff12,0 2px 0 #08070c;
+ transition:background-color .14s,filter .14s,border-color .14s}
+.stageCell.reached>span{background:linear-gradient(180deg,#ffffff42,transparent 46%,#0002),rgb(var(--tone));border-color:rgb(var(--tone));color:#19151e;box-shadow:inset 0 2px #fff5,0 2px 0 #070609}
+.stageCell input:checked+span{outline:2px solid #fff;outline-offset:2px;filter:brightness(1.06)}
+.stageCell input:focus-visible+span{outline-color:#fff;box-shadow:0 0 0 6px #8c78cf}
+@media(hover:hover){.stageCell:hover>span{filter:brightness(1.2);border-color:#fff}}
+.stageCell i,.stageKeys i{font-style:normal;line-height:1;font-size:.72rem}
+.abilityStage i:last-child{font-size:1rem}
+.abilityStage.attackStage i:first-child{color:#ffce43;text-shadow:0 1px 2px #422464}
+.stageKeys{flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.stageKeys span{gap:6px;font-size:.77rem;font-weight:580;color:#c4c1cb}
+.stageKeys i{color:rgb(var(--tone))}
+.stageKeys .abilityStage i{font-size:1rem}
+.stageKeys i:empty{width:9px;height:9px;border-radius:2px;background:rgb(var(--tone))}
+@media(hover:hover){
+ .stageCell:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(220px,60cqw);padding:7px 10px;z-index:3;background:#100f15;border:1px solid rgb(var(--tone)/.75);border-radius:8px;box-shadow:0 3px 10px #0009;color:#fff;font-size:.8rem;font-weight:620;line-height:1.4;pointer-events:none}
+ .stageCell:nth-child(-n+3):hover::after{left:0;transform:none}
+ .stageCell:nth-last-child(-n+3):hover::after{left:auto;right:0;transform:none}
+}
+@container(max-width:495px){
+ .stageTrack{gap:5px}
+ .stageCell>span{font-size:.89rem;gap:3px}
+ .stageCell i{font-size:.6rem}
+ .stageKeys{gap:4px 10px}
+}
+@container(max-width:370px){
+ .stageCell{flex-basis:26px}
+ .stageCell:first-child{flex-basis:43px}
+ .stageTrack:has(.stageCell:nth-child(9)){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+ .stageTrack:has(.stageCell:nth-child(9)) .stageCell>span{height:36px}
+ .stageTrack:has(.stageCell:nth-child(9)) .stageCell:nth-child(5n+4):hover::after,.stageTrack:has(.stageCell:nth-child(9)) .stageCell:nth-child(5n):hover::after{left:auto;right:0;transform:none}
+ .stageTrack:has(.stageCell:nth-child(9)) .stageCell:nth-child(5n+1):hover::after,.stageTrack:has(.stageCell:nth-child(9)) .stageCell:nth-child(5n+2):hover::after{left:0;right:auto;transform:none}
+ .stageHead .bCaption,#stageValue{font-size:.81rem}
+ .stageKeys span{font-size:.72rem;gap:4px}
+}
+@container(max-width:320px){
+ .stageTrack:has(.stageCell:nth-child(8)):not(:has(.stageCell:nth-child(9))){display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+ .stageTrack:has(.stageCell:nth-child(8)):not(:has(.stageCell:nth-child(9))) .stageCell:nth-child(4):hover::after{left:auto;right:0;transform:none}
+ .stageTrack:has(.stageCell:nth-child(8)):not(:has(.stageCell:nth-child(9))) .stageCell:nth-child(5):hover::after{left:0;right:auto;transform:none}
+ .stageTrack .stageCell:hover::after{max-width:45cqw}
+ .stageKeys{column-gap:8px}
+}
 .levelBox label,.bCaption{display:block;font-size:.9rem;font-weight:600;color:#ddddea;margin-bottom:8px}
 .bLevel{gap:13px}
 .bLevel input[type=number]{width:65px}
@@ -915,9 +975,9 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
  #builder .rollActions button{font-size:.86rem}
  .rollActions{gap:13px}
  .bLevel input[type=number]{width:49px}
- .levelRow{grid-template-columns:minmax(0,.94fr) minmax(0,1.3fr);gap:12px}
+ .levelRow{gap:12px}
+ .levelBox{gap:10px}
  .bLevel{gap:10px}
- .levelRow .buildSelect select{font-size:.875rem}
  .unitSwitch{font-size:0;padding:8px}
  .unitSwitch .icon{margin:0}
  .curseFields label{align-items:start;flex-direction:column}
@@ -2786,10 +2846,60 @@ function bStackNote(b){
  const note=goals>0?`Estimate beyond the first cap. This much Aura needs at least ${goals} subscriber ${goals===1?'reset':'resets'}.`:'The cap starts at 1,000 and rises by 50 each reset. Range stays fixed.'
  return `${bFmt(f.damage,3)}× damage · ${bSign(100*(f.spa-1))} SPA. ${note}`
 }
+// Ability stages come from the in-match bars. A purple stage may also change the attack.
+const abilityStages={
+ 1:{4:'Red / Blue'},
+ 3:{9:'Haxxor'},
+ 9:{4:'Ability',5:'Ability'},
+ 16:{3:'Weapon selection'},
+ 18:{7:'67 Shatter'},
+ 29:{5:'Album sales'},
+ 47:{6:'Arcade Den'}
+}
+function stageInfo(u,i){
+ const moves=attacks[u.id]||[]
+ const previous=moves.filter(row=>row[0]<i).at(-1)
+ // Gowjo U4 has a purple bar without a diamond. Both Skeleton moves at U1 have diamonds.
+ const unlocks=i&&u.id!==1?moves.filter(row=>row[0]===i):[]
+ const attack=unlocks.map(row=>row[1]===previous?.[1]&&row[2]!==previous[2]?row[1]+' ('+row[2]+')':row[1]).join(' / ')
+ const ability=abilityStages[u.id]?.[i]||''
+ return {attack,ability,label:i===0?'Base':i===u.rows.length-1?'Max · U'+i:'Upgrade '+i}
+}
+function stagePicker(u,b){
+ const stages=u.rows.map((_,i)=>stageInfo(u,i))
+ const key=(symbol,text)=>`<span class="${symbol==='◆'?'attackStage':symbol?'abilityStage':''}"><i aria-hidden="true">${symbol}</i>${text}</span>`
+ const buttons=stages.map(({attack,ability},i)=>`
+   <label class="stageCell${attack?' attackStage':''}${ability?' abilityStage':''}">
+     <input type="radio" name="matchUpgrade" data-field="step" value="${i}" ${b.step===i?'checked':''}>
+     <span aria-hidden="true">${i||'Base'}${attack?'<i>◆</i>':''}${ability?'<i>✦</i>':''}</span>
+   </label>`).join('')
+ return `<div class="stagePicker">
+   <div class="stageHead"><span class="bCaption" id="stageCaption">In-match upgrade</span><span id="stageValue"></span></div>
+   <div class="stageTrack" role="radiogroup" aria-labelledby="stageCaption">${buttons}</div>
+   ${stages.some(s=>s.attack||s.ability)?`<div class="stageKeys">${key('','Upgrade')}${stages.some(s=>s.attack)?key('◆','New attack'):''}${stages.some(s=>s.ability)?key('✦','Ability'):''}</div>`:''}
+ </div>`
+}
+function syncStages({u,b,effects}){
+ const discount=bPercent(-(effects.discount||0))
+ const view=$('#stageValue')
+ const cells=document.querySelectorAll('#builder .stageCell')
+ for(const [i,cell] of cells.entries()){
+   const {attack,ability,label}=stageInfo(u,i)
+   const cost=bMoney(u.rows[i][0]*(i?discount:1))
+   const detail=[attack,ability].filter(Boolean).join(' + ')
+   const input=cell.querySelector('input')
+   input.setAttribute('aria-label',[label,attack?'New attack '+attack:'',ability&&ability!=='Ability'?'Ability '+ability:ability,cost].filter(Boolean).join(' · '))
+   cell.dataset.tip=[label,detail,cost].filter(Boolean).join(' · ')
+   input.checked=i===b.step
+   cell.classList.toggle('reached',i<=b.step)
+   if(input.checked){
+     view.innerHTML=label+' <strong>'+cost+'</strong>'
+   }
+ }
+}
 function buildPage(){
  const b=build,u=byId(b.id)
  const unitOptions=bChoices.map(unit=>bOption(unit.id,unit.name+(gameNames[unit.id]?` / ${gameNames[unit.id]}`:''),b.id)).join('')
- const levels=u.rows.map((r,i)=>bOption(i,(i?'Upgrade '+i:'Base')+(i===u.rows.length-1?' · Max':'')+'   ·   '+yen(r[0]),b.step)).join('')
  $('#content').innerHTML=`<div id="builder">
  <div class="miniBuild" id="quickStats"></div>
  <div class="buildControls">
@@ -2802,7 +2912,7 @@ function buildPage(){
  <div class="levelRow">
  <div class="levelBox"><label for="levelSlider">Unit level</label>
  ${u.farm?'<div class="lockedLevel">50 <span>Farm stats</span></div>':`<div class="bLevel"><input id="levelSlider" aria-label="Unit level slider" data-field="levelSlider" type="range" min="1" max="50" value="${b.level}">${bField('level','Unit level',b.level,1,50)}</div>`}</div>
- <div><span class="bCaption">In-match upgrade</span>${bSelect('step','In-match upgrade',levels)}</div></div>
+ ${stagePicker(u,b)}</div>
  <div id="levelHint"></div>
  ${attacks[u.id]?'<div id="moveControl"></div>':''}
  ${bPassiveFields(b)}
@@ -3004,6 +3114,7 @@ function renderSlash(s){
 }
 function updateBuild(){
  const s=computeBuild(build)
+ syncStages(s)
  if(build.id===29){
    const ready=build.step===5
    for(const key of ['albums','kills'])bInput(key).disabled=!ready
@@ -3073,15 +3184,21 @@ function bHandleInput(el,final){
    if(build.id===14&&final){build.rage=el.checked;updateBuild()}
    return
  }
+ if(field==='step'){
+   if(!final||!el.checked||build.step===+v)return
+   build.step=+v
+   build.form=validForm(byId(build.id),build.step,build.form)
+   build.flat=0
+   if(build.id===3&&build.step!==byId(3).rows.length-1){build.enhance=0;bInput('enhance').value=0}
+   if(build.id===29&&build.step!==5)for(const key of ['albums','kills']){build[key]=0;bInput(key).value=0}
+   bLevelHint()
+   updateBuild()
+   return
+ }
  if(el.tagName==='SELECT'){
    if(!final)return
    if(field==='id')bSwitch(buildFromParams(v))
-   else if(field==='step'){
-     build.step=+v;build.form=validForm(byId(build.id),build.step,build.form);build.flat=0
-     if(build.id===3&&build.step!==byId(3).rows.length-1){build.enhance=0;bInput('enhance').value=0}
-     if(build.id===29&&build.step!==5)for(const key of ['albums','kills']){build[key]=0;bInput(key).value=0}
-     bLevelHint();updateBuild()
-   }else if(field==='form'){build.form=validForm(byId(build.id),build.step,v);updateBuild()}
+   else if(field==='form'){build.form=validForm(byId(build.id),build.step,v);updateBuild()}
    else if(field==='trait')bPickTrait(v)
    else if(field==='pair')bPickCurse(v?v.split('/'):null)
    else if(field==='grade'){bApplyGrade(k,v);updateBuild()}
