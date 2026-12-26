@@ -1418,6 +1418,47 @@ dialog::backdrop{background:#030307bf;backdrop-filter:blur(4px)}
  .hxBody{padding:0 12px 12px}
 }
 
+/* Team navigation and damage restrictions */
+.teamTabs.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(135px,1.22fr)}
+.teamTabs.tabs button{padding:0 4px;gap:5px;font-size:.85rem;min-width:0}
+.teamTabs [data-plan=physical]{--tab:#ff877d}
+.teamTabs [data-plan=magical]{--tab:#89bbff}
+.elementPick{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;align-items:center;margin-bottom:18px}
+.elementRow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.elem-void{--elt:#c492ff}.elem-light{--elt:#ffe881}.elem-blitz{--elt:#77ecff}.elem-flame{--elt:#ff8863}.elem-earth{--elt:#d2a875}.elem-water{--elt:#7bacff}.elem-bloom{--elt:#99e990}
+.elementRow button{padding:0 3px;min-height:36px;gap:7px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:.88rem;font-weight:700;color:var(--sub)}
+.elementRow i{width:8px;height:8px;flex:none;background:var(--elt);border-radius:2px;transform:rotate(45deg);box-shadow:0 0 8px color-mix(in srgb,var(--elt) 30%,transparent)}
+.elementRow button:hover,.elementRow [aria-pressed=true]{border-color:color-mix(in srgb,var(--elt) 60%,transparent);color:var(--elt);background:color-mix(in srgb,var(--elt) 14%,#15141a)}
+.elementPick .segments button{padding:5px 14px;min-height:33px}
+.elementPick p{grid-column:1/-1;color:var(--sub);font-size:.85rem;margin:0 0 0 6px}
+.elementPick button:disabled{opacity:.45;cursor:not-allowed}
+.slotMark{order:-1;text-transform:uppercase;letter-spacing:.045em;font-size:.68rem;font-weight:780;margin:0 auto 7px;color:#b8c0d2}
+.slotMark.Physical{color:#ff968e}.slotMark.Magical{color:#94c4ff}.slotMark.True{color:#e0afff}
+.slotMark.farm{color:#ffd56d}.slotMark.buff{color:#9cec9b}.slotMark.cc{color:#76e5f4}.slotMark.debuff{color:#f2a8fb}
+@media(max-width:1210px){
+ .teamTabs.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .elementPick{grid-template-columns:1fr;justify-items:center}
+ .elementRow{width:100%}
+ .elementPick p{text-align:center;margin:0}
+}
+@media(max-width:820px){
+ .teamTabs.tabs button{font-size:.79rem;gap:3px}
+ .teamTabs.tabs button svg{display:none}
+ .elementRow button{font-size:.78rem;gap:4px}
+ .elementPick{padding:12px}
+}
+@media(max-width:690px){
+ .teamTabs.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .teamTabs.tabs button:last-child{grid-column:span 3}
+ .teamTabs.tabs button{height:34px}
+ .elementRow{grid-template-columns:repeat(8,1fr);gap:3px}
+ .elementRow button{grid-column:span 2;min-height:32px}
+ .elementRow button:nth-child(5){grid-column:2/span 2}
+ .elementPick .segments{width:100%}
+ .elementPick .segments button{flex:1;min-width:0;padding:5px 1px;font-size:.8rem}
+ .elementPick p{font-size:.78rem}
+ .slotMark{font-size:.64rem}
+}
 </style>
 </head>
 <body>
@@ -1810,7 +1851,7 @@ function renderMoveControl({u,b,out}){
 }
 function attackComparison(pair,maxed){
  const cell=u=>{
-  const selected=isPeak()?peakBuild(u):null
+  const selected=isPeak()?peakBuild(u):teamFocus()?.[u.id]?viewedBuild(u,maxed?u.rows.length-1:0):null
    const moves=availableMoves(u,selected?selected.step:maxed?u.rows.length-1:0).filter(m=>!selected?.form||m[1]===selected.form)
   return moves.map(m=>`<span>${moves.length>1?`<strong>${m[1]}</strong>`:''}${m[2]}${m[3]?' '+m[3]:''} · ${hitText(m[4])}</span>`).join('')||'—'
  }
@@ -2053,7 +2094,7 @@ function route(){
    preview=mode==='all'||isPeak()?'15':mode
    tableView=params.get('view')==='stats'
  }else if(page==='teams'){
-   strategy=Object.hasOwn(strategies,p)?p:'15'
+   strategy=Object.hasOwn(strategies,p)?p:p==='elements'?'void':['earth-magical','bloom-magical'].includes(p)?p.split('-')[0]:'15'
    farm=['0','1','2'].includes(q)?Number(q):strategies[strategy].best
  }else if(isCurses()){
    curseFocus=Object.hasOwn(curseStats,params.get('target'))?params.get('target'):''
@@ -2121,7 +2162,7 @@ function farmComparison(){
  ${[['2× Mr. B.E.S.T · U2',7700,5500],['2× Mr. B.E.S.T · Max',16700,7000],['Hakuro · U4',10000,4400],['Hakuro · U5',18000,7000],['Hakuro · Max',30000,9000],['Both farms · Max',46700,16000]].map(([label,c,p])=>`<tr><td>${label}</td><td>${yen(c)}</td><td>${yen(p)}</td></tr>`).join('')}</tbody></table></div>
  <p>Each final upgrade needs six payouts to break even. Mr. B.E.S.T costs ¥4,500 for +¥750 per wave, and Hakuro costs ¥12,000 for +¥2,000. Discounts and income boosts can shorten that wait.</p></div>`
 }
-const teamName=k=>k==='burn'?'Burn':waves[k]||roles[k]
+const teamName=k=>strategies[k]?.name||(k==='burn'?'Burn':waves[k]||roles[k])
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
@@ -2131,10 +2172,10 @@ function teamPage(){
   'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. Keep Pop King at base or U1 with Haste III for frequent Tempo tags.',
   'Cast /STUN as Speed enters his 15s Rage. Recast about 8s later to keep targets in reach through the burst. Use Red Black Flash during Spark for burst. Hold Gowjo’s freeze for enemies outside c00lkid’s range.'
  ]:t.steps
- $('#content').innerHTML=`<div class="teamTabs tabs">${[...modes,...Object.keys(strategies).filter(k=>!modes.includes(k))].map(k=>`<button data-plan="${k}" aria-pressed="${strategy===k}">${icon(k==='burn'?'dps':modes.includes(k)?k==='inf'?'infinity':'layers':k)}${teamName(k)}</button>`).join('')}</div>
- <section class="panel teamSheet"><div class="flexBetween"><div><div class="eyebrow">${strategy==='burn'?'Burn team':modes.includes(strategy)?waves[strategy]:'Co-op support'} · ${farm===2?'2 farms':'1 farm'}</div><h2>${t.title}</h2></div><div class="picker"><span>Farm slots</span><div class="segments">${farmLabels.map((s,i)=>`<button aria-pressed="${farm===i}" data-farm="${i}">${s}${i===t.best?`<span title="Recommended" aria-label="Recommended">${icon('tick',16)}</span>`:''}</button>`).join('')}</div></div></div>
+ $('#content').innerHTML=`${teamNav(t)}
+ <section class="panel teamSheet"><div class="flexBetween"><div><div class="eyebrow">${t.name||(strategy==='burn'?'Burn team':modes.includes(strategy)?waves[strategy]:'Co-op support')} · ${farm===2?'2 farms':'1 farm'}</div><h2>${t.title}</h2></div><div class="picker"><span>Farm slots</span><div class="segments">${farmLabels.map((s,i)=>`<button aria-pressed="${farm===i}" data-farm="${i}">${s}${i===t.best?`<span title="Recommended" aria-label="Recommended">${icon('tick',16)}</span>`:''}</button>`).join('')}</div></div></div>
  <p>${title}</p>
- <div class="lineup">${ids.map(n=>{const u=byId(n),b=lineupBuild(u);return `<button data-unit="${n}" title="${u.name} · ${kitText(b)}">${portrait(u)}<strong>${u.short}</strong><span>${roleLabels[n]} · ×${computeBuild(b).out.cap}</span>${traitTag(b.trait)}${b.curse?`<small class="teamCurse">${curseStats[b.curse.gain].bonus} / ${curseStats[b.curse.cost].cost}</small>`:'<small class="teamCurse">No curse</small>'}</button>`}).join('')}</div>
+ <div class="lineup">${ids.map(id=>teamCard(id,t)).join('')}</div>
  <div class="flexBetween switchTip"><span>${icon('info',17)}${farm===2?`Using both farms replaces ${byId(t.flex).short}.`:flexText[strategy]}</span><button data-copy>${icon('copy',17)}Copy lineup</button></div></section>
  <div class="guidegrid"><section class="panel"><h2>${icon('target',23)}Game plan</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></section>
  <section class="panel"><h2>${icon('farm',24)}Farm timing</h2><p>${farmAdvice[farm]}</p><p class="muted">The figures above use base payouts. With Midas, all farm placements at max earn <strong>${yen(ids.filter(id=>byId(id).farm).reduce((sum,id)=>sum+computeBuild(lineupBuild(byId(id))).out.allIncome,0))} per wave</strong> before refunds, challenges and other bonuses.</p><button class="link" data-econ>Compare farm income</button></section></div>`
@@ -2246,7 +2287,7 @@ function partyPrices(){
 }
 function standardReason(u,view){
  const r=viewedRole(u)
- const preset=usesOverall()?overallBuild(u,r):null
+ const preset=usesOverall()?viewedBuild(u):null
  const ranks=[['all','All'],['15','15 waves'],['20','20 waves'],['inf','Infinite'],['peak','Peak']]
  const [,damage,spa]=u.rows.at(-1)
  const row=ranks.map(([key,label])=>`<div${view===key?' class="current"':''}><small>${label}</small>${peakTag(grade(u.id,r,key))}</div>`).join('')
@@ -2299,7 +2340,9 @@ function damageExample(u,s,b,overall=false){
   return `<div class="aura"><table aria-label="Estimated Speed DPS"><thead><tr><th>Aura</th><th>DPS</th><th>Rage DPS</th></tr></thead><tbody>${rows}</tbody></table>
   <small>${overall?'Overall build':b?'Peak build':'No traits or rolls'} · Sandbox stats fit +1% of base damage per 10 Aura. SPA falls to half by 1,000. Range stays fixed. Rage doubles damage for 15s. Figures above 1,000 are projections. Reaching a cap of 2,000 takes 20 resets.</small></div>`
  }
- case 16:if(overall)return line(slot,'direct DPS with both Knights using Inverted Spear. Playful Cloud adds Slash but loses full-area true damage.')
+ case 16:if(overall&&b?.form==='Playful Cloud')return line(slot,'combined direct Physical DPS from both Playful Cloud copies, before Slash ticks.')
+   if(overall&&b?.form==='Soul Split Katana')return line(slot,'combined direct Magical DPS from both katana copies, before the non-boss execute.')
+   if(overall)return line(slot,'direct DPS with both Knights using Inverted Spear. Playful Cloud adds Slash but loses full-area true damage.')
    return line(slot*1.65*1.18,'estimated DPS with two Playful Cloud copies. This assumes a 30% roll per hit and both ticks landing (+18%). The three-attack sample averaged +17.1%.')
  case 18:return line(kidAttack(damage,1).bonus,'estimated extra true damage on attack 7 with one stack and no nearby allies. At base, attacks 7 and 8 each showed one bonus worth 67% of the full attack. This projects the same effect at max upgrade.')
  case 20:return line(effect.hotDps,'DPS per copy with all five Green Flames ticks inside Heat Aura, up from '+num(effect.dps)+' outside. The aura doubles ticks only.')
@@ -2353,7 +2396,8 @@ function unitPanel(id){
 async function copyTeam(b){
  const message=`Meme Defense · ${teamName(strategy)} · ${strategies[strategy].title}\n`+teamIds(strategy,farm).map(id=>{
   const u=byId(id),b=lineupBuild(u)
-  return u.name+' — '+kitText(b)+' · '+computeBuild(b).out.cap+'×'
+  const r=teamRole(u),prefix=teamFocus()?'['+(r==='dps'?planType(u,b)+' DPS':teamSlotNames[r])+'] ':''
+  return prefix+u.name+' — '+kitText(b)+' · '+computeBuild(b).out.cap+'×'
  }).join('\n')
  try{await navigator.clipboard.writeText(message)}
  catch{
@@ -2389,6 +2433,7 @@ document.addEventListener('click',e=>{
  if('role' in d){role=d.role;sortKey='';refreshBoard(tierPage)}
  if('preview' in d){preview=d.preview;previewPanel();decorate()}
  if('plan' in d)switchTeam(d.plan)
+ if('subteam' in d&&!btn.disabled){const group=btn.parentElement.getAttribute('aria-label');switchTeam(d.subteam,farm);document.querySelector(`[aria-label="${group}"] [aria-pressed=true]`)?.focus({preventScroll:true})}
  if('farm' in d)switchTeam(strategy,+d.farm)
  if('copy' in d)copyTeam(btn)
  if('traitTab' in d){traitTab=d.traitTab;traitFilter='';traitQuery='';traitsPage();syncAddress()}
@@ -2494,6 +2539,7 @@ function roleCurse(u,r){
 }
 const guideCurse=u=>roleCurse(u,isCurses()?curseRole:'')
 function builderPair(u,b){
+ if(b.team){const c=lineupBuild(u,b.team).curse;return c?[c.gain,c.cost]:[]}
  if(b.peakRole){const c=peakBuild(u,b.peakRole).curse;return c?[c.gain,c.cost]:[]}
  const picks=u.roles.map(r=>roleCurse(u,r))
  const selected=picks.find(([g,c])=>b.curse&&b.curse.gain===g&&b.curse.cost===c)
@@ -2705,6 +2751,7 @@ function buildFromParams(id,params=new URLSearchParams()){
   curse:null
  }
  if(u.roles.includes(get('peak')))b.peakRole=get('peak')
+ else if(Object.hasOwn(strategies,get('team'))&&strategies[get('team')].roster?.[u.id])b.team=get('team')
  if(u.id===3){
    b.stacks=bNum(get('stacks'),0,50)
    b.enhance=b.step===u.rows.length-1?bNum(get('enhance'),0,maxEnhanceInput):0
@@ -2737,6 +2784,7 @@ function buildHash(b){
  if(b.level!==50&&!byId(b.id).farm)p.set('level',b.level)
  if(b.step!==byId(b.id).rows.length-1)p.set('up',b.step)
  if(b.peakRole)p.set('peak',b.peakRole)
+ if(b.team&&!byId(b.id).farm)p.set('team',b.team)
  if(b.form)p.set('form',b.form)
  for(const [key] of combatCounters[b.id]||[])if(b[key])p.set(key,b[key])
  if(b.stacks)p.set('stacks',b.stacks)
@@ -3152,6 +3200,7 @@ function buildPage(){
  updateBuild()
 }
 function builderTraitPicks(u,b){
+ if(b.team){const pick=lineupBuild(u,b.team).trait;return [pick,pick]}
  if(!b.peakRole)return [u.trait,currentTrait(u)]
  const best=peakTrait(u,b.peakRole)
  return [best,best==='Ether'?peakWithoutEther(u).b.trait:best]
@@ -3161,7 +3210,7 @@ function renderTrait(){
  const [best,alt]=builderTraitPicks(u,b)
  const items=bOption('','No trait',b.trait)+bTraitChoices.map(group=>`<optgroup label="${group}">${traits.filter(item=>item.rarity===group&&canRoll(u,item.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(item=>bOption(item.name,item.name,b.trait)).join('')}</optgroup>`).join('')
  $('#traitControl').innerHTML=`<div class="bHeading"><h2>${icon('gem')}Trait</h2>
- ${b.trait===best?`<span class="chosenRec">${icon('tick',16)}${best==='Ether'?'Projected best':b.peakRole?'Peak pick':'Recommended'}</span>`:`<button data-b="recommendTrait" aria-label="Use recommended trait ${best}">Use ${traitTag(best)}</button>`}</div>
+ ${b.trait===best?`<span class="chosenRec">${icon('tick',16)}${best==='Ether'?'Projected best':b.peakRole?'Peak pick':b.team?'Team pick':'Recommended'}</span>`:`<button data-b="recommendTrait" aria-label="Use recommended trait ${best}">Use ${traitTag(best)}</button>`}</div>
  <div class="traitPicker">${t?traitTag(t.name):`<span class="blankTrait">${icon('gem',19)}No trait</span>`}
  ${t?`<small>${t.rarity}</small>`:''}<button class="traitSwitch" data-find="trait" aria-haspopup="dialog" aria-label="Choose trait, ${t?.name||'No trait'}">${icon('search',17)}</button><select data-field="trait" aria-hidden="true" tabindex="-1">${items}</select></div>
  <p class="bDescription">${traitPools[unitTraitPool(u)]} only. <a href="#traits/library?filter=${unitTraitPool(u)}">View roll odds</a></p>
@@ -3838,6 +3887,140 @@ function peakPanel(u){
 
 
 ;
+// Damage and element restrictions apply only to slots explicitly marked DPS.
+const teamElements=['Void','Light','Blitz','Flame','Earth','Water','Bloom']
+const damageFilters=['All DPS','Physical','Magical']
+const noMagic={
+ Earth:'The current Earth roster has no Magical DPS.',
+ Bloom:'Dancing Girl is a Magical buffer. Honeybun is the only Bloom attacker.'
+}
+const teamSlotNames={dps:'DPS',buff:'Buffer',debuff:'Debuffer',cc:'Control',farm:'Farm'}
+const typedLabels={1:'Red',3:'Slash',5:'Full AoE',8:'Slash & Rupture',9:'Boss finisher',10:'Devour',12:'True damage',14:'Aura & Rage',20:'Green Flames',21:'Chain damage',22:'Overload Beam',23:'Black Flash',25:'Burn',27:'Boss burst',34:'Faz-scream',35:'Multi Kicks',37:'FREEDOM'}
+const planOpen='Open with Pop King for ¥1,000. Keep him at base or U1 to tag each pack for Tempo.'
+const shockPlan='Stagger both Overcharged Zappers. When a stun misses, the chain applies Shock for four seconds. Time magical hits for the 20% damage bonus.'
+const physicalPlan='Use Ultra Knight at U1 for 25 base range. Cover your Physical attackers for +25% damage, or +50% on Earth units. Overlapping auras do not stack.'
+const rupturePlan='Let a Slashed enemy die near Butcher. Attack during Grim Scene to apply Rupture, then focus that target for about six seconds of 30% extra Physical damage.'
+const tojuPlan='Buy Toju for ¥1,400 and switch both copies to Playful Cloud at U3. Stay on that weapon through U7. Its seven Physical hits can trigger multiple Slashes.'
+const slashPlan='Give c00lkid assists to build Misfortune. At U9, hold 20 for two /STUN casts about eight seconds apart. Spend extra on Enhance for stronger Slash ticks.'
+const partyPlan='Max Dancing Girl with Origin for about +22.5% damage and 30% off upgrades. Put the farm inside her range for Hype Squad.'
+const stunPlan='Let c00lkid earn assists before the boss arrives. At U9, save 20 Misfortune for two /STUN casts about eight seconds apart.'
+const casePlan='Give CaseOh early kills to build Devour. Put him within eight studs of the bend so his orbit hits Banned targets.'
+const brotherPlan='Place both Knight Itaduros in mutual range for Brotherhood. Their main hits are Physical. Divergent Fist adds a separate Magical hit one second later.'
+const speedPlanText='Save ¥1,550 for Speed and feed him the first kills. Eight kills without decay start subscriber growth. Leave him at U3 or U4 for Full AoE until the pack lines up for U5.'
+const firePlan='Place Jogu at the bend. Keep enemies in Heat Aura for five seconds so each Burn tick doubles. Multiple auras do not stack.'
+const bossPlan='Keep Houselander inside Ultra Knight’s aura with at most three allies in Houselander’s own range. Use U4 for steady attacks and U5 for Lazer and stronger ability hits.'
+const glowPlan='Use Red at U4. Press Black Flash in the Spark window, then save Hollow Nuke for a full wave. Use Domain between bursts because Gowjo stops attacking during the freeze.'
+const specialSlot=(id,role)=>({id,role})
+const carry=id=>specialSlot(id,'dps'),buffer=id=>specialSlot(id,'buff'),breaker=id=>specialSlot(id,'debuff'),control=id=>specialSlot(id,'cc')
+function setDpsTeam(key,title,slots,intro,steps,extra){
+ const [slug,variant]=key.split('-')
+ const element=teamElements.find(e=>e.toLowerCase()===slug)
+ const type=damageFilters.find(t=>t.toLowerCase()===(element?variant:key))||'All DPS'
+ const name=element?element+' · '+type:type
+ const full=[buffer(29),...slots]
+ const roster=Object.fromEntries(full.map(x=>[x.id,x.role]))
+ const core=full.slice(0,4).map(x=>x.id),flex=full[4].id
+ const weapon=roster[16]?({Physical:'Playful Cloud',Magical:'Soul Split Katana','All DPS':'Inverted Spear'})[type]:''
+ strategies[key]={name,title,element,type,roster,weapon,best:0,core,flex,intro,steps:[planOpen,...steps]}
+ flexText[key]=extra
+}
+function sameElementTeam(key,base){
+ const original=strategies[base]
+ const slots=original.core.slice(1).concat(original.flex).map(id=>specialSlot(id,original.roster[id]))
+ setDpsTeam(key,original.title,slots,original.intro,original.steps.slice(1),flexText[base])
+}
+setDpsTeam('physical','Playful Cloud & Rupture',[carry(16),carry(8),buffer(30),carry(9)],
+ 'Let both Tojus hit the same pack as Butcher. Ultra Knight strengthens their Physical hits and Butcher opens a second damage window with Rupture.',
+ [tojuPlan,physicalPlan,rupturePlan+' Keep at most three other units in Butcher’s range for Emperor.'],bossPlan)
+setDpsTeam('magical','Shock & Black Flash',[carry(1),carry(3),breaker(21),carry(10)],
+ 'Gowjo and c00lkid burst down Shocked enemies. Use their freezes one after the other to hold the next pack.',
+ [shockPlan,glowPlan,slashPlan],casePlan)
+setDpsTeam('void','Void burst',[carry(1),carry(3),carry(8),buffer(6)],
+ 'Gowjo and c00lkid cover Magical damage. Butcher adds Physical damage and can keep attacking through Domain.',
+ [glowPlan,slashPlan,'Place Butcher at the bend with room for Emperor. Rupture boosts his own Physical damage. It does not amplify the two Magical attackers.'],partyPlan)
+setDpsTeam('void-physical','Butcher lockdown',[carry(8),buffer(30),control(3),buffer(6)],
+ 'Butcher is the only Physical Void attacker. Use the stuns to hold a pack inside La Pasion while consecutive Slashes overlap.',
+ [physicalPlan,rupturePlan+' Keep the farm and spare supports outside Butcher’s range for Emperor.',stunPlan],partyPlan)
+setDpsTeam('void-magical','Void spell burst',[carry(1),carry(3),breaker(21),carry(27)],
+ 'Land Red and BloodLust Rush during Shock. Save a control ability for the next pack so both attackers have time to finish their attacks.',
+ [shockPlan,glowPlan,slashPlan],'Place Lazybones downstream. Six idle seconds set up his wake-up pair. His primary damage is Magical and True Soul adds a separate true hit.')
+setDpsTeam('light','True damage & Brotherhood',[carry(12),carry(16),buffer(23),control(3)],
+ 'Raga and Toju cover resistant packs with true damage. Itaduro supports both through Brotherhood.',
+ ['Place Raga early to gain damage each wave. Use both Knight Tojus and select Inverted Spear at U7 for full-area true damage.',
+ 'Keep Raga and Toju inside Brotherhood for +15% damage and −5% SPA. A second Itaduro extends coverage without stacking the buff.'],stunPlan)
+setDpsTeam('light-physical','Twin Playful Clouds',[carry(16),buffer(30),breaker(8),buffer(6)],
+ 'Both Tojus focus the same circle. Butcher sets up Rupture for their Physical hits. Avoid the katana and spear on this team.',
+ [tojuPlan,physicalPlan,rupturePlan],partyPlan)
+setDpsTeam('light-magical','Katana & Displacement',[carry(22),carry(16),breaker(21),control(3)],
+ 'Golden Feddy handles the opening. Toju becomes a Magical attacker once Soul Split Katana unlocks at U5.',
+ ['Buy Golden Feddy first. Save enough to take Toju straight to U5 between waves, then stay on Soul Split Katana through U7. His earlier attacks are Physical.',
+ shockPlan,'Aim the katana along the stretch that Golden Feddy sends enemies back through. The katana executes non-bosses at 15% HP or less.'],stunPlan)
+setDpsTeam('blitz','Black Flash & Green Flames',[carry(23),carry(20),breaker(21),buffer(25)],
+ 'Itaduro delivers Physical hits while Doom burns the same pack. Shock helps Doom and the Magical part of Divergent Fist.',
+ [brotherPlan,'Use two Knight Dooms. Stop at U4 for faster attacks or buy U5 for a wider circle.',shockPlan],firePlan)
+setDpsTeam('blitz-physical','Mutual Brotherhood',[carry(23),buffer(30),breaker(8),buffer(6)],
+ 'Use both Itaduros to buff each other. A lone copy cannot trigger Brotherhood on itself.',
+ [brotherPlan,physicalPlan,rupturePlan],partyPlan)
+setDpsTeam('blitz-magical','Green Flames & Shock',[carry(20),carry(21),buffer(25),control(3)],
+ 'Both Dooms and both Overcharged Zappers deal Magical damage. Use Jogu to double the burn ticks and Zapper to apply Shock.',
+ ['Place two Knight Dooms on the same lane. U4 attacks faster, while U5 covers a wider circle.',firePlan,shockPlan],stunPlan)
+setDpsTeam('flame','Devour & Burn',[carry(10),carry(25),breaker(21),control(3)],
+ 'CaseOh slows the pack at the bend while Jogu spreads Burn. Let burning enemies die close together to chain explosions.',
+ [casePlan,firePlan,shockPlan],stunPlan)
+sameElementTeam('flame-magical','flame')
+setDpsTeam('flame-physical','CEO crossfire',[carry(37),buffer(30),breaker(8),buffer(6)],
+ 'CEO is the only Physical Flame attacker. Use two Knight copies and overlap their attacks during Rupture.',
+ ['Aim both copies along the same path for FREEDOM. Keep the support units nearby for CEO Voting. Its affected stat is unconfirmed.',physicalPlan,rupturePlan],partyPlan)
+setDpsTeam('earth','Earth’s Blessing',[carry(5),carry(9),buffer(30),breaker(8)],
+ 'Chad slows the pack and Houselander finishes bosses. Both receive Ultra Knight’s stronger Earth bonus.',
+ ['Buy Chad for ¥1,450. At U6, Giga Impact applies a permanent 15% slow across his range. Stagger the two copies.',physicalPlan,bossPlan],rupturePlan)
+sameElementTeam('earth-physical','earth')
+setDpsTeam('water','Aura & Jumpscare',[carry(14),carry(34),buffer(30),buffer(6)],
+ 'Speed takes the finishing blows. Place both Feddys farther down the lane to deal Magical damage to survivors.',
+ [speedPlanText,'Upgrade both Knight Feddys for damage and stagger their attacks. Their stun has a five-second cooldown.','Put Speed in Ultra Knight’s aura for +25% damage. Feddy deals Magical damage and does not receive that bonus.'],partyPlan)
+setDpsTeam('water-physical','Rage window',[carry(14),buffer(30),control(3),buffer(6)],
+ 'Speed is the only Physical Water attacker. Let him finish enemies before other units can take the kills.',
+ [speedPlanText,physicalPlan,'During the 15-second Rage window, use c00lkid’s /STUN to hold enemies in the line of fire. Recast about eight seconds later.'],partyPlan)
+setDpsTeam('water-magical','Feddy crossfire',[carry(34),breaker(21),buffer(6),control(3)],
+ 'Feddy is the only Magical Water attacker. This Legendary needs both Knight placements and Shock to carry the lane.',
+ ['Upgrade both Feddys for Faz-scream. Aim their lines down the same stretch. Offset the attacks to spread out their stuns.',shockPlan,partyPlan],stunPlan)
+setDpsTeam('bloom','Honeybun crossfire',[carry(35),buffer(30),breaker(8),buffer(6)],
+ 'Honeybun Bandit is the only Bloom attacker. Use both Knight copies for damage. Stinky reduces resistance but did not break Darkrock’s Physical immunity.',
+ ['Place both Knight copies at the bend. Honeybun starts with 25 hits and changes to four hits at U2. Spread Stinky before the pack reaches Butcher.',physicalPlan,rupturePlan],partyPlan)
+sameElementTeam('bloom-physical','bloom')
+const teamTabs=['15','20','inf','physical','magical','elements','burn','buff','debuff','cc']
+const planType=(u,b)=>attackModes[u.id]?.[b.form]?.[3]||u.type
+const teamFocus=()=>page==='teams'&&strategies[strategy].roster
+function teamNav(t){
+ const active=t.element?'elements':strategy
+ const keys={physical:'dps',magical:'mg',elements:'gem',burn:'bolt',inf:'infinity',15:'layers',20:'layers'}
+ const tabs=teamTabs.map(k=>`<button data-plan="${k==='elements'?(t.element?strategy:'void'):k}" aria-pressed="${active===k}">${icon(keys[k]||k,17)}${k==='elements'?'Elements':teamName(k)}</button>`).join('')
+ let picker=''
+ if(t.element){
+  const slug=t.element.toLowerCase()
+  const suffix=t.type==='All DPS'?'':'-'+t.type.toLowerCase()
+  const elements=teamElements.map(e=>{
+   const key=e.toLowerCase(),choice=key+suffix
+   return `<button data-subteam="${Object.hasOwn(strategies,choice)?choice:key}" aria-pressed="${t.element===e}" class="elem-${key}"><i></i>${e}</button>`
+  }).join('')
+  const types=damageFilters.map(d=>{
+   const key=slug+(d==='All DPS'?'':'-'+d.toLowerCase())
+   return `<button data-subteam="${key}" aria-pressed="${d===t.type}" ${Object.hasOwn(strategies,key)?'':'disabled aria-describedby="missingDps"'}>${d}</button>`
+  }).join('')
+  picker=`<section class="elementPick panel"><div class="elementRow" role="group" aria-label="DPS element">${elements}</div>
+   <div class="segments" role="group" aria-label="DPS damage type">${types}</div>
+   <p id="missingDps">${noMagic[t.element]||'Element and damage type apply to DPS slots only. Supports can come from any element.'}</p></section>`
+ }
+ return `<div class="teamTabs tabs" role="group" aria-label="Team strategy">${tabs}</div>${picker}`
+}
+function teamCard(id,t){
+ const u=byId(id),b=lineupBuild(u),r=teamRole(u),dps=r==='dps',type=planType(u,b)
+ const label=t.roster&&dps?b.form||typedLabels[id]||roleLabels[id]:roleLabels[id]
+ const slot=t.roster?`<small class="slotMark ${dps?type:r}">${dps?type+' DPS':teamSlotNames[r]}</small>`:''
+ return `<button data-unit="${id}" data-slot="${r}" title="${u.name} · ${u.element} · ${kitText(b)}">${portrait(u)}<strong>${u.short}</strong><span>${label} · ×${computeBuild(b).out.cap}</span>${traitTag(b.trait)}${b.curse?`<small class="teamCurse">${curseStats[b.curse.gain].bonus} / ${curseStats[b.curse.cost].cost}</small>`:'<small class="teamCurse">No curse</small>'}${slot}</button>`
+}
+
+;
 // Overall grades model one slot in a regular run. Use the same setup for the
 // board, comparisons, team plan, profile and "Build" link. Peak has its own presets.
 const isOverall=()=>page==='tiers'&&!isPeak()
@@ -3847,6 +4030,7 @@ function overallRole(u,r=role){
 }
 function teamRole(u,plan=strategy){
  if(u.farm)return 'farm'
+ if(strategies[plan]?.roster?.[u.id])return strategies[plan].roster[u.id]
  if(plan==='burn')return ({29:'buff',3:'cc',6:'buff'})[u.id]||'dps'
  if(modes.includes(plan))return ({29:'buff',6:'buff'})[u.id]||'dps'
  return overallRole(u,plan)
@@ -3881,7 +4065,7 @@ function overallBuild(u,r=role,step=u.rows.length-1){
  }
  return buildFromParams(u.id,params)
 }
-const viewedBuild=(u,step)=>overallBuild(u,viewedRole(u),step)
+const viewedBuild=(u,step)=>page==='teams'?lineupBuild(u,strategy,step):overallBuild(u,viewedRole(u),step)
 function buildPair(b){
  const c=b.curse
  return c?`<span class="cursePair">${curseTag(c.gain,true)}${curseTag(c.cost,false)}</span>`:''
@@ -3908,21 +4092,28 @@ const overallNotes={
  32:'Five skeletons improve damage and attack frequency. Their own hits depend on positioning, so the table counts only her attacks.'
 }
 function overallSummary(u,r){
- const b=overallBuild(u,r),s=computeBuild(b).out
+ const b=viewedBuild(u),s=computeBuild(b).out
  const stats=u.farm?[['Per wave',yen(s.income)],['All copies',yen(s.allIncome)]]:bAttack(u)?
   [['DPS per copy',num(s.dps)],s.cap>1?['DPS at cap',num(s.slot)]:['Damage',num(s.damage)],['SPA',bFmt(s.spa,3)+'s'],['Range',bFmt(s.range,2)]]:
   [['Range',mgNum(s.range)],['Party Time','+22.5%'],['Upgrade savings','30%']]
  const explain=b.trait==='Emperor'?' Assumes 0–3 nearby allies and range below 35.':b.trait==='Knight'?' No extra Knight range assumed.':''
  const rolls=u.farm?'Midas income before refunds or challenges.':(bAttack(u)?'+22% damage, '+(b.rolls.spa.value?'−12% SPA':'base SPA')+', ':'')+'+12% range. Sample curse · 12% gain, 2% penalty.'+explain
- return `<h3>Overall · ${roles[r]} build</h3>
+ const note=teamFocus()?.[u.id]&&u.id===16?'Keep '+b.form+' selected for '+planType(u,b)+' damage on this team.':overallNotes[u.id]
+ return `<h3>${teamFocus()?.[u.id]?teamName(strategy):'Overall'} · ${roles[r]} build</h3>
  <div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'copy':'copies'}${b.form?' · '+b.form:''}</small>${buildPair(b)}</div>
  <p class="peakHint">Lv 50 · Max upgrade. ${rolls}</p>
  <div class="figures">${stats.map(([key,v])=>`<div><small>${key}</small><b>${v}</b></div>`).join('')}</div>
  ${bAttack(u)?'<p class="peakHint">Direct DPS before temporary bonuses, passive stacks and damage over time.</p>':''}
- ${r==='dps'&&overallNotes[u.id]?'<p class="tip">'+overallNotes[u.id]+'</p>':''}`
+ ${r==='dps'&&note?'<p class="tip">'+note+'</p>':''}`
 }
-function lineupBuild(u,plan=strategy){
- return overallBuild(u,teamRole(u,plan))
+function lineupBuild(u,plan=strategy,step=u.rows.length-1){
+ const t=strategies[plan],r=teamRole(u,plan),b=overallBuild(u,r,step)
+ if(t?.roster&&(t.roster[u.id]||u.farm)){
+   if(u.id===16)b.form=validForm(u,step,t.weapon)
+   if(u.id===8&&r==='debuff')b.trait='Haste III'
+   if(!u.farm)b.team=plan
+ }
+ return b
 }
 function traitTradeoff(u,b){
  const scenarios=[['Meme God',0],['Emperor',3],['Emperor',4]]
@@ -4066,7 +4257,7 @@ function openCompare(firstId) {
     }
     box.querySelector('.vs-note').textContent =
       `Per copy${multi?' unless marked “all copies”':''}. ` +
-      (overall?'Includes the equipped trait, rolls and sample curse where applicable. Direct DPS excludes stacks, ticks and temporary buffs.'+(maxed?' Red and Inverted Spear are selected where available.':''):peak?'Peak DPS includes the full attack window across all copies. Raw DPS includes the Builder counters only. Farm income uses wave five.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
+      (overall?'Includes the equipped trait, rolls and sample curse where applicable. Direct DPS excludes stacks, ticks and temporary buffs.'+(maxed?' '+pair.map(u=>viewedBuild(u).form).filter(Boolean).join(' · '):''):peak?'Peak DPS includes the full attack window across all copies. Raw DPS includes the Builder counters only. Farm income uses wave five.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
         (farms?'Lv 50 unit stats':'Lv 50 combat units')+(pair.some(hasCurse)?'. Excludes traits, curses and passives.':'. Excludes traits and passives.')) + (pair.some(projected)?' Ether assumes +85% damage over time. Our tests didn’t show the bonus.':'')
     const context=pair.map((u,i)=>{
       if(peak){const b=peakBuild(u);return 'U'+b.step+(b.form?' · '+b.form:'')+(peakRole(u)==='dps'?' · '+peakNotes.dps[u.id]:'')}
