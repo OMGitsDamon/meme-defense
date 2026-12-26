@@ -1515,7 +1515,7 @@ const reasons={
   3:'Kills and assists give +1% damage each up to +50%. Spending Misfortune keeps that bonus intact. He gets Full AoE at U8 and a 250% in-range nuke after spending 100 Misfortune at U9. The ¥3,150 placement and late upgrades slow him down in 15 waves.',
   5:'Giga Impact reaches the full area from upgrade 6. Both copies can cover groups and keep enemies nearby with a permanent slow. Mogger gives no direct damage bonus.',
   
-  8:'La Pasion covers his full range at U6. Each copy can land five 35% Slash ticks on the same target. Even one copy can overlap its Slashes. A nearby Slashed death cuts SPA by 15% for six seconds and enables Rupture.',
+  8:'La Pasion covers his full range at U6. Each copy can land five 35% Slash ticks on the same target. Even one copy can overlap its Slashes. A Slashed enemy dying in range cuts SPA by 15% for 6s. A hit during that window can start about 6s of Rupture.',
   9:'Upgrade 4 unlocks Sky Slam and Soldier Boy. Upgrade 5 adds Lazer and slows his attack interval from 7s to 12.5s. His boss damage triples at 25% HP and he ignores half of type resistance. The doubled Emperor bonuses belong to the trait build.',
   10:'Upgrades 6–7 cover his full range for Devour kills. Upgrade 8 switches to a size 8.5 circle. At 100 stacks his damage doubles and the orbit adds 6,500 damage per second within eight studs.',
   12:'Raga starts at 2,600 true DPS. Save up at upgrade 5 to buy through the DPS dip at 6 and 7. Each wave adds 2% damage up to 120% after 60 waves. Repeat status effects can build permanent attack bonuses. Modified kills can cut the current cooldown.',
@@ -1549,7 +1549,7 @@ const reasons={
   47:'Only a 555 roll boosts buff effectiveness. It lasts 15 seconds and depends on nearby JJK units, so it is a bonus to the farm.'
  },
  debuff:{
-  8:'A Slashed death in range starts Grim Scene. The next attack can apply Rupture. His hits rose from 32,626 to 42,414 and ticks from 34,257 to 44,534. A lone boss gives him fewer triggers.',
+  8:'When a Slashed enemy dies in range, Grim Scene starts. An attack during it applied Rupture for about 6s from the hit. Hits rose from 32,626 to 42,414 and ticks from 34,257 to 44,534. A lone boss gives him fewer triggers.',
   21:'A non-stun chain applies Shock for four seconds, raising magical damage taken by 20%. Stuns and Shock come from different outcomes.',
   20:'Green Flames cut damage to the base by 75%. Mana Fissure needs magical damage, a 15% trigger and a listed killer for an extra stack. Speed gains no Aura from it.',
   32:'Hex raises physical damage taken by 10% for four seconds. Upgrade 1 cycles fastest, while upgrade 5 spreads the effect across the full area. It still takes five attacks.',
@@ -1603,7 +1603,7 @@ const strategies={
   'Place Dancing Girl so both farms fit in her range. On waves 1–2, Hype Squad added ¥750 per payout with Origin or ¥500 without it. With Origin at max, Party Time gives your units about +22.5% damage and 30% off upgrades anywhere on the map. Ultra Knight reverses Earth penalties for everyone.']},
  debuff:{title:'Resistance break',best:0,core:[32,8,21,35],flex:20,intro:'Give physical and magical teammates separate attack windows. Honeybun Bandit helps both against resistant enemies.',steps:[
   'Open with Sorceress (Hex) for ¥1,000. Upgrade 1 is her fastest attack interval. Every fifth attack creates four seconds of physical vulnerability.',
-  'At U6, Butcher spreads Slash across his full range. After a Slashed enemy dies nearby, attack during Grim Scene’s six seconds to apply Rupture. Both his direct hits and Slash ticks gain 30%.',
+  'At U6, Butcher spreads Slash across his full range. Let a Slashed enemy die in range, then time physical attacks for the pink broken heart. Rupture boosts physical damage by 30% for about 6s from the hit that applies it.',
   'Time magical hits after Overcharged Zapper’s non-stun chain. Shock lasts four seconds. Honeybun’s resistance reduction has no listed percentage.']},
  cc:{title:'Lane lockdown',best:0,core:[34,21,3,1],flex:22,intro:'Feddy and Zapper cover the opening. Once c00lkid reaches U9, use consecutive stuns to keep dangerous enemies in range of your attackers.',steps:[
   'Open with Feddy for ¥1,000. Keep both copies at base and stagger their five-second attacks. The two-second stun works without Void.',
@@ -1646,7 +1646,7 @@ const mgReasons={
  3:'He keeps his one placement. At 50 bonus stacks he deals about 43,491 direct DPS with Meme God. His three hits share one attack. Reserve 20 Misfortune for two /STUN casts or spend it on Enhance for stronger Slash ticks.',
  5:'One Chad can still apply a permanent slow at the entrance. Losing the second placement makes it harder to cover a split path.',
  
- 8:'At U6, La Pasion spreads Slash across his full range. One copy can overlap Slashes. A Slashed death enables Rupture, raising his hits and ticks by 30%.',
+ 8:'At U6, La Pasion spreads Slash across his full range. One copy can overlap Slashes. After a Slashed enemy dies in range, a hit during Grim Scene can apply Rupture for about 6s, raising his hits and ticks by 30%.',
  9:'He still finishes low-health bosses well, but he loses the second placement. His doubled Emperor bonuses do not apply with Meme God equipped.',
  10:'Place him early to stack Devour. At 100 stacks his own damage bonus reaches +100%, and his slow protects the lane. The fixed orbit damage is separate from his basic attacks.',
  12:'True damage and a strong opening put Raga first. His max-upgrade raw DPS leads the roster even before the wave bonus, which reaches +120% after 60 waves.',
@@ -3026,7 +3026,7 @@ function combatPreview({b,u,out,effects,combat:c}){
  if(u.id===16)return panel('Playful Cloud', [['Slash tick',c.tick],['Two ticks per Slash',c.pair],['Est. DPS with Slash',c.meanDps]],'At U3, three attacks triggered 1, 3 and 2 Slashes. This estimate assumes a 30% roll on each of seven hits and two ticks per Slash. The exact odds are unverified.')
  if(u.id===8)return panel('Slash per target',[
   ['One tick',c.tick],['Attack + five ticks',c.total],['DPS with Slash',c.dps],...(out.cap>1?[['DPS at cap with Slash',c.slot]]:[]),['Rupture tick',c.tick*1.3],['Grim Scene SPA',bFmt(c.grim,3)+'s'],['Burst DPS per copy',c.burst]
- ],'Each placement keeps its own Slash. A faster attack can overlap the fifth tick. Burst assumes Grim Scene and Rupture overlap for the full cycle. Uptime varies.')
+ ],'Each placement keeps its own Slash. A faster attack can overlap the fifth tick. Grim Scene lasts 6s from the kill. Rupture lasted about 6s from the hit that applied it. Burst DPS assumes both effects overlap for a full cycle.')
  return panel(u.id===20?'Green Flames':'Burn per target',[
   ['Tick outside aura',c.tick],['Tick inside aura',c.hotTick],['DPS outside aura',c.dps],['DPS inside aura',c.hotDps],...(out.cap>1?[['Inside aura at cap',c.hotDps*out.cap]]:[]),['Attack in aura + ticks',c.hot]
  ],'One copy, all five ticks. Heat Aura doubles only the burn on enemies in Jogu’s range. '+(u.id===20?'Two Dooms can burn the same enemy independently.':'His own aura is already included in the inside values. Explosions are separate.'))
@@ -3318,7 +3318,7 @@ const peakNotes={
   10:'Stack Devour to 100 and bring a marked target within eight studs. Double damage, a personal 35% mark and 6,500 orbit damage per second overlap there. The mark only helps CaseOh.',
   16:'Playful Cloud gives both copies 1.65× damage. Overlapping Slashes added 17.1% on average across three U3 attacks. Inverted Spear trades that multiplier for 1.15× true damage, 20% extra range and Full AoE. Never combine both modes on one copy.',
   27:'After six seconds idle, open on a boss. His double-damage opener stacks with the boss bonus for a 4× true-damage attack split across nine hits with no cooldown. Subsequent attacks lose the idle bonus.',
-  8:'Both copies can overlap Slash on the same enemy. In the Emperor test, Grim Scene cut the attack interval from 5.10s to 4.35s. The fifth Slash tick landed even after the next attack began. Rupture boosted hits and ticks by 30%.',
+  8:'Both copies can overlap Slash on the same enemy. In the Emperor test, Grim Scene cut the attack interval from 5.10s to 4.35s. The fifth Slash tick landed even after the next attack began. Rupture boosted hits and ticks by 30% for about 6s from application.',
   23:'Reach 100% Black Flash chance and surround him with fast JJK attackers. Black Flash boosts the whole attack by 1.5×. Each of Fuga’s six hits gets a delayed follow-up. Allied cooldown resets still depend on chance.',
   18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The extra true damage on attacks six and seven can reach the whole group.',
   20:'Keep the enemy inside Jogu’s Heat Aura for all five ticks. With the listed Ether bonus, each tick would deal 185% of direct damage inside the aura. Both copies can burn the same target independently. Jogu’s own burn is needed to start Immolation.',
@@ -3346,7 +3346,7 @@ const peakNotes={
   47:'Roll 555 with five nearby JJK units for +0.25× buff effectiveness over 15 seconds. It strengthens eligible buffs and requires a specific team.'
  },
  debuff:{
-  8:'Let a Slashed enemy die in range, then attack during the six-second window. Rupture raised Butcher’s direct and Slash damage by 30%. The passive also covers physical allies. Its full duration is unmeasured.',
+  8:'When a Slashed enemy dies in range, Grim Scene gives Butcher 6s to apply Rupture. In a solo test, the pink heart lasted about 6s from the hit, outlasting Grim Scene. Butcher’s hits and Slash gained 30%. The passive also lists physical damage from allies.',
   21:'A failed stun chains through every enemy in range and makes them take 20% more magical damage for four seconds. Time magical bursts during that window.',
   20:'Cover explosive enemies to cancel death blasts and burn leakers to cut base damage to 25%. Allies can earn an extra stack by killing a Mana Fissure target.',
   35:'Target a resistant group with Stinky Cloud to lower both physical and magical resistance. The reduction and duration are unknown, making the exact tier uncertain.',
