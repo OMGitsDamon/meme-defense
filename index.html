@@ -1454,8 +1454,8 @@ const reasons={
   38:'Up to three skeletons inherit 7.5% of her damage each. Sorceress (Hex) summons more, inherits more damage and gains attack bonuses.'
  },
  buff:{
-  6:'Party Time boosts your units anywhere on the map. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. Each stage adds five percentage points to the upgrade discount. Only Hype Squad needs nearby farms. Its extra payout starts at ¥500 and grows by ¥50 every two waves.',
-  29:'Aim both units at the same enemy. With or without Origin on Pop King, Tempo raised Butcher from 2.37K to 3.08K damage and cut SPA from 4.7s to 4.2s. The base cone (19 range) and U1 line (size 10.5, 21 range) both attack every 5.5s before bonuses. U2 slows to 14.5s.',
+  6:'Party Time boosts your units anywhere on the map. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. Each stage adds five percentage points to the upgrade discount. At max, the 15% bonus multiplies with Tempo for +49.5% damage. Only Hype Squad needs nearby farms. Its extra payout starts at ¥500 and grows by ¥50 every two waves.',
+  29:'Aim both units at the same enemy. With or without Origin on Pop King, Tempo raised Butcher from 2.37K to 3.08K damage and cut SPA from 4.7s to 4.2s. With max traitless Dancing Girl, Butcher hit for 3,546 while Tempo was active. The base cone (19 range) and U1 line (size 10.5, 21 range) both attack every 5.5s before bonuses. U2 slows to 14.5s.',
   30:'Other innate physical attackers get 1.25× damage in range, rising to 1.5× for Earth instead. Multiple auras do not stack. Turning an Earth penalty into a buff is situational.',
   23:'Brotherhood grants nearby JJK units 15% damage and 5% lower SPA. Extra copies can cover more allies but cannot double the aura.',
   25:'Enemies inside Heat Aura take double burn damage, including Doom’s Green Flames. Only the enemy needs to be inside. Multiple auras do not stack.',
@@ -1513,7 +1513,7 @@ const strategies={
   'Place Raga early and let c00lkid assist on the same targets. At U9, reserve 20 Misfortune for two /STUN casts. Spend extra on Enhance for stronger Slash ticks.',
   'Cast /STUN when a group enters range and recast about 8s later. Save Gowjo’s Domain for enemies outside that area or gaps between stuns. Ten Black Flash charges unlock Hollow Nuke.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
-  'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies gain Tempo when they hit enemies he recently attacked. The passive lists a 10s duration.',
+  'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies gain Tempo when they hit enemies he recently attacked. Tempo lasts about 10s. With max traitless Dancing Girl, the two buffs give +49.5% damage and −10% SPA while both are active.',
   'Ultra Knight reaches 25 range at U1 and 22 at max. Fit the physical attackers inside his aura and JJK units inside Itaduro’s. Extra copies of either aura do not stack.',
   'Put Dancing Girl near farms for Hype Squad. With Origin at max, Party Time gives your units about +22.5% damage and 30% off upgrades anywhere on the map. Ultra Knight reverses Earth penalties for everyone.']},
  debuff:{title:'Resistance break',best:0,core:[32,8,21,35],flex:20,intro:'Give physical and magical teammates separate attack windows. Honeybun Bandit helps both against resistant enemies.',steps:[
@@ -1786,7 +1786,7 @@ function mgPage(){
 }
 function mgHelp(){
  return `<div class="explain"><p>These rankings cover the ${mgUnits.length} units with direct attack damage. Each has Meme God and one placement. Ranks reflect what each unit contributes to a six-slot team.</p>
- <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Tests checked Misfortune, Slash, stuns, Aura, Green Flames, Party Time and Emperor.</p>
+ <h3>Reading the ranks</h3><p>S is highest. Units toward the left of a tier are stronger picks for the selected wave count. Estimates use the normal forms shown in the guide, including the listed evolutions. These are strategic estimates for normal conditions. Tests checked Misfortune, Slash, stuns, Aura, Green Flames, Tempo, Party Time and Emperor.</p>
  <h3>Direct damage</h3><p>+300% damage gives 4× damage per attack. Multiply SPA by 0.95 and range by 1.05. Raw DPS is the boosted attack damage divided by the new SPA. Hits share that damage. Animation length adds no extra cooldown. Values use the wiki’s rounded stats and exclude additional targets, buffs, abilities, burns and other passive damage.</p>
  <h3>One placement per unit</h3><p>Slot gain compares a single boosted unit against all its usual copies at the same upgrade. Buying one copy also costs less than buying two or three. A non-stacking aura keeps its strength, but protecting separate lanes gets harder.</p>
  <h3>Why a lower DPS can rank higher</h3><p>Raga’s wave bonus and true damage put him ahead of c00lkid overall. Buffs, crowd control and cost also affect placement. The Raw DPS view sorts only by direct damage at the last upgrade.</p>
@@ -2037,7 +2037,7 @@ function showDialog(key){
  let html=''
  if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit, attack, passive, command or trait" aria-label="Unit, attack, passive, command or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
  if(key==='filters')html=[['Rarity','rare',rarity,rarityList],['Damage type','damage',damage,['Physical','Magical','True']]].map(([label,id,val,opts])=>`<div class="field"><strong>${label}</strong>${select(id,label,Object.fromEntries(['',...opts].map(v=>[v,v||'All'])),val)}</div>`).join('')+`<label class="savedOnly"><input id="onlySaved" type="checkbox" ${onlySaved?'checked':''}>Saved units only</label><div class="flexBetween"><button class="link" data-reset>Reset</button><button class="action" data-apply>Apply filters</button></div>`
- if(key==='help')html=`<div class="explain"><p>The guide uses 28 playable units, 84 passives and attack patterns from 98 screenshots. The Dec 25 update checked every upgrade against the in-game wiki. Sandbox tests checked Misfortune, Aura, overlapping damage, Heat Aura, Emperor and Party Time. Doom’s Ether test also matched in Story. Tiers estimate overall usefulness across waves without simulating maps or enemy counts.</p>
+ if(key==='help')html=`<div class="explain"><p>The guide uses 28 playable units, 84 passives and attack patterns from 98 screenshots. The Dec 25 update checked every upgrade against the in-game wiki. Sandbox tests checked Misfortune, Aura, overlapping damage, Heat Aura, Emperor, Tempo and Party Time. Doom’s Ether test also matched in Story. Tiers estimate overall usefulness across waves without simulating maps or enemy counts.</p>
  <h3>Read the board</h3><p>S is highest and D is lowest. The leftmost units are our first picks within each row. Open a unit for the passive effects behind its grade in that role.</p>
  <h3>Wave length</h3><p>Short runs reward early damage and boss finishers. A 20-wave run gives more time for team effects and stacks. Infinite favors sustained damage, scaling and control. All waves balances these modes. We assume ¥1,000 to start and enough later income to finish upgrades.</p>
  <h3>Damage and support</h3><p>Compare a team slot at normal placement limits, without traits. We use each upgrade’s AoE shape and size without assuming a fixed enemy count. Full covers the unit’s range. Hit count splits the attack’s damage across its hits. Effects that specify each hit use that split. Attack counters advance once per attack. We weigh passive triggers, uptime, damage type and setup. Extra hits, chains and map-wide abilities matter separately. For one copy against one target, raw DPS is damage per attack divided by SPA. Animation length stays separate. The damage filter includes unlocked modes.</p>
@@ -2078,7 +2078,7 @@ function partyPrices(){
    `<tr><td>${label}</td>${cell(partyTime(i))}${cell(partyTime(i,'Origin'))}</tr>`).join('')
  return `<h3>Party Time discounts</h3><div class="aura"><table aria-label="Butcher’s first upgrade by Dancing Girl stage">
  <thead><tr><th>Stage</th><th>No trait</th><th>Origin</th></tr></thead><tbody>${rows}</tbody></table>
- <small>Butcher’s first upgrade normally costs ¥2,250. These are the prices shown at each Dancing Girl stage. We also verified both max discounts against the yen spent.</small></div>`
+ <small>Butcher’s first upgrade normally costs ¥2,250. These are the prices shown at each Dancing Girl stage. We also verified both max discounts against the yen spent. With max traitless Dancing Girl, Tempo raised Butcher from 2.73K to 3.55K and cut SPA from 4.7s to 4.2s. The upgrade price stayed at ¥1,800.</small></div>`
 }
 function standardReason(u,view){
  const current=page==='teams'&&modes.includes(strategy)?({29:'buff',23:'buff',3:'cc'})[u.id]:page==='teams'?strategy:page==='tiers'?role:''
@@ -2739,14 +2739,17 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
- if(u.id===29)return panel('Tempo · Shared targets',[['Ally damage','+30%'],['Ally SPA','−10%'],['Duration','≈ 10s']],'Allies gain Tempo by hitting enemies Pop King recently attacked. At base, Origin gave the same damage and SPA as no trait. Tempo faded about 10s after Butcher’s last hit with Origin on Pop King. These ally bonuses are separate from Pop King’s own DPS.')
+ if(u.id===29)return panel('Tempo · Shared targets',[['Ally damage','+30%'],['Ally SPA','−10%'],['Duration','≈ 10s'],['With max traitless Dancing Girl','+49.5% DMG']],'Allies gain Tempo by hitting enemies Pop King recently attacked. At base, Origin gave the same damage and SPA as no trait. Tempo faded about 10s after Butcher’s last hit with Origin on Pop King. Party Time and Tempo multiply on the ally. Pop King’s own DPS excludes these bonuses.')
  if(u.id===6){
    const origin=b.trait==='Origin',max=b.step===3
    const party=partyTime(b.step,b.trait)
+   const combo=(1+party.damage/100)*1.30
+   const tested=max&&!b.trait
+   const comboNote=tested?' With Tempo, Butcher hit for 3,546 and kept the same upgrade price.':' The combined damage estimate assumes the same multiplication we measured with max traitless Dancing Girl.'
    const note=max
      ?'Butcher’s first two upgrades cost '+(origin?'¥3,675 with Origin. Both prices on the button matched the yen spent.':'¥4,200 without Origin.')+' Full price was ¥5,250.'
      :'Butcher’s first upgrade normally costs ¥2,250. At this stage we checked the button price only.'
-   return panel(origin?'Party Time · Origin':'Party Time', [['Team damage','≈ +'+bFmt(party.damage)+'%'],[max?'Upgrade savings':'Displayed discount',bFmt(party.discount)+'%'],['Butcher U1 price',bMoney(party.butcherPrice)]],note+(effects.buff&&!origin?' This preview uses base rates. Only Origin was tested for buff scaling.':''))
+   return panel(origin?'Party Time · Origin':'Party Time', [['Team damage','≈ +'+bFmt(party.damage)+'%'],[max?'Upgrade savings':'Displayed discount',bFmt(party.discount)+'%'],['Butcher U1 price',bMoney(party.butcherPrice)],[tested?'Damage with Tempo':'Est. damage with Tempo','+'+bFmt((combo-1)*100)+'%']],note+comboNote+(effects.buff&&!origin?' This preview uses base rates. Only Origin was tested for buff scaling.':''))
  }
  if(u.id===9&&b.trait==='Emperor')return panel('Superiority Complex',[['Damage multiplier',b.condition<4?'10×':'4×'],['SPA multiplier',bFmt(bPercent(effects.spa),3)+'×']],(b.condition<4?'Keep at most three other units in range.':'Move allies out until at most three remain to restore the bonus.')+' '+(out.range<35?'Range is below 35, so the extra SPA reduction applies.':'Range of 35 or more is a projection.'))
  if(!c)return ''
@@ -3130,7 +3133,7 @@ function peakHelp(){
  <h3>What counts</h3><p>Start from the max upgrade and the placement limit after the chosen trait. Allow full stacks, favorable stages, compatible allies and well-timed abilities. Each weapon, form or random outcome gets its own window. Peak ignores price and setup time.</p>
  <h3>What the numbers mean</h3><p>Peak considers Ether with its listed DoT bonus. Where it would lead, the unit panel compares that projection with today’s recommended build. Builds use the strongest grade 67 rolls for available stats and a recommended trait for this role. The example curse trades a 2% penalty for a 12% benefit. Its actual limits are unconfirmed. Adjust the roll in Builder. Farms skip curses and stat rolls.</p>
  <p>Tables and comparisons show build stats before unit passives, damage over time and teammate effects. The tiers account for those effects separately, so a bigger DPS number can still rank lower.</p>
- <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. Repeated Enhance uses also increased c00lkid’s Slash damage in play. No final cap is confirmed, so these ranks do not assume unlimited scaling. Tests checked Aura, Misfortune, Emperor, Slash, burn damage and Party Time. They did not measure long-run team performance.</p></div>`
+ <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. Repeated Enhance uses also increased c00lkid’s Slash damage in play. No final cap is confirmed, so these ranks do not assume unlimited scaling. Tests checked Aura, Misfortune, Emperor, Slash, burn damage, Tempo and Party Time. They did not measure long-run team performance.</p></div>`
 }
 function peakPair(u){
  const c=peakBuild(u).curse
