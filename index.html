@@ -1544,7 +1544,7 @@ const reasons={
   12:'Raga starts at 2,600 true DPS. Save up at upgrade 5 to buy through the DPS dip at 6 and 7. Each wave adds 2% damage up to 120% after 60 waves. Repeat status effects can build permanent attack bonuses. Modified kills can cut the current cooldown.',
   14:'Speed has Full AoE at base, U1 and U3–4. U5 switches to a five-hit line. Each kill adds 35 Aura. Without decay, eight kills start subscriber growth and 29 fill the initial cap. Aura boosts damage and attack speed only. After seven idle seconds he loses 15 Aura/s.',
   16:'Playful Cloud splits 1.65× damage across seven hits. Three U3 attacks triggered one, three and two Slashes. Each adds two ticks at 30% of a hit. The katana executes low-health non-bosses in a line. Switch to Inverted Spear for true damage across his full range. Each copy uses one weapon at a time.',
-  18:'Scream of fate hits the entire area seven times from U6. This is one attack toward his sixth and seventh attack bonuses. Nearby allies doing the 67 idle improve his damage and SPA.',
+  18:'Scream of fate hits the entire area seven times from U6. Those hits count as one attack. At base, stacks appeared after attacks 6 and 7, followed by extra true damage on attacks 7 and 8. Nearby allies doing the 67 idle improve his damage and SPA.',
   20:'U4 deals 968 raw DPS per copy at 24 range. U5 trades that for 799 DPS, 27 range and a larger circle. Both copies can burn the same enemy. Five ticks bring each attack to 3.5× damage, or 6× inside Heat Aura.',
   21:'Airstrike reaches the entire area at max upgrade. A failed stun chains for 25% damage. Successful stuns build Charge, and the triple-damage attack spends all ten stacks.',
   22:'Both placements can send enemies back through allied attacks. There is no extra direct hit from Displacement, and the Void link boosts three other units.',
@@ -2264,7 +2264,7 @@ function damageExample(u,s,b){
   <small>${b?'Peak build':'No traits or rolls'} · Sandbox stats fit +1% of base damage per 10 Aura. SPA falls to half by 1,000. Range stays fixed. Rage doubles damage for 15s. Figures above 1,000 are projections. Reaching a cap of 2,000 takes 20 resets.</small></div>`
  }
  case 16:return line(slot*1.65*1.18,'estimated DPS with two Playful Cloud copies. This assumes a 30% roll per hit and both ticks landing (+18%). The three-attack sample averaged +17.1%.')
- case 18:return line(part*.67,'extra true damage per qualifying hit, assuming an even seven-way split, before idle and counter bonuses.')
+ case 18:return line(kidAttack(damage,1).bonus,'estimated extra true damage on attack 7 with one stack and no nearby allies. At base, attacks 7 and 8 each showed one bonus worth 67% of the full attack. This projects the same effect at max upgrade.')
  case 20:return line(effect.hotDps,'DPS per copy with all five Green Flames ticks inside Heat Aura, up from '+num(effect.dps)+' outside. The aura doubles ticks only.')
  case 23:return line(part*.33,'extra magical damage one second after one of the six hits, before Brotherhood.')
  case 25:return line(effect.hotDps,'DPS per copy with five '+(b?.trait==='Ether'?74:40)+'% ticks inside Heat Aura. Includes the aura once and excludes explosions.')
@@ -2403,7 +2403,7 @@ const cursePicks={
  12:['spa','range','Raga gains damage every wave. Faster attacks let him land more of those boosted hits before enemies leave his range.'],
  14:['damage','range','More damage helps Speed finish packs with Full AoE at U3–4. Keep enough range for his line attack from U5. Aura already lowers SPA and never restores lost range.'],
  16:['spa','range','Faster attacks add more chances for overlapping Slash ticks and kill income. Check Playful Cloud first because it has the shortest reach.'],
- 18:['spa','range','Lower SPA brings his sixth and seventh attacks sooner for stacks and extra true damage. Scream of fate’s seven hits count as one attack.'],
+ 18:['spa','range','Lower SPA builds his counter faster. At base, attacks 6 and 7 added stacks and the next attack after each gained true damage. Scream of fate’s seven hits count as one attack.'],
  20:['spa','range','Both copies can burn one enemy. Lower SPA helps them reapply Green Flames. U4 attacks every 6.8s and U5 every 9s. Keep the spot where explosive enemies die inside his protection.'],
  21:['spa','damage','More attacks mean more stun attempts and more chances to apply Shock. Keep enough range for the lightning to chain.'],
  22:['range','damage','Extra reach helps keep the Void group linked and catches targets again after a 15-stud teleport.'],
@@ -2687,6 +2687,13 @@ function traitEffects(b,preRange){
  }
 }
 // Per target. Keep delayed damage and temporary windows separate from direct DPS.
+// Base placement showed a single white number alongside the next attack's first hit.
+// Keep this conditional damage separate from raw DPS and per-hit damage.
+function kidAttack(damage,stacks){
+ const direct=damage*(1+.067*stacks)
+ const bonus=direct*.67
+ return {direct,bonus,total:direct+bonus}
+}
 function combatDetail(id,form,s,dotBonus=0){
  // Theoretical Ether applies once to each delayed tick, after the direct attack bonus.
  const dot=bPercent(dotBonus)
@@ -3057,6 +3064,15 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
+ if(u.id===18){
+   const first=kidAttack(out.damage,1),second=kidAttack(out.damage,2)
+   return panel('67 Kid · True damage estimate',[
+     ['Attack 7 · One stack','+'+bFmt(first.bonus)],
+     ['Attack 7 · Total',first.total],
+     ['Attack 8 · Two stacks','+'+bFmt(second.bonus)],
+     ['Attack 8 · Total',second.total]
+   ],'At base, the counter rose after attacks 6 and 7. Attacks 7 and 8 each showed one bonus worth 67% of the full attack. '+(b.step?'This projects the same timing and damage split at U'+b.step+'. ':'')+'Totals include direct and true damage on one target. They exclude nearby allies and Shatter.')
+ }
  if(u.id===29){
    const tempo=panel('Tempo · Shared targets',[['Ally damage','+30%'],['Ally SPA','−10%'],['Duration','≈ 10s'],['With max traitless Dancing Girl','+49.5% DMG']],'Allies gain Tempo by hitting enemies Pop King recently attacked. In the U5 Sandbox test, the boost stayed the same and lasted about 10s after the last hit. We saw three gaps of about 2.5–3s on one Balloon. Party Time and Tempo multiply on the ally.')
    if(b.step!==5)return tempo
@@ -3391,7 +3407,7 @@ const peakNotes={
   27:'After six seconds idle, open on a boss. His double-damage opener stacks with the boss bonus for a 4× true-damage attack split across nine hits with no cooldown. Subsequent attacks lose the idle bonus.',
   8:'Both copies can overlap Slash on the same enemy. In the Emperor test, Grim Scene cut the attack interval from 5.10s to 4.35s. The fifth Slash tick landed even after the next attack began. Rupture boosted hits and ticks by 30% for about 6s from application.',
   23:'Reach 100% Black Flash chance and surround him with fast JJK attackers. Black Flash boosts the whole attack by 1.5×. Each of Fuga’s six hits gets a delayed follow-up. Allied cooldown resets still depend on chance.',
-  18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The extra true damage on attacks six and seven can reach the whole group.',
+  18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The true damage estimate uses the full attack value observed against one target at base.',
   20:'Keep the enemy inside Jogu’s Heat Aura for all five ticks. With the listed Ether bonus, each tick would deal 185% of direct damage inside the aura. Both copies can burn the same target independently. Jogu’s own burn is needed to start Immolation.',
   30:'Break shields for 1.1× damage and use both copies. His Earth buff creates a bigger advantage for a full physical team than his personal shield-break bonus does.',
   32:'With five skeletons, Sorceress gains +30% damage and −12.5% SPA. Each summon inherits 15% damage. The summons help, but their individual hits are small.',
