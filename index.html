@@ -1553,7 +1553,7 @@ const reasons={
   27:'After 6s with no enemies in range, Lazybones wakes with a 2.4× true-damage attack and follows immediately with 1.2× damage. Both include True Soul. At base, each wake-up hit showed 3,989 against a normal Balloon, compared with 1,662 plus 332 on a regular hit.',
   29:'The base cone and U1 line both attack every 5.5s. Max upgrade unlocks album sales. Each of the first two added 10% of original damage and 3% of original range. At max, the base interval is 16.5s. At 15.4s SPA in the Sandbox, Tempo dropped three times against one Balloon.',
   30:'Two attackers deal an extra two shield damage per attack and hit broken shields 10% harder. Knight’s Dignity buffs other units, so it adds no personal multiplier here.',
-  32:'She opens for ¥1,000 and reaches Full AoE at upgrade 5 for ¥12,800 total. Five skeletons give her 30% more damage and 12.5% lower SPA. Each also inherits 15% of her damage.',
+  32:'She opens for ¥1,000 and reaches Full AoE at upgrade 5 for ¥12,800 total. Five skeletons give her 30% more damage and 12.5% lower SPA. Each hits for 15% of her current damage. Upgrade her to strengthen skeletons already on the field.',
   33:'A missed stun chains for 5% across the pack. There is no charged triple-damage attack or upgraded chain, leaving most of his value in control.',
   34:'A base copy can keep enemies in range with regular stuns. Even the conditional Void push adds no direct damage.',
   35:'Stinky Cloud lowers Physical and Magical resistance. Against a Stone Balloon, Bandit’s first hit dealt 70 and the next dealt 81. Four attacks dealt no visible damage to Darkrock.',
@@ -2618,6 +2618,7 @@ function buildFromParams(id,params=new URLSearchParams()){
    b.aura=bNum(get('aura'),0,2000)
    b.rage=get('rage')==='1'
  }
+ if(u.id===32)b.skeletons=bNum(get('skeletons'),0,5)
  if(u.id===29){
    b.albums=b.step===5?bNum(get('albums'),0,albumLimit):0
    b.kills=b.step===5?bNum(get('kills'),0,500):0
@@ -2641,6 +2642,7 @@ function buildHash(b){
  if(b.step!==byId(b.id).rows.length-1)p.set('up',b.step)
  if(b.form)p.set('form',b.form)
  if(b.stacks)p.set('stacks',b.stacks)
+ if(b.id===32&&b.skeletons)p.set('skeletons',b.skeletons)
  if(b.id===3&&b.enhance&&b.step===byId(3).rows.length-1)p.set('enhance',b.enhance)
  if(b.aura)p.set('aura',b.aura)
  if(b.rage)p.set('rage',1)
@@ -2761,6 +2763,13 @@ function computeBuild(b){
  if(mode){out.damage*=mode[0];out.spa*=mode[1];out.range*=mode[2]}
  if(album){out.damage*=album.damage;out.range*=album.range}
  if(u.id===3)out.damage*=misfortuneFactor(b.stacks||0)
+ if(u.id===32){
+   const count=bClamp(b.skeletons||0,0,5)
+   out.damage*=bPercent(6*count)
+   out.spa*=bPercent(-2.5*count)
+   // Reanimation uses the full attack even when Triple Blast splits it into five hits.
+   out.skeletonHit=out.damage*.15
+ }
  if(u.id===14){
    const factors=auraFactors(b.aura||0,b.rage)
    out.damage*=factors.damage
@@ -2889,6 +2898,7 @@ function bFind(field){
 }
 let build=null,pinnedBuild=null
 function bPassiveLabel(b){
+ if(b.id===32)return b.skeletons===1?'1 skeleton':b.skeletons+' skeletons'
  if(b.id===29&&b.step===5&&(b.albums||b.kills))return bFmt(b.albums)+' sold · '+bFmt(b.kills)+' stored kills'
  if(b.id===3&&b.stacks)return '+'+b.stacks+'% Misfortune damage'
  if(b.id===14&&(b.aura||b.rage))return bFmt(b.aura)+' Aura'+(b.rage?' · Rage':'')
@@ -2900,17 +2910,18 @@ function bPassiveFields(b){
   <label class="traitCondition">Albums sold ${bField('albums','Albums sold',b.albums,0,albumLimit)}</label>
   <label class="traitCondition">Kills since sale ${bField('kills','Kills since last sale',b.kills,0,500)}</label>
   <p class="bDescription" id="albumNote"></p></div>`
- if(![3,14].includes(b.id))return ''
+ if(![3,14,32].includes(b.id))return ''
  const speed=b.id===14
- const title=speed?'Aura':'Misfortune bonus',amount=speed?b.aura:b.stacks,max=speed?2000:50
+ const [title,amount,max]=speed?['Aura',b.aura,2000]:b.id===32?['Active skeletons',b.skeletons,5]:['Misfortune bonus',b.stacks,50]
  return `<div class="stackBonus">
   <div class="bHeading"><label for="stackSlide">${title}</label>
-  ${speed?`<label class="rageChoice"><input type="checkbox" data-field="rage" ${b.rage?'checked':''}>Rage · 15s</label>`:'<small>+50% max</small>'}</div>
+  ${speed?`<label class="rageChoice"><input type="checkbox" data-field="rage" ${b.rage?'checked':''}>Rage · 15s</label>`:b.id===32?'<small>5 max</small>':'<small>+50% max</small>'}</div>
   <div class="bLevel"><input type="range" id="stackSlide" data-field="stackSlide" min="0" max="${max}" value="${amount}">
   ${bField('stackValue',title,amount,0,max)}</div><p id="stackNote" class="bDescription"></p>
  </div>`
 }
 function bStackNote(b){
+ if(b.id===32)return `Undead Synergy · +${6*b.skeletons}% damage · ${b.skeletons?'−':''}${2.5*b.skeletons}% SPA`
  if(b.id===3)return `+${b.stacks}% damage. Count the first 50 kills and assists. Spending Misfortune keeps the earned bonus intact.`
  const f=auraFactors(b.aura,b.rage),goals=Math.ceil((b.aura-1000)/50)
  const note=goals>0?`Estimate beyond the first cap. This much Aura needs at least ${goals} subscriber ${goals===1?'reset':'resets'}.`:'The cap starts at 1,000 and rises by 50 each reset. Range stays fixed.'
@@ -3070,6 +3081,10 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
+ if(u.id===32)return panel('Reanimation',[
+   ['Active skeletons',b.skeletons+' / 5'],
+   [b.skeletons?'Damage per skeleton hit':'First summon · hit',b.skeletons?out.skeletonHit:out.skeletonHit*1.06]
+ ],(b.skeletons?'':'The first summon preview includes its 6% damage buff. ')+'Each skeleton hits for 15% of her current damage per attack. Existing summons scale with upgrades. Direct DPS excludes skeleton attacks.')
  if(u.id===35)return panel('Stinky Cloud · Base test',[
    ['Stone · damage per hit','70 → 81'],
    ['Stone · full volley','≈ 2,040'],
@@ -3340,6 +3355,7 @@ function bHandleInput(el,final){
  }else if(field==='stackSlide'||field==='stackValue'){
    if(build.id===14)build.aura=n
    if(build.id===3)build.stacks=n
+   if(build.id===32)build.skeletons=n
    bInput(field==='stackSlide'?'stackValue':'stackSlide').value=n
  }else if((field==='albums'||field==='kills')&&build.id===29&&build.step===5)build[field]=n
  else if(field==='enhance'&&build.id===3)build.enhance=n
@@ -3442,7 +3458,7 @@ const peakNotes={
   18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The true damage estimate uses the full attack value observed against one target at base.',
   20:'Keep the enemy inside Jogu’s Heat Aura for all five ticks. With the listed Ether bonus, each tick would deal 185% of direct damage inside the aura. Both copies can burn the same target independently. Jogu’s own burn is needed to start Immolation.',
   30:'Break shields for 1.1× damage and use both copies. His Earth buff creates a bigger advantage for a full physical team than his personal shield-break bonus does.',
-  32:'With five skeletons, Sorceress gains +30% damage and −12.5% SPA. Each summon inherits 15% damage. The summons help, but their individual hits are small.',
+  32:'Five skeletons give Sorceress +30% damage and −12.5% SPA. Each inherits 15% of her full attack damage, including Undead Synergy. In one run, skeleton hits rose from 782 at base to 961 at U1, 1,488 at U2 and 1,695 at U3.',
   5:'Place both copies along the same lane to land heavy hits on slowed enemies. The permanent 15% slow buys time without increasing his damage per attack.',
   21:'Build ten stun stacks and spend them on a triple-damage area attack. Missed stuns chain through crowds, but each burst spends the stacks and resets the buildup.',
   22:'Use both copies to hit displaced enemies again. The Void transformation boosts his linked friends, leaving his own damage dependent on basic hits.',
