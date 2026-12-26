@@ -1556,7 +1556,7 @@ const reasons={
   32:'She opens for ¥1,000 and reaches Full AoE at upgrade 5 for ¥12,800 total. Five skeletons give her 30% more damage and 12.5% lower SPA. Each also inherits 15% of her damage.',
   33:'A missed stun chains for 5% across the pack. There is no charged triple-damage attack or upgraded chain, leaving most of his value in control.',
   34:'A base copy can keep enemies in range with regular stuns. Even the conditional Void push adds no direct damage.',
-  35:'Stinky Cloud lowers two resistance types. The size of the reduction is unknown and her own damage is low.',
+  35:'Stinky Cloud targets Physical and Magical resistance. Four base attacks showed no visible damage against a Darkrock Balloon, even with Stinky active.',
   36:'Goat Sniper rewards distance, but the multiplier is unknown. Even three copies have low combined direct damage.',
   37:'CEO Voting gives 5% per nearby unit without naming the affected stat. His three copies get no assumed damage multiplier.',
   38:'Up to three skeletons inherit 7.5% of her damage each. Sorceress (Hex) summons more, inherits more damage and gains attack bonuses.'
@@ -1576,7 +1576,7 @@ const reasons={
   21:'A non-stun chain applies Shock for four seconds, raising magical damage taken by 20%. Stuns and Shock come from different outcomes.',
   20:'Green Flames cut damage to the base by 75%. Mana Fissure needs magical damage, a 15% trigger and a listed killer for an extra stack. Speed gains no Aura from it.',
   32:'Hex raises physical damage taken by 10% for four seconds. Upgrade 1 cycles fastest, while upgrade 5 spreads the effect across the full area. It still takes five attacks.',
-  35:'Stinky Cloud helps physical and magical allies against resistance. Neither the amount nor the duration is given, so its benefit is uncertain.'
+  35:'Stinky appeared for about 10s twice, with a 5s gap at 7.5s SPA. Darkrock still showed −100% Physical and unchanged HP. The reduction against partial resistance is unknown.'
  },
  cc:{
   1:'Domain freezes enemies and holds spawns for 6.65s across the map. Plan for a 5.35s windup and 180s cooldown. Other attackers must cover the freeze.',
@@ -1624,10 +1624,10 @@ const strategies={
   'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies gain Tempo when they hit enemies he recently attacked. Tempo lasts about 10s. With max traitless Dancing Girl, the two buffs give +49.5% damage and −10% SPA while both are active.',
   'Ultra Knight reaches 25 range at U1 and 22 at max. Use Bullseye for wider coverage and put Origin on Dancing Girl. Keep Earth attackers like Chad in Ultra Knight’s range for +50% damage and JJK units in Itaduro’s range. Extra copies of either aura do not stack. With Ultra Knight and max Origin Dancing Girl, Butcher’s damage rose from 2.37K to 3.63K.',
   'Place Dancing Girl so both farms fit in her range. On waves 1–2, Hype Squad added ¥750 per payout with Origin or ¥500 without it. With Origin at max, Party Time gives your units about +22.5% damage and 30% off upgrades anywhere on the map. Ultra Knight reverses Earth penalties for everyone.']},
- debuff:{title:'Resistance break',best:0,core:[32,8,21,35],flex:20,intro:'Give physical and magical teammates separate attack windows. Honeybun Bandit helps both against resistant enemies.',steps:[
+ debuff:{title:'Resistance break',best:0,core:[32,8,21,35],flex:20,intro:'Give physical and magical teammates separate attack windows. Keep a magical attacker ready for Darkrock.',steps:[
   'Open with Sorceress (Hex) for ¥1,000. Upgrade 1 is her fastest attack interval. Every fifth attack creates four seconds of physical vulnerability.',
   'At U6, Butcher spreads Slash across his full range. Let a Slashed enemy die in range, then time physical attacks for the pink broken heart. Rupture boosts physical damage by 30% for about 6s from the hit that applies it.',
-  'Time magical hits after Overcharged Zapper’s non-stun chain. Shock lasts four seconds. Honeybun’s resistance reduction has no listed percentage.']},
+  'Time magical hits after Overcharged Zapper’s non-stun chain. Shock lasts four seconds. Stinky appeared for about 10s but did not visibly break Darkrock’s Physical immunity.']},
  cc:{title:'Lane lockdown',best:0,core:[34,21,3,1],flex:22,intro:'Feddy and Zapper cover the opening. Once c00lkid reaches U9, use consecutive stuns to keep dangerous enemies in range of your attackers.',steps:[
   'Open with Feddy for ¥1,000. Keep both copies at base and stagger their five-second attacks. The two-second stun works without Void.',
   'Place c00lkid where he can earn assists. Save 20 Misfortune. Cast /STUN when the enemy enters range and recast about 8s after it stops moving. This held a boss for 18s. Recasts also catch new enemies in range.',
@@ -2415,7 +2415,7 @@ const cursePicks={
  32:['spa','damage','Hex triggers every fifth attack. Lower SPA applies it sooner. Keep the full range to catch more kills for skeleton spawns.'],
  33:['spa','damage','Each cast gets a fresh stun chance. Keep the full chain range so a missed stun can still hit the pack.'],
  34:['range','damage','At base, Feddy already attacks every five seconds, matching the stun cooldown. Extra reach keeps targets available for the next stun.'],
- 35:['spa','damage','Faster attacks spread Stinky Cloud to new enemies sooner. Your physical and magical carries benefit from the resistance drop.'],
+ 35:['spa','damage','Faster attacks help Bandit reach new targets sooner. In the Darkrock test, hitting the same target again did not visibly extend Stinky.'],
  36:['range','spa','Goat Sniper rewards distance. Extra reach lets Superstar stand farther back while still covering the lane.'],
  37:['spa','range','Shorten the gap between shots. Cluster allies inside the smaller radius so Voting still counts them.'],
  38:['damage','range','Skeletons inherit a share of Sorceress’s damage. Bigger hits help them too, while the summon timer stays tied to waves.']
@@ -3070,6 +3070,11 @@ function bTone(key,value,ref){
 function combatPreview({b,u,out,effects,combat:c}){
  const row=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>'
  const panel=(title,rows,note)=>'<div class="bOther combatPreview"><strong>'+title+(effects.dot&&c?' · Ether projection':'')+'</strong>'+rows.map(([k,v])=>row(k,typeof v==='number'?bFmt(v):v)).join('')+'<p class="bDescription">'+note+'</p></div>'
+ if(u.id===35)return panel('Stinky Cloud · Base test',[
+   ['Status icon visible','≈ 10s'],
+   ['Gap at 7.5s SPA','≈ 5s'],
+   ['Resistance reduction','Unknown']
+ ],'Against a Darkrock Balloon, the icon appeared twice across four attacks. The next attack did not visibly extend either window. The Balloon stayed at 98.2K HP with −100% Physical displayed. These timings are from the test at base placement. No damage bonus is included.')
  if(u.id===27){
    const a=lazybonesDamage(out.damage,out.spa)
    return panel('Lazybones · True Soul',[
@@ -3445,7 +3450,7 @@ const peakNotes={
   36:'Aim across the longest possible lane for Goat Sniper. Its distance multiplier is unspecified, and the starting hit is small even at max upgrade.',
   33:'Miss a stun in a dense group to chain through every enemy in range. Each extra hit deals only 5% damage.',
   34:'Use the Void link to keep enemies in reach for extra attacks. The push and stun add control, with little personal burst.',
-  35:'Catch resistant targets in Stinky Cloud. The resistance drop helps allies too, but her own hits are small and the reduction is unspecified.'
+  35:'Stinky Cloud targets both resistance types. Bandit’s direct hits are small, and the Darkrock test showed no visible damage while Stinky was active.'
  },
  buff:{
   30:'Use Bullseye to reach more allies. In range, Chad received 1.5× damage and Butcher received 1.25×. With Origin on max Dancing Girl, Butcher gained 53.1% from both supports. A stage with an Earth penalty turns it into a double-strength bonus for everyone.',
@@ -3461,7 +3466,7 @@ const peakNotes={
   8:'When a Slashed enemy dies in range, Grim Scene gives Butcher 6s to apply Rupture. In a solo test, the pink heart lasted about 6s from the hit, outlasting Grim Scene. Butcher’s hits and Slash gained 30%. The passive also lists physical damage from allies.',
   21:'A failed stun chains through every enemy in range and makes them take 20% more magical damage for four seconds. Time magical bursts during that window.',
   20:'Cover explosive enemies to cancel death blasts and burn leakers to cut base damage to 25%. Allies can earn an extra stack by killing a Mana Fissure target.',
-  35:'Target a resistant group with Stinky Cloud to lower both physical and magical resistance. The reduction and duration are unknown, making the exact tier uncertain.',
+  35:'Stinky’s icon lasted about 10s on a Darkrock Balloon. Repeated hits did not visibly refresh it. The reduction against partially resistant enemies remains unknown.',
   32:'With five skeletons speeding her up, every fifth attack applies Hex for four seconds. Its 10% physical vulnerability is smaller than Rupture.'
  },
  cc:{
