@@ -991,6 +991,8 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
  .peakLoad .cursePair{margin-left:0}
 }
 
+.partyPrice{display:inline-block;margin-left:8px;font-weight:700}
+@media(max-width:520px){.partyPrice{display:block;margin:2px 0 0}}
 </style>
 <style>.passiveCount{display:inline-block;vertical-align:2px;min-width:24px;margin-left:4px;padding:1px 7px;border-radius:7px;background:#b19aff1c;color:#c6b5ff;font-size:.8rem;font-weight:700;text-align:center}
 .passiveList{display:grid;gap:9px;margin:10px 0 0;overflow-wrap:anywhere}
@@ -1452,7 +1454,7 @@ const reasons={
   38:'Up to three skeletons inherit 7.5% of her damage each. Sorceress (Hex) summons more, inherits more damage and gains attack bonuses.'
  },
  buff:{
-  6:'Party Time boosts your units anywhere on the map. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. The max upgrade saves 20% on allied upgrades. Only Hype Squad needs nearby farms. Its extra payout starts at ¥500 and grows by ¥50 every two waves.',
+  6:'Party Time boosts your units anywhere on the map. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. Each stage adds five percentage points to the upgrade discount. Only Hype Squad needs nearby farms. Its extra payout starts at ¥500 and grows by ¥50 every two waves.',
   29:'The base cone has 19 range. U1 trades it for a size 10.5 line with 21 range. Both attack every 5.5s. Allies hitting his recent targets get +30% damage and −10% SPA for 10s. U2 slows him to 14.5s.',
   30:'Other innate physical attackers get 1.25× damage in range, rising to 1.5× for Earth instead. Multiple auras do not stack. Turning an Earth penalty into a buff is situational.',
   23:'Brotherhood grants nearby JJK units 15% damage and 5% lower SPA. Extra copies can cover more allies but cannot double the aura.',
@@ -2070,6 +2072,14 @@ function bookmark(){
  el.title=el.getAttribute('aria-label')
  el.innerHTML=icon('book',21)
 }
+function partyPrices(){
+ const cell=p=>`<td>${p.discount}%<span class="partyPrice">${yen(p.butcherPrice)}</span></td>`
+ const rows=['Base','U1','U2','Max'].map((label,i)=>
+   `<tr><td>${label}</td>${cell(partyTime(i))}${cell(partyTime(i,'Origin'))}</tr>`).join('')
+ return `<h3>Party Time discounts</h3><div class="aura"><table aria-label="Butcher’s first upgrade by Dancing Girl stage">
+ <thead><tr><th>Stage</th><th>No trait</th><th>Origin</th></tr></thead><tbody>${rows}</tbody></table>
+ <small>Butcher’s first upgrade normally costs ¥2,250. These are the prices shown at each Dancing Girl stage. We also verified both max discounts against the yen spent.</small></div>`
+}
 function standardReason(u,view){
  const current=page==='teams'&&modes.includes(strategy)?({29:'buff',23:'buff',3:'cc'})[u.id]:page==='teams'?strategy:page==='tiers'?role:''
  const r=u.farm&&page==='teams'?'farm':u.roles.includes(current)?current:u.farm?'farm':u.roles[0]
@@ -2084,6 +2094,7 @@ function standardReason(u,view){
  if(u.id===3&&r==='dps'&&view==='inf')context='Five Enhances boost Slash ticks by 50%. Reserve 20 Misfortune for two /STUN casts if enemies are leaving range.'
  return `<h3>${roles[r]} ranking</h3><div class="rankStrip">${row}</div>
  <p class="rankReason">${reasons[r][u.id]}${context?' '+context:''}</p>
+ ${u.id===6?partyPrices():''}
  ${r==='dps'?damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa}):''}`
 }
 // Isolated conditions for a single target. Never feed these back into raw DPS.
@@ -2532,10 +2543,12 @@ function combatDetail(id,form,s,dotBonus=0){
  if(id===8)return {...extra,hit:damage/3,rupture:total*1.3,grim:spa*.85,burst:total*1.3/(spa*.85)}
  return {...extra,hotTick:tick*2,hot:damage+10*tick,hotDps:(damage+10*tick)/spa}
 }
-// Damage comes from rounded unit panels. Early base discounts are inferred from Origin prices.
+// Rounded damage panels and observed prices for Butcher U0 → U1 (normally ¥2,250).
+// Keep the displayed prices verbatim. Only the max discounts were checked against balances.
 function partyTime(step,trait=''){
- const scale=trait==='Origin'?bPercent(bTraits.Origin.buff):1
- return {damage:[5,7,10,15][step]*scale,discount:[5,10,15,20][step]*scale}
+ const origin=trait==='Origin',scale=origin?bPercent(bTraits.Origin.buff):1
+ return {damage:[5,7,10,15][step]*scale,discount:[5,10,15,20][step]*scale,
+   butcherPrice:(origin?[2081,1912,1744,1575]:[2137,2025,1912,1800])[step]}
 }
 function computeBuild(b){
  const u=byId(b.id),row=u.rows[b.step],atk=bAttack(u)
@@ -2731,8 +2744,8 @@ function combatPreview({b,u,out,effects,combat:c}){
    const party=partyTime(b.step,b.trait)
    const note=max
      ?'Butcher’s first two upgrades cost '+(origin?'¥3,675 with Origin. Both prices on the button matched the yen spent.':'¥4,200 without Origin.')+' Full price was ¥5,250.'
-     :origin?'Butcher’s first upgrade showed '+bMoney([2081,1912,1744][b.step])+'. The discount is estimated from the displayed price.':'The early discount is inferred from Origin prices. Only the max discount was checked against yen spent.'
-   return panel(origin?'Party Time · Origin':'Party Time', [['Team damage','≈ +'+bFmt(party.damage)+'%'],[max?'Upgrade savings':'Est. savings',bFmt(party.discount)+'%']],note+(effects.buff&&!origin?' This preview uses base rates. Only Origin was tested for buff scaling.':''))
+     :'Butcher’s first upgrade normally costs ¥2,250. At this stage we checked the button price only.'
+   return panel(origin?'Party Time · Origin':'Party Time', [['Team damage','≈ +'+bFmt(party.damage)+'%'],[max?'Upgrade savings':'Displayed discount',bFmt(party.discount)+'%'],['Butcher U1 price',bMoney(party.butcherPrice)]],note+(effects.buff&&!origin?' This preview uses base rates. Only Origin was tested for buff scaling.':''))
  }
  if(u.id===9&&b.trait==='Emperor')return panel('Superiority Complex',[['Damage multiplier',b.condition<4?'10×':'4×'],['SPA multiplier',bFmt(bPercent(effects.spa),3)+'×']],(b.condition<4?'Keep at most three other units in range.':'Move allies out until at most three remain to restore the bonus.')+' '+(out.range<35?'Range is below 35, so the extra SPA reduction applies.':'Range of 35 or more is a projection.'))
  if(!c)return ''
@@ -3142,6 +3155,7 @@ function peakPanel(u){
  <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${roles[r]} · Lv ${b.level} · Max upgrade</div></div></div>
  <div class="scores"><span>${peakTag(grade(u.id,r,'peak'))}Peak</span><span>${peakTag(grade(u.id,r,'all'))}All waves</span></div>
  <p class="tip">${peakNotes[r][u.id]}</p>
+ ${u.id===6?partyPrices():''}
  <h3>${b.trait==='Ether'?'Best trait · projected':'Recommended setup'}</h3><div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'placement':'placements'}</small>${peakPair(u)}</div>
  <p class="peakHint">${b.trait==='Ether'?`<strong>Use ${currentTrait(u)} for now.</strong> Our tests didn’t show Ether’s extra tick damage.<br>`:''}${traitMap[b.trait].desc}${b.trait==='Knight'?' Use two Knight stacks.':b.trait==='Emperor'?' This build assumes at most three nearby allies.':''}${u.farm&&r!=='farm'?' This trait boosts income. Fever rolls supply the support effect.':''}</p>
  ${b.curse?`<p class="peakHint">Grade 67 · ${bAttack(u)?'+22% damage, −12% SPA, ':''}+12% range. Sample curse · ${b.curse.gain==='spa'?'−12% SPA, −2% range':'+12% range, −2% damage'}. Adjust it in Builder.</p>`:''}
