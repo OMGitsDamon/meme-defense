@@ -1516,7 +1516,7 @@ const reasons={
   5:'Giga Impact reaches the full area from upgrade 6. Both copies can cover groups and keep enemies nearby with a permanent slow. Mogger gives no direct damage bonus.',
   
   8:'La Pasion covers his full range at U6. Each copy can land five 35% Slash ticks on the same target. Even one copy can overlap its Slashes. A nearby Slashed death cuts SPA by 15% for six seconds and enables Rupture.',
-  9:'At upgrade 4 he fires every 7s, versus 12.5s at max. His boss damage triples at 25% HP and he ignores half of type resistance. The doubled Emperor bonuses belong to the trait build.',
+  9:'Upgrade 4 unlocks Sky Slam and Soldier Boy. Upgrade 5 adds Lazer and slows his attack interval from 7s to 12.5s. His boss damage triples at 25% HP and he ignores half of type resistance. The doubled Emperor bonuses belong to the trait build.',
   10:'Upgrades 6–7 cover his full range for Devour kills. Upgrade 8 switches to a size 8.5 circle. At 100 stacks his damage doubles and the orbit adds 6,500 damage per second within eight studs.',
   12:'Raga starts at 2,600 true DPS. Save up at upgrade 5 to buy through the DPS dip at 6 and 7. Each wave adds 2% damage up to 120% after 60 waves. Repeat status effects can build permanent attack bonuses. Modified kills can cut the current cooldown.',
   14:'Speed has Full AoE at base, U1 and U3–4. U5 switches to a five-hit line. Each kill adds 35 Aura. Without decay, eight kills start subscriber growth and 29 fill the initial cap. Aura boosts damage and attack speed only. After seven idle seconds he loses 15 Aura/s.',
@@ -2850,7 +2850,7 @@ function bStackNote(b){
 const abilityStages={
  1:{4:'Red / Blue'},
  3:{9:'Haxxor'},
- 9:{4:'Ability',5:'Ability'},
+ 9:{4:'Soldier Boy',5:'Lazer'},
  16:{3:'Weapon selection'},
  18:{7:'67 Shatter'},
  29:{5:'Album sales'},
@@ -2888,12 +2888,14 @@ function syncStages({u,b,effects}){
    const cost=bMoney(u.rows[i][0]*(i?discount:1))
    const detail=[attack,ability].filter(Boolean).join(' + ')
    const input=cell.querySelector('input')
-   input.setAttribute('aria-label',[label,attack?'New attack '+attack:'',ability&&ability!=='Ability'?'Ability '+ability:ability,cost].filter(Boolean).join(' · '))
+   input.setAttribute('aria-label',[label,attack?'New attack '+attack:'',ability?'Ability '+ability:'',cost].filter(Boolean).join(' · '))
    cell.dataset.tip=[label,detail,cost].filter(Boolean).join(' · ')
    input.checked=i===b.step
    cell.classList.toggle('reached',i<=b.step)
    if(input.checked){
      view.innerHTML=label+' <strong>'+cost+'</strong>'
+     const abilityKey=$('.stageKeys .abilityStage')
+     if(abilityKey)abilityKey.lastChild.textContent=ability?'Ability · '+ability:'Ability'
    }
  }
 }
@@ -3312,7 +3314,7 @@ const peakNotes={
   1:'Use Red for a stronger one-hit line, time Black Flash for 1.5× attack damage and cooldown resets, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
   25:'Pack 20 burning enemies together for +60% explosion size. Heat Aura doubles each Burn tick. The Ether projection raises each boosted tick from 40% to 74%. Death explosions can chain through a crowd. Against a lone boss he loses the chain entirely.',
   29:'At U5, the first two sales raised damage from 47K to 51.7K to 56.4K and range from 26.7 to 27.5 to 28.3. SPA held at 15.4s in that build. The bonuses add up to +20% damage and +6% range. This S assumes continued sales beyond the two tested.',
-  9:'Below 35 range with up to three other units nearby, Emperor gave 10× damage and about 0.48× SPA at U0. That projects to about 21× direct DPS per placement before the 3× boss finisher at 25% HP. He ignores half of damage-type resistance. Upgrade 4 favors sustained fire, while max upgrade gives bigger Soldier Boy and Lazer hits.',
+  9:'Below 35 range with up to three other units nearby, Emperor gave 10× damage and about 0.48× SPA at U0. That projects to about 21× direct DPS per placement before the 3× boss finisher at 25% HP. He ignores half of damage-type resistance. Upgrade 4 unlocks Soldier Boy and favors sustained fire. Upgrade 5 adds Lazer and makes Soldier Boy hit harder.',
   10:'Stack Devour to 100 and bring a marked target within eight studs. Double damage, a personal 35% mark and 6,500 orbit damage per second overlap there. The mark only helps CaseOh.',
   16:'Playful Cloud gives both copies 1.65× damage. Overlapping Slashes added 17.1% on average across three U3 attacks. Inverted Spear trades that multiplier for 1.15× true damage, 20% extra range and Full AoE. Never combine both modes on one copy.',
   27:'After six seconds idle, open on a boss. His double-damage opener stacks with the boss bonus for a 4× true-damage attack split across nine hits with no cooldown. Subsequent attacks lose the idle bonus.',
