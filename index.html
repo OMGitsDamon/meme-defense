@@ -1090,6 +1090,11 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
 
 .partyPrice{display:inline-block;margin-left:8px;font-weight:700}
 @media(max-width:520px){.partyPrice{display:block;margin:2px 0 0}}
+
+#detail .peakTotal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:16px;color:var(--sub);font-size:.88rem}
+#detail .peakTotal strong{font-size:1.55rem;color:#ffd37b;font-variant-numeric:tabular-nums}
+#detail .peakResults tbody tr:first-child{color:#ffd37b;font-weight:700}
+#detail .peakResults td:last-child{color:inherit}
 </style>
 <style>.passiveCount{display:inline-block;vertical-align:2px;min-width:24px;margin-left:4px;padding:1px 7px;border-radius:7px;background:#b19aff1c;color:#c6b5ff;font-size:.8rem;font-weight:700;text-align:center}
 .passiveList{display:grid;gap:9px;margin:10px 0 0;overflow-wrap:anywhere}
@@ -1805,7 +1810,8 @@ function renderMoveControl({u,b,out}){
 }
 function attackComparison(pair,maxed){
  const cell=u=>{
-  const moves=availableMoves(u,maxed?u.rows.length-1:0)
+  const selected=isPeak()?peakBuild(u):null
+   const moves=availableMoves(u,selected?selected.step:maxed?u.rows.length-1:0).filter(m=>!selected?.form||m[1]===selected.form)
   return moves.map(m=>`<span>${moves.length>1?`<strong>${m[1]}</strong>`:''}${m[2]}${m[3]?' '+m[3]:''} · ${hitText(m[4])}</span>`).join('')||'—'
  }
  if(!pair.some(u=>attacks[u.id]))return ''
@@ -2094,7 +2100,7 @@ function tierPage(){
  <div class="tools">${isPeak()?'':select('wave','Rank by wave count',waves,mode)}
  <button class="square viewSwitch" data-view aria-label="${tableView?'Show tier cards':'Show stat table'}" title="${tableView?'Show tier cards':'Show stat table'}">${icon(tableView?'grid':'list',19)}</button>
  <button class="square ${filters?'marked':''}" data-filters title="Filter units" aria-label="Filter units">${icon('filter',19)}</button></div></div>
- ${isPeak()?`<div class="mg-caption"><span>${role==='farm'?'Best payout with max upgrades and an active farm passive.':'Max upgrades, grade 67 rolls and active passives. Setup time and cost don’t affect tiers.'}</span><button data-help aria-label="How peak rankings work">${icon('info',19)}</button></div>`:`<div class="mg-caption"><span>${role==='farm'?'Midas · ': 'Optimized builds · '}${focus} Open a unit for its setup.</span><button data-help aria-label="How rankings work">${icon('info',19)}</button></div>`}
+ ${isPeak()?`<div class="mg-caption"><span>${role==='farm'?'Best payout with max upgrades and an active farm passive.':role==='dps'?'Peak DPS on one target with all copies, active passives and ideal positioning. Open a unit to compare traits.':'Best upgrades and active passives. Setup time and cost do not affect tiers.'}</span><button data-help aria-label="How peak rankings work">${icon('info',19)}</button></div>`:`<div class="mg-caption"><span>${role==='farm'?'Midas · ': 'Optimized builds · '}${focus} Open a unit for its setup.</span><button data-help aria-label="How rankings work">${icon('info',19)}</button></div>`}
  ${filters?`<div class="applied">${[rarity,damage,onlySaved?'Saved only':''].filter(Boolean).join(' · ')} <button class="link" data-reset>Clear filters</button></div>`:''}
  ${tableView&&shown.length?statTable(shown,false):`<div id="rows">${rows||'<div class="empty">No matching units in this role.<button class="action" data-reset>Clear filters</button></div>'}</div>`}
  ${role==='farm'&&!isPeak()?farmComparison():''}
@@ -2196,7 +2202,7 @@ function searchResults(){
  const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):[...rankOrder(),byId(7)]).filter(u=>[u.short,u.name,u.element,...attackTypes(u),gameNames[u.id]||'',u.id===1?'Gojo':'',...((attacks[u.id]||[]).map(m=>m[1]+' '+m[2])),isPeak()&&u.id!==7?peakBuild(u).trait:u.trait,usesOverall()&&u.id!==7?viewedBuild(u).trait:'',etherLeader(u.id)?currentTrait(u):'',u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q))||matchingTitle(u))
  $('#results').innerHTML=results.map(u=>{
    const title=matchingTitle(u)
-   return `<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${!usesOverall()&&!isMG()&&etherLeader(u.id)&&(!isPeak()||peakBuild(u).trait==='Ether')?`Projected best · use ${currentTrait(u)} now`:title?escapeHTML(title):gameNames[u.id]||`${u.rarity} · ${u.element} · ${attackTypes(u).join(" / ")}`}</small></span>${u.id===7?'<small>Unreleased</small>':isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:usesOverall()?viewedBuild(u).trait:u.trait)}</button>`
+   return `<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${!usesOverall()&&!isMG()&&(isPeak()?peakBuild(u).trait==='Ether':etherLeader(u.id))?`Projected best · use ${isPeak()?peakWithoutEther(u).b.trait:currentTrait(u)} now`:title?escapeHTML(title):gameNames[u.id]||`${u.rarity} · ${u.element} · ${attackTypes(u).join(" / ")}`}</small></span>${u.id===7?'<small>Unreleased</small>':isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:usesOverall()?viewedBuild(u).trait:u.trait)}</button>`
  }).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
@@ -2488,6 +2494,7 @@ function roleCurse(u,r){
 }
 const guideCurse=u=>roleCurse(u,isCurses()?curseRole:'')
 function builderPair(u,b){
+ if(b.peakRole){const c=peakBuild(u,b.peakRole).curse;return c?[c.gain,c.cost]:[]}
  const picks=u.roles.map(r=>roleCurse(u,r))
  const selected=picks.find(([g,c])=>b.curse&&b.curse.gain===g&&b.curse.cost===c)
  if(selected)return selected.slice(0,2)
@@ -2697,6 +2704,7 @@ function buildFromParams(id,params=new URLSearchParams()){
   rolls:{},flat:bAttack(u)&&Number(get('base'))>0?bNum(get('base'),0.01,99999999,0,2):0,
   curse:null
  }
+ if(u.roles.includes(get('peak')))b.peakRole=get('peak')
  if(u.id===3){
    b.stacks=bNum(get('stacks'),0,50)
    b.enhance=b.step===u.rows.length-1?bNum(get('enhance'),0,maxEnhanceInput):0
@@ -2728,6 +2736,7 @@ function buildHash(b){
  const p=new URLSearchParams()
  if(b.level!==50&&!byId(b.id).farm)p.set('level',b.level)
  if(b.step!==byId(b.id).rows.length-1)p.set('up',b.step)
+ if(b.peakRole)p.set('peak',b.peakRole)
  if(b.form)p.set('form',b.form)
  for(const [key] of combatCounters[b.id]||[])if(b[key])p.set(key,b[key])
  if(b.stacks)p.set('stacks',b.stacks)
@@ -3118,6 +3127,7 @@ function buildPage(){
  ${u.farm?'<div class="lockedLevel">50 <span>Farm stats</span></div>':`<div class="bLevel"><input id="levelSlider" aria-label="Unit level slider" data-field="levelSlider" type="range" min="1" max="50" value="${b.level}">${bField('level','Unit level',b.level,1,50)}</div>`}</div>
  ${stagePicker(u,b)}</div>
  <div id="levelHint"></div>
+ ${b.peakRole?`<p class="bDescription"><a href="#tiers/${b.peakRole}/peak?unit=${u.id}">Peak potential · ${roles[b.peakRole]}</a> · Open the original setup for its full conditions and projection.</p>`: ''}
  ${attacks[u.id]?'<div id="moveControl"></div>':''}
  ${bPassiveFields(b)}
  ${haxorPanel(u)}
@@ -3141,15 +3151,21 @@ function buildPage(){
  }
  updateBuild()
 }
+function builderTraitPicks(u,b){
+ if(!b.peakRole)return [u.trait,currentTrait(u)]
+ const best=peakTrait(u,b.peakRole)
+ return [best,best==='Ether'?peakWithoutEther(u).b.trait:best]
+}
 function renderTrait(){
  const b=build,u=byId(b.id),t=traitMap[b.trait],extra=bConditions[b.trait]
+ const [best,alt]=builderTraitPicks(u,b)
  const items=bOption('','No trait',b.trait)+bTraitChoices.map(group=>`<optgroup label="${group}">${traits.filter(item=>item.rarity===group&&canRoll(u,item.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(item=>bOption(item.name,item.name,b.trait)).join('')}</optgroup>`).join('')
  $('#traitControl').innerHTML=`<div class="bHeading"><h2>${icon('gem')}Trait</h2>
- ${b.trait===u.trait?`<span class="chosenRec">${icon('tick',16)}${etherLeader(u.id)?'Projected best':'Recommended'}</span>`:`<button data-b="recommendTrait" aria-label="Use recommended trait ${u.trait}">Use ${traitTag(u.trait)}</button>`}</div>
+ ${b.trait===best?`<span class="chosenRec">${icon('tick',16)}${best==='Ether'?'Projected best':b.peakRole?'Peak pick':'Recommended'}</span>`:`<button data-b="recommendTrait" aria-label="Use recommended trait ${best}">Use ${traitTag(best)}</button>`}</div>
  <div class="traitPicker">${t?traitTag(t.name):`<span class="blankTrait">${icon('gem',19)}No trait</span>`}
  ${t?`<small>${t.rarity}</small>`:''}<button class="traitSwitch" data-find="trait" aria-haspopup="dialog" aria-label="Choose trait, ${t?.name||'No trait'}">${icon('search',17)}</button><select data-field="trait" aria-hidden="true" tabindex="-1">${items}</select></div>
  <p class="bDescription">${traitPools[unitTraitPool(u)]} only. <a href="#traits/library?filter=${unitTraitPool(u)}">View roll odds</a></p>
- ${etherLeader(u.id)?`<div class="bHeading"><span class="bDescription">Ether assumes +85% DoT.</span>${b.trait===currentTrait(u)?'<span class="chosenRec">Equipped for now</span>':`<button data-b="equipNow">Use ${traitTag(currentTrait(u))} now</button>`}</div>`:''}
+ ${best==='Ether'?`<div class="bHeading"><span class="bDescription">Ether assumes +85% DoT.</span>${b.trait===alt?'<span class="chosenRec">Equipped for now</span>':`<button data-b="equipNow">Use ${traitTag(alt)} now</button>`}</div>`:''}
  ${t?`<p class="bDescription">${t.desc}${t.name==='Ether'?' Builder assumes the full +85% applies to ticks. Tests on four effects did not show that bonus.':''}</p>`:''}
  ${extra?`<label class="traitCondition">${extra[0]}${bField('condition',extra[0],b.condition,extra[1],extra[2])}</label>`:''}`
 }
@@ -3439,7 +3455,7 @@ function bApplyGrade(k,g){
 function bPickTrait(name){
  if(name&&!canRoll(byId(build.id),name))return
  build.trait=name
- build.condition=bConditions[name]?.[3]||0
+ build.condition=build.peakRole?peakPreset(byId(build.id),build.peakRole,name).condition:bConditions[name]?.[3]||0
  renderTrait()
  if(hasCurse(byId(build.id)))renderCurse()
  updateBuild()
@@ -3569,7 +3585,7 @@ document.addEventListener('click',e=>{
  if(act==='reset'){pinnedBuild=null;bSwitch(buildFromParams(build.id))}
  if(act==='max'){bKeys(u).forEach(k=>bApplyGrade(k,'67'));updateBuild()}
  if(act==='index')bStatIndex()
- if(act==='recommendTrait'||act==='equipNow'){bPickTrait(act==='equipNow'?currentTrait(u):u.trait);$('.traitSwitch').focus({preventScroll:true})}
+ if(act==='recommendTrait'||act==='equipNow'){bPickTrait(builderTraitPicks(u,build)[act==='equipNow'?1:0]);$('.traitSwitch').focus({preventScroll:true})}
  if(act==='recommendCurse'){bPickCurse(builderPair(u,build));bInput('pair').focus({preventScroll:true})}
  if(act==='pin'){
    pinnedBuild=pinnedBuild?null:computeBuild(JSON.parse(JSON.stringify(build)))
@@ -3597,7 +3613,7 @@ const isPeak=()=>page==='tiers'&&mode==='peak'
 let lastStandard='all'
 waves.peak='Peak potential'
 const peakRanks={
- dps:[[12,1,10,14,16,8,9,3,25,29],[23,27,18,20,30],[5,21,22,32],[37,33,38],[34,36,35]],
+ dps:[],
  buff:[[30,25,29,6],[27,23],[22,47]],
  debuff:[[8,21],[20],[35,32]],
  cc:[[3,1,22,21,5],[10,34,33,47],[30],[32]],
@@ -3606,37 +3622,36 @@ const peakRanks={
 for(const [r,groups] of Object.entries(peakRanks))idsByRole[r].peak=groups
 const peakNotes={
  dps:{
-  12:'After 60 waves, General’s Will adds 120% damage. Eight Accelerated Spin stacks add 30% damage and cut SPA by 16%. Raga can fill them by finishing Doom’s Mana Fissure targets. Kills on modified enemies can cut another quarter off his attack cooldown. His true damage makes this a strong peak even against resistance.',
-  14:'At max, line up Stand: BEN with the pack. Each goal doubles damage for 15s. Each reset adds 50 to the Aura cap. Ten resets unlock 1,500 and twenty unlock 2,000. He still needs kills to fill the higher cap. At 1,000 Aura he has double damage and half SPA. Damage beyond that point is an estimate. The final cap is unknown.',
-  3:'The first 50 takedowns give +50% direct damage. He keeps the bonus when spending Misfortune. Each of the three hits from U8 onward can apply Slash. At U9, five Enhances raise each tick from 5% to 7.5% of the triggering hit and cover half the spending needed for the first nuke.',
-  1:'Use Red for a stronger one-hit line, press Black Flash during Spark for a separate 1.65× hit relative to pre-mode damage and a cooldown refresh, then spend ten charges on a 5× map-wide Hollow Nuke. Domain stops his attacks, so it gets no damage credit.',
-  25:'Pack 20 burning enemies together for +60% explosion size. Heat Aura doubles each Burn tick. The Ether projection raises each boosted tick from 40% to 74%. Death explosions can chain through a crowd. Against a lone boss he loses the chain entirely.',
-  29:'At U5, the first two sales raised damage from 47K to 51.7K to 56.4K and range from 26.7 to 27.5 to 28.3. SPA held at 15.4s in that build. The bonuses add up to +20% damage and +6% range. This S assumes continued sales beyond the two tested.',
-  9:'Below 35 range with up to three other units nearby, Emperor gave 10× damage and about 0.48× SPA at U0. That projects to about 21× direct DPS per placement before the 3× boss finisher at 25% HP. He ignores half of damage-type resistance. Upgrade 4 unlocks Soldier Boy and favors sustained fire. Upgrade 5 adds Lazer and makes Soldier Boy hit harder.',
-  10:'Stack Devour to 100 and bring a marked target within eight studs. His attack doubles before Banned boosts it by 35%. Banned also raises his orbit from 6,500 to 8,775 per second. Only CaseOh benefits.',
-  16:'Playful Cloud gives both copies 1.65× damage. Overlapping Slashes added 17.1% on average across three U3 attacks. Inverted Spear trades that multiplier for 1.15× true damage, 20% extra range and Full AoE. Never combine both modes on one copy.',
-  27:'Leave his range clear for 6s before a boss arrives. With True Soul, the wake-up attack and immediate follow-up dealt 3.6× damage on a normal Balloon at base. If the boss bonus doubles both, the pair should deal 7.2× at full strength before resistance.',
-  8:'Both copies can overlap Slash on the same enemy. In the Emperor test, Grim Scene cut the attack interval from 5.10s to 4.35s. The fifth Slash tick landed even after the next attack began. Rupture boosted hits and ticks by 30% for about 6s from application.',
-  23:'Reach 100% Black Flash chance and surround him with fast JJK attackers. Black Flash boosts the whole attack by 1.5×. Each of Fuga’s six hits gets a delayed follow-up. Allied cooldown resets still depend on chance.',
-  18:'Fill four counter stacks and surround 67 Kid with allies doing his idle. Scream of fate reaches the entire area. Its seven hits count as one attack. The true damage estimate uses the full attack value observed against one target at base.',
-  20:'Keep the enemy inside Jogu’s Heat Aura for all five ticks. With the listed Ether bonus, each tick would deal 185% of direct damage inside the aura. Both copies can burn the same target independently. Jogu’s own burn is needed to start Immolation.',
-  30:'Break shields for 1.1× damage and use both copies. His Earth buff creates a bigger advantage for a full physical team than his personal shield-break bonus does.',
-  32:'Five skeletons give Sorceress +30% damage and −12.5% SPA. Each inherits 15% of her full attack damage, including Undead Synergy. In one run, skeleton hits rose from 782 at base to 961 at U1, 1,488 at U2 and 1,695 at U3.',
-  5:'Place both copies along the same lane to land heavy hits on slowed enemies. The permanent 15% slow buys time without increasing his damage per attack.',
-  21:'Build ten stun stacks and spend them on a triple-damage area attack. On a missed stun, each enemy takes a chain worth 25% of the full attack. At U2, five direct hits plus the chain reach 1.41× against a fresh target.',
-  22:'Use both copies to hit displaced enemies again. The Void transformation boosts his linked friends, leaving his own damage dependent on basic hits.',
-  
-  37:'Cluster allies in range to maximize CEO Voting. Its description gives +5% per ally but leaves the affected stat unclear, so no extra damage multiplier is assumed.',
-  38:'Keep all three skeletons active. Each inherits just 7.5% of her damage, so even the full group adds relatively little.',
-  36:'Aim across the longest possible lane for Goat Sniper. Its distance multiplier is unspecified, and the starting hit is small even at max upgrade.',
-  33:'Miss a stun in a dense group to chain through every enemy in range. Each extra hit deals only 5% damage.',
-  34:'Use the Void link to keep enemies in reach for extra attacks. The push and stun add control, with little personal burst.',
-  35:'Stinky raised Bandit’s hits from 70 to 81 on Stone. Darkrock took no visible Physical damage even with Stinky active.'
- },
+  "1": "Red adds 10% damage to every line attack. Emperor wins with up to three allies in range. Use Black Flash during Spark for a separate hit and a cooldown refresh. Domain stops attacks, so the two windows stay separate.",
+  "3": "Use 50 permanent Misfortune stacks and five tested Enhances. The Slash projection assumes all three hits trigger, each dealing eight ticks at 7.5% of that hit. The final Enhance cap and overlapping tick behavior are unconfirmed.",
+  "5": "Use Emperor on one Giga Impact for the strongest hits on a slowed pack. Mogged buys extra time without changing the damage multiplier.",
+  "8": "Trigger Grim Scene from a Slashed kill, then apply Rupture. This window gives 15% lower SPA and 30% more physical damage, including five Slash ticks per attack. Both copies can hit the same target. Rupture counts once.",
+  "9": "Stop at U4 for the highest basic DPS. Emperor doubles its bonuses here, giving 10× damage and 0.48× SPA with both conditions active. A boss at 25% HP takes triple damage. U5 adds Lazer and stronger ability hits but slows basic attacks.",
+  "10": "Reach 100 Devour stacks and keep a Banned enemy within eight studs. The mark increases direct damage by 35% and raises orbit damage from 6,500 to 8,775 per second.",
+  "12": "Combine 60 waves and eight Spin stacks. The projection multiplies 2.2× wave damage by 1.3× Spin damage, with 16% lower SPA. Ten early modifier kills per attack give the full 25% cooldown cut from Sacred Blade. This assumes enough targets and time to earn the reduction.",
+  "14": "With up to three allies nearby and range below 35, Emperor gives 44.3% more direct DPS than Meme God at equal Aura. Fill 2,000 Aura after 20 resets and trigger 15 seconds of Rage. Damage above 1,000 Aura is projected. The final cap is unknown.",
+  "16": "Use Playful Cloud for 1.65× damage. This extreme projection assumes all seven hits on each copy trigger Slash and both ticks land. At the listed 30% chance per hit, a typical attack is much weaker. The tested sample averaged 17.1% extra damage. Emperor leads at ordinary proc rates.",
+  "18": "Model a bonus attack after four counter stacks, with three allies doing the 67 idle. This assumes +26.8% damage from the counter, an extra 67% true hit and separate idle bonuses. More allies can improve the idle bonus but a fourth disables Emperor’s damage passive.",
+  "20": "Stop at U4 for faster Vinyl Cannon attacks. Keep the target in Jogu’s Heat Aura for all five Green Flames ticks. U5 improves area coverage but lowers single-target DPS. The estimate assumes every burn finishes.",
+  "21": "Use the charged Airstrike. This one attack spends all ten Charge stacks for triple damage. The estimate assumes the stack bonuses still apply to the discharge. Shock from a missed stun is a separate outcome.",
+  "22": "One Emperor gives the highest damage against the displaced target. Displacement adds no direct hit. Void boosts his linked friends.",
+  "23": "Put two Knight Itaduros in each other’s range. Each gets Brotherhood once for +15% damage and −5% SPA. A lone Emperor cannot buff himself. At 100% Black Flash, all six hits benefit from 1.5× damage and the delayed 33% follow-up. Soul Pulse resets are extra.",
+  "25": "Keep the target inside Heat Aura for five doubled Burn ticks per copy. With Ether’s listed bonus, each tick reaches 74% of the attack. A crowd can also trigger death explosions, counted separately from single-target damage.",
+  "27": "Keep a boss in range for double damage and add 20% True Soul damage to each attack. For a bigger opener, let him sleep for six seconds before the boss arrives. The wake-up pair is a separate burst.",
+  "29": "Sell 20 albums at U5 for a projected 3× damage and 1.6× range. Only the first two sales were measured. The added range disables Emperor’s below-35 bonus, but with up to three allies nearby Emperor still beats Meme God by 28.3%. No final sales cap is known.",
+  "30": "Break the shield first for 10% more damage. One Emperor leads against the exposed target. Knight’s Dignity buffs other units.",
+  "32": "Keep five skeletons active for +30% damage and −12.5% SPA. Each skeleton inherits 15% of her attack. Summon DPS is separate because the attack timing is unconfirmed. Keep counted summons outside Emperor’s radius if needed.",
+  "33": "A failed stun chains once for an extra 5% damage on the target. A dense wave spreads the same bonus across the pack.",
+  "34": "The Void link can keep enemies within reach. Its push and stun do not increase personal attack damage.",
+  "35": "Stinky reduces resistance. Against a target with no resistance, the model gives no additional damage. On Stone, Bandit’s hit increased from 70 to 81. Darkrock still took no visible Physical damage.",
+  "36": "Use the longest available line for Goat Sniper. Its distance multiplier is unspecified, so the estimate includes only known damage.",
+  "37": "Keep at most three allies in range for Emperor. CEO Voting lists +5% per ally without naming the stat, so the estimate excludes it.",
+  "38": "Keep all three skeletons active. Each inherits 7.5% of her damage. Summon DPS is separate because the attack timing is unconfirmed."
+},
  buff:{
-  30:'Use Bullseye to reach more allies. In range, Chad received 1.5× damage and Butcher received 1.25×. With Origin on max Dancing Girl, Butcher gained 53.1% from both supports. A stage with an Earth penalty turns it into a double-strength bonus for everyone.',
+  30:'Stop at U1 for 25 base range and use Bullseye to reach more allies. In range, Chad received 1.5× damage and Butcher received 1.25×. With Origin on max Dancing Girl, Butcher gained 53.1% from both supports. A stage with an Earth penalty turns it into a double-strength bonus for everyone.',
   25:'Keep burning enemies in range to double Burn from any source, including Doom’s Green Flames. The caster can stand outside. Multiple auras do not stack.',
-  29:'Use Haste III to tag enemies more often at max upgrade. Allies must hit his recent targets. In the base and U5 Sandbox tests, Tempo expired about 10s after Butcher’s last hit. At U5 we saw gaps of about 2.5–3s even on one Balloon. At U5, store up to 500 kills per album. On wave 11, a ¥7,724 album paid a nearby farm ¥386 extra.',
+  29:'Use Haste III at U1 for the quickest tags and more range than U0. Switch to U5 for album income. Allies must hit his recent targets. In the base and U5 Sandbox tests, Tempo expired about 10s after Butcher’s last hit. At U5 we saw gaps of about 2.5–3s even on one Balloon. At U5, store up to 500 kills per album. On wave 11, a ¥7,724 album paid a nearby farm ¥386 extra.',
   6:'Max Party Time with Origin for about +22.5% damage and 30% off upgrades across your team. Butcher gained 53.1% damage inside Ultra Knight’s aura with both buffs. Butcher’s first two upgrades cost ¥3,675 with Origin and ¥4,200 without it. With Origin, Hype Squad added ¥750 per payout to a nearby farm on waves 1–2 and another ¥75 on waves 3, 5 and 7. That earned ¥1,975 more over seven waves than the same setup without Origin.',
   27:'Choose a stage that already favors the team’s elements. Doubling those positive bonuses helps every player, but a neutral stage provides nothing to double.',
   23:'Use Bullseye to cover more JJK allies for +15% damage and −5% SPA. Two Itaduros in each other’s range also buff each other. The aura cannot stack.',
@@ -3648,44 +3663,97 @@ const peakNotes={
   21:'A failed stun chains through every enemy in range and makes them take 20% more magical damage for four seconds. The last four hits of Electro Zap benefit immediately.',
   20:'Cover explosive enemies to cancel death blasts and burn leakers to cut base damage to 25%. Let Raga finish Mana Fissure targets. He can reach all eight Spin stacks without waiting for debuffs.',
   35:'On Stone (−30% Physical), Bandit dealt about 15% more damage per hit with Stinky. On Darkrock the icon lasted about 10s, and repeated hits did not visibly refresh it.',
-  32:'With five skeletons speeding her up, every fifth attack applies Hex for four seconds. Its 10% physical vulnerability is smaller than Rupture.'
+  32:'At U1 with five skeletons speeding her up, every fifth attack applies Hex for four seconds. Its 10% physical vulnerability is smaller than Rupture.'
  },
  cc:{
-  1:'Start Domain 5.35 seconds before a push. It freezes enemies and pauses spawns for 6.65 seconds. Meme God improves damage between casts. Domain keeps its 180s cooldown.',
+  1:'Start Domain 5.35 seconds before a push. It freezes enemies and pauses spawns for 6.65 seconds. Emperor improves damage between casts. Domain keeps its 180s cooldown.',
   22:'Trigger a third displacement on the same enemy. The 15-stud push gains another five studs per second for five seconds, for 40 studs total if uninterrupted.',
   21:'After ten Charge stacks, the next attack stuns all enemies in range for two seconds. This raises the permanent stun chance cap to 60%. Further chains are needed to reach it.',
   47:'A 777 roll pushes threats at the base back 7.7 studs for seven seconds. A 666 roll sends enemies leaving his range back 6.66 studs once each. Neither stops spawns.',
   10:'Reach 100 Devour stacks and place him at a tight bend. The closest enemies take the full 35% slow, which weakens farther away.',
   5:'Giga Impact applies Mogged to every enemy in range. The 15% movement penalty lasts after enemies leave the area. Stagger two copies to catch new groups.',
-  34:'Void requires Golden Feddy linked to Feddy, Fozzy and Bonni. With the full group each hit pushes one stud. Stun still has a five-second cooldown.',
-  33:'Use a dense pack to build stun chance to 45% with chain hits. Three-second stuns are powerful, but he lacks the evolved area stun.',
-  30:'Stagger both copies for repeated half-second stuns. Even with fast attacks, each stop is short.',
+  34:'Keep base SPA at five seconds to match the stun cooldown. Void requires Golden Feddy linked to Feddy, Fozzy and Bonni. With the full group each hit pushes one stud. Stun still has a five-second cooldown.',
+  33:'Stay at U1 for the fastest attempts. Use a dense pack to build stun chance to 45% with chain hits. Three-second stuns are powerful, but he lacks the evolved area stun.',
+  30:'Use U1 for the fastest cycle and stagger both copies for repeated half-second stuns. Even with fast attacks, each stop is short.',
   3:'Two /STUN casts held a boss for 18s. With 100 Misfortune, a regular enemy stayed frozen for about a minute. Recasts can catch fresh arrivals. That makes him our first pick for sustained control in range. Bullseye covers more of the lane. Gowjo still covers the entire map and pauses spawns.',
-  32:'Keep five skeletons active for faster Hex cycles. Each fifth attack slows by only 10% for four seconds.'
+  32:'Use U1 with five skeletons for the fastest Hex cycles. Each fifth attack slows by only 10% for four seconds.'
  },
  farm:{
   47:'An 888 roll doubles the next payout. A 999 roll pays ¥9,999 once. We credit these separately because stacking 888 with Financier is unconfirmed.',
   46:'Max both farms and finish the timed Beast Challenge every three waves. Two copies produce ¥14,000 on a Financier wave before challenge rewards. The challenge payout is unspecified.'
  }
 }
+// Keep Overall and the normal Builder defaults separate from peak scenarios.
 const peakRole=(u,r=role)=>u.roles.includes(r)?r:u.farm?'farm':u.roles[0]
+const peakStates={
+ 1:{form:'Red'},3:{stacks:50,enhance:5},10:{devour:100},12:{waves:60,spin:8},
+ 14:{aura:2000,rage:1},16:{form:'Playful Cloud'},21:{charge:10},29:{albums:20},32:{skeletons:5}
+}
+const peakSteps={dps:{9:4,20:4},buff:{29:1,30:1},debuff:{32:1},cc:{30:1,33:1,34:0}}
+function peakPreset(u,r,trait){
+ const up=peakSteps[r]?.[u.id]??u.rows.length-1
+ const sync=r==='cc'&&u.id===34
+ const wide=(r==='buff'&&u.id!==29)||trait==='Bullseye'
+ const gain=wide?'range,damage,12,2':r==='dps'?'spa,range,12,2':'spa,damage,12,2'
+ const n=trait==='Knight'?2:trait==='Financier'?5:trait==='Adaptation'?10:trait==='Emperor'&&u.id===18?3:0
+ const active=r==='dps'?peakStates[u.id]:u.id===32?{skeletons:5}:u.id===10?{devour:100}:u.id===29?{albums:20}:u.id===1?{form:'Red'}:{}
+ return buildFromParams(u.id,new URLSearchParams({peak:r,trait,n,up,damage:22,spa:sync?0:-12,range:12,gain,...active}))
+}
+// A favorable attack window, on a single target. Never apply a Builder stack twice.
+// "listed" affects only the unconfirmed extra DoT from Ether.
+function peakWindow(build,listed=true){
+ const {u,b,out:s,effects}=build
+ const d=s.slot, dot=listed?bPercent(effects.dot||0):1
+ switch(u.id){
+  case 3:return d*(1+8*slashTicks(1,b.enhance).enhanced*dot)
+  case 8:return d*(1+5*.35*dot)*1.30/.85
+  case 9:return d*3
+  case 10:return d*1.35+s.markedOrbit
+  case 12:return d/.75
+  case 16:return b.form==='Playful Cloud'?d*(1+.60*dot):d
+  case 18:return d*(1+4*.067)*(1+.067*3)/(1-.0067*3)*1.67
+  case 20:return d*(1+5*dot)
+  case 21:return d*3
+  case 23:return d*1.5*1.33*(s.cap>=2?1.15/.95:1)
+  case 25:return d*(1+2*dot)
+  case 27:return d*2*1.2
+  case 30:return d*1.1
+  case 33:return d*1.05
+  default:return d
+ }
+}
+const peakModels=new Map()
+function peakOptions(u){
+ if(!peakModels.has(u.id)){
+   const picks=['Emperor','Meme God','Knight','Ether','Adaptation','Haste III','Force III'].map(trait=>{
+     const b=peakPreset(u,'dps',trait),build=computeBuild(b)
+     return {b,build,score:peakWindow(build),tested:peakWindow(build,false)}
+   })
+   picks.sort((a,b)=>b.score-a.score)
+   peakModels.set(u.id,picks)
+ }
+ return peakModels.get(u.id)
+}
+const peakBest=u=>peakOptions(u)[0]
+const peakWithoutEther=u=>peakOptions(u).reduce((a,b)=>a.tested>=b.tested?a:b)
 function peakTrait(u,r){
  if(u.farm)return 'Financier'
- if(r==='buff'&&u.id===29)return u.trait
- if(r==='buff')return u.id===6?u.trait:'Bullseye'
- if(r==='cc'&&u.id===1)return u.trait
- if((r==='cc'&&[10,5,3].includes(u.id))||(r==='debuff'&&[20,35].includes(u.id)))return 'Bullseye'
- if(r!=='dps')return u.cap>1?'Haste III':'Emperor'
- if(etherLeader(u.id))return u.trait
- if(u.cap>1&&u.id!==9)return 'Knight'
- return [1,27,14,29].includes(u.id)?'Meme God':'Emperor'
+ if(r==='dps')return peakBest(u).b.trait
+ if(r==='buff')return u.id===6?'Origin':u.id===29?'Haste III':'Bullseye'
+ if(r==='cc'&&u.id===1)return 'Emperor'
+ if((r==='cc'&&[10,5,3,34].includes(u.id))||(r==='debuff'&&[20,35].includes(u.id)))return 'Bullseye'
+ return u.cap>1?'Haste III':'Emperor'
 }
 function peakBuild(u,r=role){
  r=peakRole(u,r)
- const trait=peakTrait(u,r)
- const gain=r==='buff'||trait==='Bullseye'?'range,damage,12,2':'spa,range,12,2'
- return buildFromParams(u.id,new URLSearchParams({trait,n:trait==='Knight'?2:trait==='Financier'?5:0,damage:22,spa:-12,range:12,gain}))
+ return peakPreset(u,r,peakTrait(u,r))
 }
+const peakBands=[100000,40000,20000,10000,0]
+const peakDps=peakBands.map(()=>[])
+for(const u of liveRoster.filter(bAttack).sort((a,b)=>peakBest(b).score-peakBest(a).score)){
+ peakDps[peakBands.findIndex(min=>peakBest(u).score>=min)].push(u.id)
+}
+peakRanks.dps=idsByRole.dps.peak=peakDps
 function peakSwitch(){
  return `<div class="peakSwitch" role="group" aria-label="Ranking criteria"><button data-ranking="standard" aria-pressed="${!isPeak()}">Overall</button><button data-ranking="peak" aria-pressed="${isPeak()}">${icon('trophy',17)}Peak potential</button></div>`
 }
@@ -3700,61 +3768,74 @@ function switchRank(which){
 }
 function peakTile(id){
  const u=byId(id),t=peakBuild(u).trait
- return `<button class="tile" data-unit="${id}" title="${u.name} · ${t==='Ether'?traitSummary(u):t}" aria-label="${u.name}, ${t==='Ether'?traitSummary(u):t}, open peak build">${portrait(u)}<span class="name">${u.short}</span><small>${t}</small></button>`
+ return `<button class="tile" data-unit="${id}" title="${u.name} · ${t==='Ether'?'Ether projected · '+peakWithoutEther(u).b.trait+' without the bonus':t}" aria-label="${u.name}, ${t==='Ether'?traitSummary(u):t}, open peak build">${portrait(u)}<span class="name">${u.short}</span><small>${t}</small></button>`
 }
 function peakTag(letter){return `<span class="tiny t${tierColors.indexOf(letter)}">${letter}</span>`}
 function peakSidebar(){
  const ids=peakRanks[role].flat().filter(id=>grade(id,role,'peak')!==grade(id,role,'all'))
  return `<section class="panel peakInfo"><h2>${icon('trophy',21)}Peak conditions</h2>
- ${role==='farm'?'<p>Max upgrades and all copies on a fifth-wave Financier payout. Each farm gets its strongest payout event.</p>':'<p>Level 50, max upgrades and all allowed copies. Each unit gets its best matchup and time to build stacks.</p><div class="peakRolls"><strong>Grade 67 rolls</strong><span>Damage <b>+22%</b></span><span>SPA <b>−12%</b></span><span>Range <b>+12%</b></span></div>'}
- <p>${role==='dps'?'Ether assumes +85% damage over time. Open an Ether unit for the trait to equip today.':'Open a unit to see its setup and why it earned its tier.'}</p><button data-help class="infoLink">How we rank ${icon('info',16)}</button></section>
+ ${role==='farm'?'<p>Max upgrades and all copies on a fifth-wave Financier payout. Each farm gets its strongest payout event.</p>':'<p>Level 50 with the best upgrade for the role. Use all allowed copies during the strongest attack window.</p><div class="peakRolls"><strong>Grade 67 rolls</strong><span>Damage <b>+22%</b></span><span>SPA <b>−12%</b></span><span>Range <b>+12%</b></span></div>'}
+ <p>${role==='dps'?'DPS counts all copies on one target. Ether assumes +85% tick damage. Open a unit to compare traits.':'Open a unit to see its setup and why it earned its tier.'}</p><button data-help class="infoLink">How we rank ${icon('info',16)}</button></section>
  ${ids.length?`<section class="panel peakMoves"><h2>${icon('compare',21)}Tier changes</h2><p>All waves to peak potential</p>
  ${ids.map(id=>`<button data-unit="${id}">${portrait(byId(id))}${byId(id).short}<span>${peakTag(grade(id,role,'all'))}${icon('arrow',15)}${peakTag(grade(id,role,'peak'))}</span></button>`).join('')}</section>`:''}`
 }
 function peakHelp(){
- return `<div class="explain"><p>Peak potential ranks a unit’s strongest contribution in one team slot. Overall weighs how reliably you get that value over a run.</p>
- <h3>What counts</h3><p>Start from the max upgrade and the placement limit after the chosen trait. Allow full stacks, favorable stages, compatible allies and well-timed abilities. Each weapon, form or random outcome gets its own window. Peak ignores price and setup time.</p>
- <h3>What the numbers mean</h3><p>Peak considers Ether with its listed DoT bonus. Where it would lead, the unit panel compares that projection with today’s recommended build. Builds use the strongest grade 67 rolls for available stats and a recommended trait for this role. The example curse trades a 2% penalty for a 12% benefit. Its actual limits are unconfirmed. Adjust the roll in Builder. Farms skip curses and stat rolls.</p>
- <p>Tables and comparisons show build stats before unit passives, damage over time and teammate effects. The tiers account for those effects separately, so a bigger DPS number can still rank lower.</p>
- <h3>Open-ended scaling</h3><p>Speed and Pop King can keep growing beyond a typical match. Their ranks assume a long run with repeated resets or sales. Repeated Enhance uses also increased c00lkid’s Slash damage in play. No final cap is confirmed, so these ranks do not assume unlimited scaling. Tests checked Aura, Misfortune, Emperor, Slash, burn damage, Tempo, Party Time, Black Flash, Banned, Mana Fissure and Shock. They did not measure long-run team performance.</p></div>`
+ return `<div class="explain"><p>Peak potential assumes the best matchup, positioning and timing. Setup cost, reliability and time to build stacks have no weight. Overall remains the guide for a typical run.</p>
+ <h3>Peak DPS</h3><p>Compare all allowed placements on one target during a strong attack window. Divide the damage of that attack and its full ticks by the modeled attack interval. Favorable rolls and temporary effects can coincide only when compatible. A charged attack cannot repeat indefinitely. Manual casts, additional targets, unmeasured summon timing and general team buffs are separate.</p>
+ <p>We use the strongest upgrade for the selected role, grade 67 rolls and a sample curse with a 12% benefit and a 2% penalty. Curse limits are unconfirmed. These are theoretical rates. Animations and missed or interrupted ticks can lower them.</p>
+ <h3>Tier thresholds</h3><p>Peak DPS starts at 100,000 for S, 40,000 for A, 20,000 for B and 10,000 for C. D falls below 10,000. The other tabs rank the strongest buff, debuff, control or payout for each role.</p>
+ <h3>Trait conditions</h3><p>Emperor assumes three or fewer other units nearby. Its extra SPA reduction depends on final range. Knight uses both range stacks. Ether includes the listed 85% tick bonus, which our tests did not reproduce. Each projected winner shows the best alternative without it. Meme God’s unspecified special passive is excluded.</p>
+ <h3>Open-ended scaling</h3><p>No final cap is confirmed for Speed, Pop King or repeated Enhance uses. We compare 2,000 Aura in Rage, 20 albums and five tested Enhances. These examples can change with longer runs.</p></div>`
 }
 function peakPair(u){
  const c=peakBuild(u).curse
  return c?`<span class="cursePair">${curseTag(c.gain,true)}${curseTag(c.cost,false)}</span>`:''
 }
-// Both views count all copies against one target, with Heat Aura for burns.
-function fullTickDps({combat,out}){
- return (combat.hotDps??combat.dps)*out.cap
-}
-function peakEtherComparison(u,b){
- if(!etherLeader(u.id))return ''
- const score=trait=>fullTickDps(computeBuild({...b,trait,condition:0}))
- const current=score('Emperor'),projected=score(b.trait)
- return `<div class="aura"><table aria-label="DPS with all placements"><thead><tr><th>Full ticks</th><th>Copies</th><th>DPS</th></tr></thead><tbody>
- <tr><td>${b.trait} projected</td><td>2</td><td>${num(projected)}</td></tr>
- ${currentTrait(u)==='Knight'?`<tr><td>Knight now</td><td>2</td><td>${num(score('Knight'))}</td></tr>`:''}
- <tr><td>Emperor solo</td><td>1</td><td>${num(current)}</td></tr></tbody></table>
- <small>Same rolls and curse, one target. Emperor has fewer than four allies nearby and range below 35. ${u.id===8?'Includes five Slash ticks before Grim Scene or Rupture.':'Includes five ticks inside Heat Aura, excluding explosions.'} Ether would lead by ${Math.round((projected/current-1)*100)}% if its listed +85% applies. Tests did not show that bonus.</small></div>`
+function peakComparison(u){
+ const choices=peakOptions(u),winner=choices[0],fallback=peakWithoutEther(u)
+ const rows=choices.filter(x=>['Emperor','Meme God','Knight','Ether'].includes(x.b.trait))
+ const ether=winner.b.trait==='Ether'
+ const {out:s,b}=winner.build
+ const extra={
+  1:()=>`Timed Red Black Flash deals ${num(flashDamage(s.damage))} damage. A ten-charge Hollow Nuke deals an estimated ${num(s.damage/1.1*5)} per enemy before mode bonuses.`,
+  9:()=>`U5 basic attacks reach ${num(peakWindow(computeBuild({...b,step:5})))} DPS against the same boss.`,
+  12:()=>`Without Sacred Blade the same wave and Spin bonuses give ${num(s.slot)} DPS.`,
+  16:()=>`At an average 30% Slash rate per hit, one Emperor gives ${num(choices.find(x=>x.b.trait==='Emperor').build.combat.meanDps)} DPS.`,
+  21:()=>`The charged attack deals ${num(s.damage*3)} damage before resistance. Stacks reset on use.`,
+  27:()=>`The wake-up pair could deal ${num(s.damage*7.2)} total damage if the boss bonus applies to both hits.`
+ }[u.id]
+ const emp=choices.find(x=>x.b.trait==='Emperor').build.out
+ return `<div class="aura peakResults"><table aria-label="Peak DPS by trait"><thead><tr><th>Trait</th><th>Copies</th><th>Peak DPS</th></tr></thead><tbody>
+ ${rows.map(x=>`<tr><td>${x.b.trait}${x.b.trait==='Ether'&&x.score!==x.tested?'*':''}</td><td>${x.build.out.cap}</td><td>${num(x.score)}</td></tr>`).join('')}</tbody></table>
+ <small>Same attack window across all copies. Emperor has up to three allies in ${+emp.range.toFixed(2)} range. ${emp.range<35?'Both bonuses apply.':'Only the ally-count bonus applies.'}</small>
+ ${rows.some(x=>x.score!==x.tested)?`<small>* Ether assumes +85% tick damage. Our tests did not show this bonus. ${ether?`Without it, <strong>${fallback.b.trait}</strong> leads at ${num(fallback.tested)} DPS.`:''}</small>`:''}
+ ${extra?`<small>${extra()}</small>`:''}</div>`
 }
 function peakPanel(u){
- const r=peakRole(u),b=peakBuild(u,r),s=computeBuild(b).out
- const stats=u.farm?[['Per copy',yen(s.income)],['All copies',yen(s.allIncome)]]:bAttack(u)?[['DPS / copy',num(s.dps)],s.cap===1?['Damage',num(s.damage)]:['All copies',num(s.slot)],['SPA',+s.spa.toFixed(2)+'s'],['Range',+s.range.toFixed(2)]]:[['Range',+s.range.toFixed(2)]]
+ const r=peakRole(u),b=peakBuild(u,r),s=computeBuild(b).out,dps=r==='dps'
+ const stats=u.farm?[['Per copy',yen(s.income)],['All copies',yen(s.allIncome)]]:bAttack(u)?[['Direct DPS',num(s.dps)],['Damage',num(s.damage)],['SPA',+s.spa.toFixed(2)+'s'],['Range',+s.range.toFixed(2)]]:[['Range',+s.range.toFixed(2)]]
+ const sample=b.curse?.gain==='range'?'+12% range, −2% damage':b.curse?.cost==='damage'?'−12% SPA, −2% damage':'−12% SPA, −2% range'
+ const projected=b.trait==='Ether'
  return `<div class="dialogHead"><span class="peakTitle">${icon('trophy',18)} Peak potential</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
- <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${roles[r]} · Lv ${b.level} · Max upgrade</div></div></div>
+ <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${roles[r]} · Lv ${b.level} · U${b.step}/${u.rows.length-1}${b.form?' · '+b.form:''}</div></div></div>
  <div class="scores"><span>${peakTag(grade(u.id,r,'peak'))}Peak</span><span>${peakTag(grade(u.id,r,'all'))}All waves</span></div>
+ ${dps?`<div class="peakTotal"><strong>${num(peakBest(u).score)}</strong> projected peak DPS · ${s.cap===1?'1 copy':s.cap+' copies'}</div>`:''}
  <p class="tip">${peakNotes[r][u.id]}</p>
  ${u.id===6?partyPrices():''}
- <h3>${b.trait==='Ether'?'Best trait · projected':'Recommended setup'}</h3><div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'placement':'placements'}</small>${peakPair(u)}</div>
- <p class="peakHint">${b.trait==='Ether'?`<strong>Use ${currentTrait(u)} for now.</strong> Our tests didn’t show Ether’s extra tick damage.<br>`:''}${traitMap[b.trait].desc}${b.trait==='Knight'?' Use two Knight stacks.':b.trait==='Emperor'?' This build assumes at most three nearby allies.':''}${u.farm&&r!=='farm'?' This trait boosts income. Fever rolls supply the support effect.':''}</p>
- ${b.curse?`<p class="peakHint">Grade 67 · ${bAttack(u)?'+22% damage, −12% SPA, ':''}+12% range. Sample curse · ${b.curse.gain==='spa'?'−12% SPA, −2% range':'+12% range, −2% damage'}. Adjust it in Builder.</p>`:''}
- <h3>${u.farm?'Fifth-wave income':'Build stats'} before passives</h3>
+ <h3>${projected?'Best trait · projected':'Recommended setup'}</h3><div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'placement':'placements'}</small>${peakPair(u)}</div>
+ <p class="peakHint">${projected?`<strong>Use ${peakWithoutEther(u).b.trait} without the unconfirmed Ether bonus.</strong><br>`:''}${traitMap[b.trait].desc}${b.trait==='Knight'?' Use two Knight stacks.':b.trait==='Emperor'?' Keep at most three other units in range.':''}${u.farm&&r!=='farm'?' This trait boosts income. Fever rolls supply the support effect.':''}</p>
+ ${b.curse?`<p class="peakHint">${b.rolls.spa?.value===0?'Keep base SPA for the stun cooldown. ':''}Sample curse · ${sample}. Adjust it in Builder.</p>`:''}
+ ${dps?peakComparison(u):''}
+ <h3>${u.farm?'Fifth-wave income before passives':'Builder stats per copy'}</h3>
  <div class="figures">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
- ${r==='dps'?damageExample(u,s,b)+peakEtherComparison(u,b):''}
+ ${dps?'<p class="peakHint">Builder includes selected forms and stack counters. The peak estimate also includes the effects described above.</p>':''}
+ ${dps&&u.id===14?damageExample(u,computeBuild({...b,aura:0,rage:false}).out,b):''}
  ${sandboxNote(u)}
  ${attackProfile(u)}
- ${haxorPanel(u,s.damage)}
+ ${haxorPanel(u,s.damage/misfortuneFactor(b.stacks||0))}
  ${passiveList(u,true)}`
 }
+
 
 ;
 // Overall grades model one slot in a regular run. Use the same setup for the
@@ -3912,14 +3993,14 @@ function openCompare(firstId) {
     <div class="vs-stats"></div>
     <p class="vs-note"></p>
     <span class="vs-status" role="status"></span>`
-  if(peak)box.querySelector('.vs-tools').innerHTML='<strong>Peak builds · Before passives</strong>'
+  if(peak)box.querySelector('.vs-tools').innerHTML='<strong>Peak builds · Active conditions</strong>'
   document.body.append(box)
 
   function readUnit(u) {
     if(peak||overall){
       const build=computeBuild(peak?peakBuild(u):viewedBuild(u,maxed?u.rows.length-1:0)),s=build.out
-      const withTicks=build.b.trait==='Ether'?fullTickDps(build):null
-      return {withTicks,cap:s.cap,cost:s.total,fullCost:s.cap*s.total,range:s.range||null,dps:s.dps||null,allDps:s.slot||null,hit:s.damage||null,spa:s.spa||null,income:s.income||null,allIncome:s.allIncome||null}
+      const peakDps=peak&&peakRole(u)==='dps'?peakBest(u).score:null
+      return {peakDps,cap:s.cap,cost:s.total,fullCost:s.cap*s.total,range:s.range||null,dps:s.dps||null,allDps:s.slot||null,hit:s.damage||null,spa:s.spa||null,income:s.income||null,allIncome:s.allIncome||null}
     }
     const row = u.rows.at(maxed?-1:0)
     const s = mgStats(u,row)
@@ -3963,19 +4044,20 @@ function openCompare(firstId) {
       return `<div class="vs-line">${cells[0]}<span>${title}</span>${cells[1]}</div>`
     }
     box.querySelector('.vs-stats').innerHTML = `
+      ${peak?metric('peakDps','Peak DPS · all copies'):''}
       ${metric('dps','Raw DPS')}
       ${metric('income','Yen / wave',yen)}
       ${metric('hit','Damage / attack')}
       ${attackComparison(pair,maxed)}
       ${metric('spa','SPA',n=>precision(n)+'s',true)}
       ${metric('range','Range',precision)}
-      ${metric('cost',maxed?'Max cost':'Place cost',yen,true)}
+      ${metric('cost',peak?'Build cost':maxed?'Max cost':'Place cost',yen,true)}
       ${metric('cap','Placements')}
-      ${multi?metric('allDps','DPS · all copies')+metric('withTicks','DPS with ticks · all copies')+metric('allIncome','¥/wave · all copies',yen)+metric('fullCost','Cost · all copies',yen,true):''}
+      ${multi?metric('allDps','DPS · all copies')+metric('allIncome','¥/wave · all copies',yen)+metric('fullCost','Cost · all copies',yen,true):''}
       ${boosted?'':`<div class="vs-line vs-traits">${traitTag(peak?peakBuild(pair[0]).trait:overall?viewedBuild(pair[0]).trait:pair[0].trait)}<span>${overall?'Equipped':'Best trait'}</span>${traitTag(peak?peakBuild(pair[1]).trait:overall?viewedBuild(pair[1]).trait:pair[1].trait)}</div>`}`
     const projected=u=>!overall&&!boosted&&(peak?peakBuild(u).trait:u.trait)==='Ether'
     if(pair.some(projected)){
-      const now=u=>projected(u)?traitTag(currentTrait(u)):'<span>—</span>'
+      const now=u=>projected(u)?traitTag(peak?peakWithoutEther(u).b.trait:currentTrait(u)):'<span>—</span>'
       box.querySelector('.vs-stats').insertAdjacentHTML('beforeend',`<div class="vs-line vs-traits">${now(pair[0])}<span>Equip now</span>${now(pair[1])}</div>`)
     }
     if(pair.some(hasCurse)){
@@ -3984,9 +4066,10 @@ function openCompare(firstId) {
     }
     box.querySelector('.vs-note').textContent =
       `Per copy${multi?' unless marked “all copies”':''}. ` +
-      (overall?'Includes the equipped trait, rolls and sample curse where applicable. Direct DPS excludes stacks, ticks and temporary buffs.'+(maxed?' Red and Inverted Spear are selected where available.':''):peak?'Includes recommended traits and applicable grade 67 rolls and example curses. Farm income uses wave five. Tiers also consider passive effects.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
+      (overall?'Includes the equipped trait, rolls and sample curse where applicable. Direct DPS excludes stacks, ticks and temporary buffs.'+(maxed?' Red and Inverted Spear are selected where available.':''):peak?'Peak DPS includes the full attack window across all copies. Raw DPS includes the Builder counters only. Farm income uses wave five.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
         (farms?'Lv 50 unit stats':'Lv 50 combat units')+(pair.some(hasCurse)?'. Excludes traits, curses and passives.':'. Excludes traits and passives.')) + (pair.some(projected)?' Ether assumes +85% damage over time. Our tests didn’t show the bonus.':'')
     const context=pair.map((u,i)=>{
+      if(peak){const b=peakBuild(u);return 'U'+b.step+(b.form?' · '+b.form:'')+(peakRole(u)==='dps'?' · '+peakNotes.dps[u.id]:'')}
       const {hit,dps}=stats[i]
       switch(u.id){
         case 1:return maxed?'Red Black Flash deals '+num(flashDamage(overall?hit:hit*1.1))+' per cast.':'Black Flash deals '+num(flashDamage(hit))+' per cast.'
@@ -3997,11 +4080,8 @@ function openCompare(firstId) {
       }
     })
     if(context.some(Boolean))box.querySelector('.vs-note').textContent+=' '+context.map((t,i)=>t?pair[i].short+' · '+t:'').filter(Boolean).join(' ')
-    if(stats.some(s=>s.withTicks)){
-      box.querySelector('.vs-tools strong').textContent='Peak builds · Ether projection'
-      box.querySelector('.vs-note').textContent+=' The tick row includes direct hits and five ticks on one target. Burns include Heat Aura. Excludes explosions, Grim Scene and Rupture.'
-    }else if(peak)box.querySelector('.vs-tools strong').textContent='Peak builds · Before passives'
-    box.querySelector('[role="status"]').textContent = `${pair[0].name} versus ${pair[1].name} at ${maxed?'max':'base'} upgrade.`
+    if(peak)box.querySelector('.vs-tools strong').textContent='Peak builds · Active conditions'
+    box.querySelector('[role="status"]').textContent = `${pair[0].name} versus ${pair[1].name} ${peak?'with peak builds':'at '+(maxed?'max':'base')+' upgrade'}.`
   }
   drawSide(0)
   drawSide(1)
@@ -4053,7 +4133,7 @@ async function makeTierPoster(){
  if(!rows.length)throw Error('No visible units')
  const peak=isPeak(),rankRole=role,mg=isMG(),dps=mg||role==='dps',income=!mg&&role==='farm'
  const count=rows.reduce((sum,row)=>sum+row.cards.length,0)
- const title=(mg?'Meme God':(peak?'':'Overall ')+roles[role])+' tier list'
+ const title=(mg?'Meme God':(peak?'Peak ':'Overall ')+roles[role])+' tier list'
  const meta=waves[mg?mgMode:mode]+'   ·   '+count+(count===1?' unit':' units')
  const filters=[mg&&mgRole&&roles[mgRole],rarity,damage,onlySaved&&'Saved units'].filter(Boolean).join('   ·   ')
  const logo=document.querySelector('.logo img')
@@ -4232,7 +4312,7 @@ function statTable(units,mg){
    const last=u.rows.at(-1),s=mgStats(u)
    if(!mg){
      const {out}=computeBuild(isPeak()?peakBuild(u):overallBuild(u))
-     return {u,index,name:u.name,rank:grades(role,mode).findIndex(g=>g.includes(u.id)),dps:out.dps||null,place:out.place,cost:out.total,spa:out.spa||null,reach:out.range||null,cap:out.cap,income:out.income}
+     return {u,index,name:u.name,rank:grades(role,mode).findIndex(g=>g.includes(u.id)),dps:isPeak()&&role==='dps'?peakBest(u).score:out.dps||null,place:out.place,cost:out.total,spa:out.spa||null,reach:out.range||null,cap:out.cap,income:out.income}
    }
    return {u,index,name:u.name,rank:mg?mgBoardGrade(u.id):grades(role,mode).findIndex(g=>g.includes(u.id)),base:s.baseDps,boost:s.dps,gain:s.baseDps?mgEffects.damage/mgEffects.spa/u.cap:null,
    dps:!u.farm&&last[2]?last[1]/last[2]:null,place:u.rows[0][0],cost:u.full,spa:last[2]||null,reach:last[3]||null,cap:u.cap,income:last[1]}
@@ -4242,7 +4322,8 @@ function statTable(units,mg){
    const delta=key==='name'?a.name.localeCompare(b.name):a[key]-b[key]
    return (asc?delta:-delta)||(mg?b.boost-a.boost:0)||a.index-b.index
  })
- const head=cols.map(k=>`<button data-sort="${k}" class="c-${k}" aria-label="Sort by ${sortNames[k]}${k===key?(asc?', ascending':', descending'):''}" aria-pressed="${k===key}">${sortNames[k]}${icon(k===key?(asc?'up':'down'):'sort',14)}</button>`).join('')
+ const labels=isPeak()?{...sortNames,cost:"Cost"}:sortNames
+ const head=cols.map(k=>`<button data-sort="${k}" class="c-${k}" aria-label="Sort by ${labels[k]}${k===key?(asc?', ascending':', descending'):''}" aria-pressed="${k===key}">${labels[k]}${icon(k===key?(asc?'up':'down'):'sort',14)}</button>`).join('')
  const cell=(r,k)=>{
    const u=r.u,v=r[k]
    if(k==='name')return `<span class="unitName c-name">${portrait(u)}<span>${u.name}<small>${mg?'Max '+u.cap+' → 1':isPeak()?peakBuild(u).trait:overallTrait(u)}</small></span></span>`
@@ -4251,7 +4332,7 @@ function statTable(units,mg){
    return `<span class="c-${k}">${value}</span>`
  }
  return `<div class="statsWrap ${mg?'mg-table':'normalStats'} ${farming?'farmStats':''}"><div class="statLine statHead">${head}</div>${rows.map(r=>`<button data-unit="${r.u.id}" class="statLine ${mg?'mg-row':''}">${cols.map(k=>cell(r,k)).join('')}</button>`).join('')}</div>
- ${mg?'':`<p class="statsNote">${isPeak()?farming?'Financier income per copy on wave five, before farm passives.':'Per copy before passives and damage over time. '+(role==='dps'?'Ether assumes +85% DoT. Open a unit for its current alternative.':'Open a unit for its peak conditions.'):farming?'Midas income per copy before refunds and challenges.':'Overall builds at max upgrade. DPS is per copy before stacks, ticks and temporary buffs. Gowjo uses Red and Toju uses Inverted Spear.'}</p>`}`
+ ${mg?'':`<p class="statsNote">${isPeak()?farming?'Financier income per copy on wave five, before farm passives.':role==='dps'?'Peak DPS includes all copies, favorable rolls and full ticks. Other stats are per copy. Ether assumes +85% DoT.':'Builder stats per copy. Open a unit for its peak conditions.':farming?'Midas income per copy before refunds and challenges.':'Overall builds at max upgrade. DPS is per copy before stacks, ticks and temporary buffs. Gowjo uses Red and Toju uses Inverted Spear.'}</p>`}`
 }
 function animateIn(node,from,ms=200){
  if(node&&!reduceMotion.matches&&node.animate)node.animate([from,{transform:'none',opacity:1}],{duration:ms,easing:'cubic-bezier(.17,.74,.24,1)'})
