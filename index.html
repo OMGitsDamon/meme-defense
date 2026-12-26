@@ -1040,6 +1040,12 @@ dialog#detail,dialog#modal{background:#191a21;border-color:#373947}
 .rankStrip>div{display:grid;justify-items:center;align-content:space-between;gap:6px;padding:9px 0;background:#11121a;border-radius:8px}
 .rankStrip .current{background:#302943;box-shadow:inset 0 0 0 1px #7560a7}
 .rankStrip .current small{color:#ebe4ff}
+.layout:has(#preview) .cards .tile small{font-size:.78rem;line-height:1.15;margin-top:-3px}
+.lineup .teamCurse{font-size:.76rem;line-height:1.35;color:#beb9d1}
+#detail .tradeoff .aura{padding:10px 5px}
+#detail .tradeoff .aura strong{display:block;margin:14px 0 5px;font-size:.9rem}
+#detail .tradeoff .aura small{display:block;padding:3px 4px;line-height:1.5}
+#detail .tradeoff .aura :is(td,th){font-size:clamp(.72rem,2.85vw,.86rem);padding:6px 3px}
 .rankStrip small{font-size:clamp(.72rem,2.8vw,.83rem);text-align:center}
 #detail .rankReason{margin:12px 0}
 #detail .rankExample,.aura{background:#11121a;border-radius:10px;padding:12px 14px;font-size:.91rem;margin:12px 0 0}
@@ -1506,33 +1512,33 @@ const unitMap=Object.fromEntries(roster.map(u=>[u.id,u]))
 const shortNames={21:'Zapper (OC)',22:'Golden Feddy',32:'Sorceress (Hex)',35:'Honeybun'}
 const byId=id=>unitMap[id]
 const liveRoster=roster.filter(u=>u.id!==7)
-// Standard grades compare one team slot under normal conditions. Raw DPS stays separate.
+// Overall grades weigh a fully built slot across the run, including ramp and coverage.
 const idsByRole={
  dps:{
-  all:[[12,16,1,8,3,25],[10,23,27,30],[14,20,5,29,18,9,21,22,32],[38],[37,33,34,36,35]],
-  '15':[[12,16,1,27],[8,3,25,30,23,10,32],[29,20,9,5,18,22],[14,21,38],[33,37,34,36,35]],
-  '20':[[12,16,1,8,3,25],[10,23,27,30],[14,20,5,29,9,18,21,22,32],[38],[37,33,34,36,35]],
-  inf:[[12,1,10,16,8,3,14,25],[23,29,30,27],[20,18,9,5,21,22,32],[38],[37,33,34,36,35]]
+  all:[[12,16,1,3,8],[9,10,25,27,23,30],[14,5,20,32,18,29,21],[22,38,33],[37,34,36,35]],
+  '15':[[16,12,1,27],[9,8,3,25,30,23],[10,5,32,20,21,18],[14,29,22,38,33],[37,34,36,35]],
+  '20':[[12,16,1,3,8,9],[25,10,23,27,30],[5,14,20,32,18,21,29],[22,38,33],[37,34,36,35]],
+  inf:[[12,3,16,1,10,8],[14,25,9,23,30,27],[29,5,18,20,32,21],[22,38,33],[37,34,36,35]]
  },
  buff:{
-  all:[[29,6],[30,23,25],[27],[47],[22]],
-  '15':[[6,29],[30,23],[25,27],[47],[22]],
-  '20':[[29,6],[23,30,25],[27],[47],[22]],
-  inf:[[29,6],[23,30,25],[27],[47],[22]]
+  all:[[6,29],[23,30,25],[27],[47],[22]],
+  '15':[[6,29],[23,30],[25,27],[47],[22]],
+  '20':[[6,29],[23,25,30],[27],[47],[22]],
+  inf:[[29,6],[23,25,30],[27],[47],[22]]
  },
  debuff:{
-  all:[[8,21],[20],[35,32]],
-  '15':[[21],[8,20],[35,32]],
-  '20':[[8,21],[20],[35,32]],
-  inf:[[8,21],[20],[35,32]]
+  all:[[8,21],[20],[32,35]],
+  '15':[[21,8],[20],[32,35]],
+  '20':[[8,21],[20],[32,35]],
+  inf:[[8,21],[20],[32,35]]
  },
  cc:{
-  all:[[3,21,34,1,5],[22,10,33],[30],[47,32]],
-  '15':[[34,21],[3,5,22,1,33],[10,30],[47],[32]],
-  '20':[[3,21,34,1,5],[22,10,33],[30],[47,32]],
-  inf:[[3,1,21,10,22,5],[34,33],[30],[47,32]]
+  all:[[3,21,5],[34,1,22,10,33],[30,32],[47]],
+  '15':[[21,34,5],[3,1,22,33],[10,30,32],[47]],
+  '20':[[3,21,5],[1,34,22,10,33],[30,32],[47]],
+  inf:[[3,21,1,5],[10,22,34,33],[30,32],[47]]
  },
- farm:{all:[[46,47]],'15':[[46],[47]],'20':[[46,47]],inf:[[47],[46]]}
+ farm:{all:[[46],[47]],'15':[[46],[47]],'20':[[46,47]],inf:[[47],[46]]}
 }
 const waves={all:'All waves','15':'15 waves','20':'20 waves',inf:'Infinite'}
 const modes=['15','20','inf']
@@ -1541,17 +1547,17 @@ const roles={dps:'DPS',buff:'Buffers',debuff:'Debuffers',cc:'Crowd Control',farm
 const reasons={
  dps:{
   1:'From upgrade 4, Red hits in a size 6 line for 10% extra damage. Blue splits the attack into two hits in a size 5 circle and adds 10% range. Press Black Flash during Spark for a separate hit worth 1.5× the full attack. Red’s bonus carries through. Ten charges unlock Hollow Nuke.',
-  3:'Kills and assists give +1% damage each up to +50%. Spending Misfortune keeps that bonus intact. He gets Full AoE at U8 and a 250% in-range nuke after spending 100 Misfortune at U9. The ¥3,150 placement and late upgrades slow him down in 15 waves.',
+  3:'Kills and assists give +1% damage each up to +50%. Spending Misfortune keeps that bonus intact. He gets Full AoE at U8 and a 250% in-range nuke after spending 100 Misfortune at U9. He needs takedowns and time to spend Misfortune, so he contributes less in short runs.',
   5:'Giga Impact reaches the full area from upgrade 6. Mogged permanently slows enemies by 15%, giving both copies more time to attack.',
   
   8:'La Pasion covers his full range at U6. Each copy can land five 35% Slash ticks on the same target. Even one copy can overlap its Slashes. A Slashed enemy dying in range cuts SPA by 15% for 6s. A hit during that window can start about 6s of Rupture.',
   9:'Upgrade 4 unlocks Sky Slam and Soldier Boy. Upgrade 5 adds Lazer and slows his attack interval from 7s to 12.5s. His boss damage triples at 25% HP and he ignores half of type resistance. The doubled Emperor bonuses belong to the trait build.',
   10:'Upgrades 6–7 cover his full range for Devour kills. Upgrade 8 switches to a size 8.5 circle. At 100 stacks his attack doubles. Within eight studs the orbit deals 6,500 per second, rising to 8,775 against Banned enemies.',
-  12:'Raga starts at 2,600 true DPS. Save up at upgrade 5 to buy through the DPS dip at 6 and 7. Each wave adds 2% damage up to 120% after 60 waves. Repeat blocks, cleared debuffs and kills on Doom’s Mana Fissure marks build Accelerated Spin. Modified kills can cut the current cooldown.',
+  12:'His unmodified opener deals 2,600 true DPS. Move quickly through the DPS dip at U6 and U7. Each wave adds 2% damage up to 120% after 60 waves. Repeat blocks, cleared debuffs and kills on Doom’s Mana Fissure marks build Accelerated Spin. Modified kills can cut the current cooldown.',
   14:'Speed has Full AoE at base, U1 and U3–4. U5 switches to a five-hit line. Each kill adds 35 Aura. Without decay, eight kills start subscriber growth and 29 fill the initial cap. Aura boosts damage and attack speed only. After seven idle seconds he loses 15 Aura/s.',
   16:'Playful Cloud splits 1.65× damage across seven hits. Three U3 attacks triggered one, three and two Slashes. Each adds two ticks at 30% of a hit. The katana executes low-health non-bosses in a line. Switch to Inverted Spear for true damage across his full range. Each copy uses one weapon at a time.',
   18:'Scream of fate hits the entire area seven times from U6. Those hits count as one attack. At base, stacks appeared after attacks 6 and 7, followed by extra true damage on attacks 7 and 8. Nearby allies doing the 67 idle improve his damage and SPA.',
-  20:'U4 deals 968 raw DPS per copy at 24 range. U5 trades that for 799 DPS, 27 range and a larger circle. Both copies can burn the same enemy. Let Raga finish Mana Fissure targets to build Spin. Five ticks bring each attack to 3.5× damage, or 6× inside Heat Aura.',
+  20:'Before build bonuses, U4 deals 968 raw DPS per copy at 24 range. U5 trades that for 799 DPS, 27 range and a larger circle. Both copies can burn the same enemy. Let Raga finish Mana Fissure targets to build Spin. Five ticks bring each attack to 3.5× damage, or 6× inside Heat Aura.',
   21:'Airstrike reaches the entire area at max upgrade. On a missed stun, one chain deals 25% of the full attack per enemy. At U2, Shock raises hits 2–5 by 20%, bringing Electro Zap to 1.41× on a fresh target. Stuns build Charge instead.',
   22:'Both placements can send enemies back through allied attacks. There is no extra direct hit from Displacement, and the Void link boosts three other units.',
   23:'Each of Fuga’s six hits adds a delayed magical hit worth 33% of that hit’s damage. Black Flash chance starts at 10% and rises with successful flashes. Soul Pulse lists a 3% chance when another JJK unit deals damage. Its multi-hit trigger rate is unconfirmed.',
@@ -1568,7 +1574,7 @@ const reasons={
   38:'Up to three skeletons inherit 7.5% of her damage each. Sorceress (Hex) summons more, inherits more damage and gains attack bonuses.'
  },
  buff:{
-  6:'Party Time boosts your units anywhere on the map. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. Each stage adds five percentage points to the upgrade discount. At max, the 15% bonus multiplies with Tempo for +49.5% damage. Keep farms in range. Across waves 1–7, Hype Squad added ¥3,950 to one base Mr. B.E.S.T without a trait on Dancing Girl and ¥5,925 with Origin.',
+  6:'Origin gives about +22.5% damage to your units anywhere on the map at max, even between waves. Without a trait, damage rises by about 5%, 7%, 10% and 15% from placement to max. Each stage adds five percentage points to the upgrade discount. At max, the 15% bonus multiplies with Tempo for +49.5% damage. Keep farms in range. Across waves 1–7, Hype Squad added ¥3,950 to one base Mr. B.E.S.T without a trait on Dancing Girl and ¥5,925 with Origin.',
   29:'Aim both units at the same enemy. Tempo raised Butcher from 2.37K to 3.08K damage and cut SPA from 4.7s to 4.2s at base. The U5 Sandbox test showed the same boost, with three gaps of about 2.5–3s on one Balloon. With max traitless Dancing Girl, Butcher hit for 3,546 while Tempo was active. The base cone (19 range) and U1 line (size 10.5, 21 range) both attack every 5.5s before bonuses. U2 slows to 14.5s.',
   30:'Knight’s Dignity gives other innate physical attackers 1.25× damage in range, or 1.5× for Earth. Copies do not stack. We saw +50% on Chad and +25% on Butcher. Max Origin Dancing Girl raised Butcher’s combined bonus to 53.1%.',
   23:'Brotherhood gives nearby JJK allies +15% damage and −5% SPA. A lone Itaduro cannot buff himself. Two copies in each other’s range buff each other once. Bullseye extends coverage.',
@@ -1589,17 +1595,17 @@ const reasons={
   3:'At U9, two /STUN casts 8s apart held a boss for 18s. Each costs 10 Misfortune. A recast can catch new enemies while the first group is still frozen. His separate 2s stun triggers every fifth attack.',
   5:'Mogged permanently reduces movement speed by 15%. From upgrade 6, Giga Impact covers every enemy in range. Place Chad early along the path to slow more of the wave.',
   10:'Close enemies can be slowed by up to 35% once he has enough Devour stacks. Distance and competition for kills limit the effect.',
-  21:'Upgrade 1 gives the fastest attempts at 4.8s each. Max upgrade covers the whole area. At ten charges the next attack stuns enemies in range for two seconds and raises the stun chance cap to 60%.',
+  21:'Upgrade 1 gives the fastest attempts at 4.8s before bonuses. Max upgrade covers the whole area. At ten charges the next attack stuns enemies in range for two seconds and raises the stun chance cap to 60%.',
   22:'A 25% proc sends targets back 15 studs and slows them. Each enemy has a 6s cooldown. Three triggers on that enemy start Nightmare Loop, which favors long fights.',
   30:'Each attack stops enemies for half a second. Stagger the two copies for more interrupts.',
   32:'Graveyard lets Hex reach the whole area. It still slows by only 10% for four seconds every fifth attack.',
-  33:'Two copies can try for three-second stuns every 4.8s at upgrade 1. Chain hits raise the chance up to 45%.',
+  33:'Two copies can try for three-second stuns every 4.8s at upgrade 1 before bonuses. Chain hits raise the chance up to 45%.',
   34:'Base attacks line up with the five-second cooldown for a two-second stun. Stagger both copies. Extra haste can make the next hit arrive too soon.',
   47:'Only 666 and 777 move enemies back. Their timing is random, so keep a dedicated control unit.'
  },
  farm:{
-  46:'Two copies at upgrade 2 cost ¥7,700 together and pay ¥5,500 per wave. Beast Challenge offers extra income every third wave if you complete it.',
-  47:'Upgrading costs ¥30,000 including placement. The ¥9,000 base payout leads in long runs. Linked JJK kills and Black Flashes add Fever, but no specific triple is guaranteed.'
+  46:'Before Midas, two copies at upgrade 2 cost ¥7,700 together and pay ¥5,500 per wave. Beast Challenge offers extra income every third wave if you complete it.',
+  47:'Before Midas, upgrading costs ¥30,000 including placement. The ¥9,000 base payout leads in long runs. Linked JJK kills and Black Flashes add Fever, but no specific triple is guaranteed.'
  }
 }
 const speedWindows={
@@ -1614,26 +1620,26 @@ const strategies={
   'Open with Pop King for ¥1,000. Place Jogu at a bend so enemies stay in his range for five seconds. Put both Dooms where they can hit the same stretch.',
   'Keep Doom at U4 for faster attacks or buy U5 for a wider circle. Both burns tick independently. Overlapping Heat Auras give no extra multiplier.',
   'Use c00lkid’s /STUN to keep targets in the aura. Two casts eight seconds apart held a boss for 18 seconds. Save the nuke for enemies still in his range.']},
- '15':{title:'Fast start',best:0,core:[29,16,12,27],flex:6,intro:'Pop King opens for ¥1,000. Toju helps pay for upgrades while Raga and Lazybones cover the boss.',steps:[
+ '15':{title:'Fast start',best:0,core:[29,16,12,1],flex:27,intro:'Pop King tags the opening pack. Two Tojus cover the lane while Raga and Gowjo deal steady damage without waiting for kills.',steps:[
   'Place Pop King first. Save ¥1,400 for Toju and unlock Playful Cloud at U3. Its seven hits share one attack in a size 7 circle. Slash can trigger several times in one attack. Each takedown returns ¥84 at base price.',
-  'Pop King already attacks every 5.5s. Keep his base cone for spread or take U1 for a longer line. Aim Toju and Raga at the same pack for Tempo.',
-  'Place Lazybones where he can get six quiet seconds before the boss arrives. Even without sleep, a boss in range doubles his damage.']},
- '20':{title:'JJK burst',best:0,core:[29,12,1,23],flex:16,intro:'Stack Tempo and Brotherhood on the same attackers. Frequent JJK hits give Itaduro more chances to trigger Soul Pulse.',steps:[
-  'Open with Pop King for ¥1,000. Add Raga at ¥1,650 and aim at the same pack for Tempo. Choose the base cone or U1 line. Both attack every 5.5s.',
-  'Keep Raga and Gowjo inside Brotherhood. Place two Itaduros in each other’s range so both also gain +15% damage and −5% SPA. The aura does not stack.',
-  'From U4, use Red for a line or Blue for reach. Press Black Flash during Spark. Red gives the stronger burst at 1.65× base damage. Start Domain 5.35s before a dangerous push. Raga and Itaduro keep attacking while Gowjo pauses.']},
+  'Keep Pop King at base or U1 for frequent Tempo tags. Put Raga on the same stretch, then add Gowjo. Use Red for damage and Blue if you need the extra reach.',
+  'At U7, use Toju’s Inverted Spear for full-area true damage. Swap one copy to Playful Cloud to focus a boss or to the katana for a non-boss execute.']},
+ '20':{title:'JJK burst',best:0,core:[29,12,1,16],flex:23,intro:'Use Pop King to tag targets for Tempo. Keep Toju’s two copies for full-area coverage and Raga and Gowjo for sustained damage.',steps:[
+  'Open with Pop King for ¥1,000. Add Raga early for wave scaling. Use Haste III on the base cone or U1 line to reapply Tempo to each pack.',
+  'Place both Tojus so their attacks overlap. Use the U7 spear for full-area true damage. Switch one to Playful Cloud against a tough target that stays in the circle.',
+  'From U4, use Red for a line or Blue for reach. Press Black Flash during Spark. Red gives the stronger burst at 1.65× base damage. Start Domain 5.35s before a dangerous push. Raga and Toju keep attacking while Gowjo pauses.']},
  inf:{title:'Endless scaling',best:1,core:[29,12,3,1],flex:14,intro:'Raga gains damage each wave, c00lkid earns Misfortune from assists and Gowjo can stop a dangerous push.',steps:[
-  'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets every 5.5s. Upgrade to 5/5 for albums if you can afford slower attacks. Sell after five waves for damage and range. Place farms in his circle for about 5% of the current album price per payout.',
+  'Open with Pop King for ¥1,000. Use the base cone or U1 line to tag shared targets frequently with Haste III. Upgrade to 5/5 for albums if you can afford slower attacks. Sell after five waves for damage and range. Place farms in his circle for about 5% of the current album price per payout.',
   'Place Raga early and let c00lkid assist on the same targets. At U9, reserve 20 Misfortune for two /STUN casts. Spend extra on Enhance for stronger Slash ticks.',
   'Cast /STUN when a group enters range and recast about 8s later. Save Gowjo’s Domain for enemies outside that area or gaps between stuns. Press Black Flash during each red Spark window to build ten charges for Hollow Nuke.']},
  buff:{title:'Buff support',best:0,core:[29,30,23,6],flex:27,intro:'Match the auras to physical and JJK attackers. Dancing Girl’s global bonuses apply to your own units.',steps:[
-  'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies gain Tempo when they hit enemies he recently attacked. Tempo lasts about 10s. With max traitless Dancing Girl, the two buffs give +49.5% damage and −10% SPA while both are active.',
+  'Spend the initial ¥1,000 on Pop King. Use his base cone or U1 line. Allies gain Tempo when they hit enemies he recently attacked. Tempo lasts about 10s. Max Origin Dancing Girl and Tempo together project to +59.25% damage and −10% SPA during overlap.',
   'Ultra Knight reaches 25 range at U1 and 22 at max. Use Bullseye for wider coverage and put Origin on Dancing Girl. Keep Earth attackers like Chad in Ultra Knight’s range for +50% damage and JJK units in Itaduro’s range. Extra copies of either aura do not stack. With Ultra Knight and max Origin Dancing Girl, Butcher’s damage rose from 2.37K to 3.63K.',
-  'Place Dancing Girl so both farms fit in her range. On waves 1–2, Hype Squad added ¥750 per payout with Origin or ¥500 without it. With Origin at max, Party Time gives your units about +22.5% damage and 30% off upgrades anywhere on the map. Ultra Knight reverses Earth penalties for everyone.']},
- debuff:{title:'Resistance break',best:0,core:[32,8,21,35],flex:20,intro:'Give physical and magical teammates separate attack windows. Keep a magical attacker ready for Darkrock.',steps:[
+  'Place Dancing Girl so your farms fit in her range. On waves 1–2, Hype Squad added ¥750 per payout with Origin or ¥500 without it. With Origin at max, Party Time gives your units about +22.5% damage and 30% off upgrades anywhere on the map. Ultra Knight reverses Earth penalties for everyone.']},
+ debuff:{title:'Resistance break',best:0,core:[32,8,21,20],flex:35,intro:'Give physical and magical teammates separate attack windows. Keep a magical attacker ready for Darkrock.',steps:[
   'Open with Sorceress (Hex) for ¥1,000. Upgrade 1 is her fastest attack interval. Every fifth attack creates four seconds of physical vulnerability.',
   'At U6, Butcher spreads Slash across his full range. Let a Slashed enemy die in range, then time physical attacks for the pink broken heart. Rupture boosts physical damage by 30% for about 6s from the hit that applies it.',
-  'Time magical hits during the four seconds of Shock. Overcharged Zapper’s own Electro Zap benefits from hit two onward. Stinky appeared for about 10s but did not visibly break Darkrock’s Physical immunity.']},
+  'Use Doom to cover explosive enemies. Time magical attacks during the four seconds of Shock from Overcharged Zapper. If an ally runs Raga, let him finish Doom’s marked targets to earn Spin.']},
  cc:{title:'Lane lockdown',best:0,core:[34,21,3,1],flex:22,intro:'Feddy and Zapper cover the opening. Once c00lkid reaches U9, use consecutive stuns to keep dangerous enemies in range of your attackers.',steps:[
   'Open with Feddy for ¥1,000. Keep both copies at base and stagger their five-second attacks. The two-second stun works without Void.',
   'Place c00lkid where he can earn assists. Save 20 Misfortune. Cast /STUN when the enemy enters range and recast about 8s after it stops moving. This held a boss for 18s. Recasts also catch new enemies in range.',
@@ -1642,16 +1648,16 @@ const strategies={
 const farmLabels=['Mr. B.E.S.T','Hakuro','Both farms']
 const flexText={
  burn:'Max Dancing Girl before upgrading both Dooms. With Origin, look for 30% off on the upgrade button. Without a trait, the max discount is 20%.',
- '15':'Max Dancing Girl with Origin before expensive upgrades for about +22.5% damage and 30% savings. Without a trait, expect +15% and 20% savings. Keep the farm in range from wave 1 for an extra ¥750 per payout with Origin, rising by ¥75 every two waves.',
- '20':'From U5, Toju’s katana executes non-bosses at 15% HP or below in a line. At U7, the spear covers his full range with true damage. To build Raga’s Spin faster, swap Toju for Doom and let Raga finish marked enemies.',
+ '15':'Keep Lazybones downstream. Six quiet seconds set up his wake-up pair for the boss. Even without sleep, the boss bonus still applies.',
+ '20':'Place two Knight Itaduros in mutual range. Each gains Brotherhood from the other. Keep Raga and Gowjo inside the aura too. For a Spin-focused alternative, replace Itaduro with Doom and let Raga finish marked targets.',
  inf:'Eight eliminations give Speed 280 Aura if he stays active. He starts gaining subscribers at 250. Each reset raises his cap by 50.',
  buff:'Lazybones doubles positive stage bonuses for every player.',
- debuff:'Doom cancels death blasts. If a teammate runs Raga, let Raga finish Mana Fissure targets to build Accelerated Spin.',
+ debuff:'Honeybun adds Stinky. His hits gained about 15% damage on Stone. Keep a magical attacker for Darkrock, where Stinky did not break Physical immunity.',
  cc:'Place Golden Feddy just past c00lkid’s coverage so a 15-stud setback can send escaped enemies back into stun range.'
 }
 const farmAdvice=[
  'Once the opening is safe, place Mr. B.E.S.T for ¥550 per copy. At upgrade 2 the pair earns ¥5,500 per wave. Take the timed challenge every third wave. The last upgrade needs six payouts to break even.',
- 'Add Hakuro for ¥750 once the first enemies are covered. Connect nearby JJK attackers for extra Fever on kills and Black Flashes. Max income is ¥9,000 per wave before rolls. The last upgrade needs six payouts to break even.',
+ 'Add Hakuro for ¥750 once the first enemies are covered. Connect nearby JJK attackers for extra Fever on kills and Black Flashes. Base income at max is ¥9,000 per wave before rolls. The last upgrade needs six payouts to break even.',
  'Build two Mr. B.E.S.T copies to upgrade 2, then add Hakuro near them. A 333 roll boosts nearby farms on the next wave. Together the maxed farms earn ¥16,000 per wave before bonuses.'
 ]
 const teamIds=(m,f)=>[...strategies[m].core,...(f===2?[46,47]:[strategies[m].flex,46+f])]
@@ -1987,7 +1993,8 @@ function portrait(u,cls=''){
 }
 function tile(id,mini=false){
  const u=byId(id)
- return `<button data-unit="${id}" class="tile ${mini?'mini':''}" title="${u.name} · ${traitSummary(u)}" aria-label="${u.name}, open unit details">${portrait(u)}<span class="name">${u.short}</span>${mini?`<span class="miniRole">${roleLabels[id]||roles[u.roles[0]]}</span>`:''}</button>`
+ const b=mini?lineupBuild(u,preview):overallBuild(u)
+ return `<button data-unit="${id}" class="tile ${mini?'mini':''}" title="${u.name} · ${kitText(b)}" aria-label="${u.name}, ${b.trait}, open unit details">${portrait(u)}<span class="name">${u.short}</span>${mini?`<span class="miniRole">${roleLabels[id]||roles[u.roles[0]]}</span>`:`<small>${b.trait}</small>`}</button>`
 }
 function banner(){
  const [, ,title]=pages[page]
@@ -2069,7 +2076,7 @@ function switchTeam(m,f){
 }
 function tierPage(){
  const focus={
-  dps:{all:'Damage, AoE, passives and placement limits across all modes.',15:'Early damage and boss finishers matter most over 15 waves.',20:'Extra attacks, burns and reliable team effects have more time to pay off.',inf:'Long runs reward repeated triggers, sustained damage and growing stacks.'}[mode],
+  dps:{all:'Damage across all waves, including coverage, uptime and legal copies.',15:'Early damage and boss finishers matter most over 15 waves.',20:'Extra attacks, burns and reliable team effects have more time to pay off.',inf:'Long runs reward repeated triggers, sustained damage and growing stacks.'}[mode],
   buff:'Grades reflect how many allies benefit and how often the buff is active.',
   debuff:'Grades weigh the effect on enemies and how reliably allies can use it.',
   cc:'Grades weigh how long, how often and how many enemies a unit can stop.',
@@ -2087,11 +2094,11 @@ function tierPage(){
  <div class="tools">${isPeak()?'':select('wave','Rank by wave count',waves,mode)}
  <button class="square viewSwitch" data-view aria-label="${tableView?'Show tier cards':'Show stat table'}" title="${tableView?'Show tier cards':'Show stat table'}">${icon(tableView?'grid':'list',19)}</button>
  <button class="square ${filters?'marked':''}" data-filters title="Filter units" aria-label="Filter units">${icon('filter',19)}</button></div></div>
- ${isPeak()?`<div class="mg-caption"><span>${role==='farm'?'Best payout with max upgrades and an active farm passive.':'Max upgrades, grade 67 rolls and active passives. Setup time and cost don’t affect tiers.'}</span><button data-help aria-label="How peak rankings work">${icon('info',19)}</button></div>`:`<div class="mg-caption"><span>${focus} Select a unit to see why.</span><button data-help aria-label="How rankings work">${icon('info',19)}</button></div>`}
+ ${isPeak()?`<div class="mg-caption"><span>${role==='farm'?'Best payout with max upgrades and an active farm passive.':'Max upgrades, grade 67 rolls and active passives. Setup time and cost don’t affect tiers.'}</span><button data-help aria-label="How peak rankings work">${icon('info',19)}</button></div>`:`<div class="mg-caption"><span>${role==='farm'?'Midas · ': 'Optimized builds · '}${focus} Open a unit for its setup.</span><button data-help aria-label="How rankings work">${icon('info',19)}</button></div>`}
  ${filters?`<div class="applied">${[rarity,damage,onlySaved?'Saved only':''].filter(Boolean).join(' · ')} <button class="link" data-reset>Clear filters</button></div>`:''}
  ${tableView&&shown.length?statTable(shown,false):`<div id="rows">${rows||'<div class="empty">No matching units in this role.<button class="action" data-reset>Clear filters</button></div>'}</div>`}
  ${role==='farm'&&!isPeak()?farmComparison():''}
- <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>${isPeak()?'Peak builds':'Normal units'} · ${role==='farm'?'Lv 50 payouts':'Lv 50 combat stats'}</span></div></div>
+ <div class="boardFoot"><button data-help>${icon('info',17)} How rankings work</button><span>${isPeak()?'Peak builds':'Overall builds'} · ${role==='farm'?'Lv 50 payouts':'Lv 50 combat stats'}</span></div></div>
  <aside>${isPeak()?peakSidebar():'<section class="panel" id="preview"></section>'}
  <section class="panel key"><h2>${icon('layers',22)}Tier guide</h2>${labels.map((s,i)=>`<div class="line"><span class="tiny t${i}">${tierColors[i]}</span>${s}</div>`).join('')}<button data-help class="infoLink">Ranking criteria ${icon('info',16)}</button></section></aside></div>`
  if(!isPeak())previewPanel()
@@ -2112,19 +2119,19 @@ const teamName=k=>k==='burn'?'Burn':waves[k]||roles[k]
 function teamPage(){
  const t=strategies[strategy],ids=teamIds(strategy,farm)
  const speedPlan=strategy==='inf'&&farm!==2
- const title=speedPlan?'Let Pop King tag the pack and Speed finish it. Raga gains damage each wave. At U9, reserve 20 Misfortune for two /STUN casts from c00lkid. Spend extra on Enhance.':t.intro
+ const title=speedPlan?'Let Pop King tag the pack and Speed finish it. If Speed struggles to earn kills, use two Knight Tojus instead. Raga gains damage each wave. At U9, reserve 20 Misfortune for two /STUN casts from c00lkid. Spend extra on Enhance.':t.intro
  const steps=speedPlan?[
   'Open with Pop King for ¥1,000. Save ¥1,550 for Speed and let him finish weakened enemies before stronger attacks take the kills.',
-  'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. For Tempo, Pop King’s base cone and U1 line both attack every 5.5s.',
+  'Use Speed’s Full AoE at upgrades 3–4 to finish scattered enemies. Move to upgrade 5 for higher damage when the lane suits his size 6.5 line. Keep Pop King at base or U1 with Haste III for frequent Tempo tags.',
   'Cast /STUN as Speed enters his 15s Rage. Recast about 8s later to keep targets in reach through the burst. Use Red Black Flash during Spark for burst. Hold Gowjo’s freeze for enemies outside c00lkid’s range.'
  ]:t.steps
  $('#content').innerHTML=`<div class="teamTabs tabs">${[...modes,...Object.keys(strategies).filter(k=>!modes.includes(k))].map(k=>`<button data-plan="${k}" aria-pressed="${strategy===k}">${icon(k==='burn'?'dps':modes.includes(k)?k==='inf'?'infinity':'layers':k)}${teamName(k)}</button>`).join('')}</div>
  <section class="panel teamSheet"><div class="flexBetween"><div><div class="eyebrow">${strategy==='burn'?'Burn team':modes.includes(strategy)?waves[strategy]:'Co-op support'} · ${farm===2?'2 farms':'1 farm'}</div><h2>${t.title}</h2></div><div class="picker"><span>Farm slots</span><div class="segments">${farmLabels.map((s,i)=>`<button aria-pressed="${farm===i}" data-farm="${i}">${s}${i===t.best?`<span title="Recommended" aria-label="Recommended">${icon('tick',16)}</span>`:''}</button>`).join('')}</div></div></div>
  <p>${title}</p>
- <div class="lineup">${ids.map(n=>{const u=byId(n);return `<button data-unit="${n}" title="${u.name}">${portrait(u)}<strong>${u.short}</strong><span>${roleLabels[n]}</span>${traitTag(currentTrait(u))}${etherLeader(n)?`<small>For now · ${u.trait} projected</small>`:''}</button>`}).join('')}</div>
+ <div class="lineup">${ids.map(n=>{const u=byId(n),b=lineupBuild(u);return `<button data-unit="${n}" title="${u.name} · ${kitText(b)}">${portrait(u)}<strong>${u.short}</strong><span>${roleLabels[n]} · ×${computeBuild(b).out.cap}</span>${traitTag(b.trait)}${b.curse?`<small class="teamCurse">${curseStats[b.curse.gain].bonus} / ${curseStats[b.curse.cost].cost}</small>`:'<small class="teamCurse">No curse</small>'}</button>`}).join('')}</div>
  <div class="flexBetween switchTip"><span>${icon('info',17)}${farm===2?`Using both farms replaces ${byId(t.flex).short}.`:flexText[strategy]}</span><button data-copy>${icon('copy',17)}Copy lineup</button></div></section>
  <div class="guidegrid"><section class="panel"><h2>${icon('target',23)}Game plan</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></section>
- <section class="panel"><h2>${icon('farm',24)}Farm timing</h2><p>${farmAdvice[farm]}</p><p class="muted">Prices assume base income. Buffs and discounts can bring the break-even point forward.</p><button class="link" data-econ>Compare farm income</button></section></div>`
+ <section class="panel"><h2>${icon('farm',24)}Farm timing</h2><p>${farmAdvice[farm]}</p><p class="muted">The figures above use base payouts. With Midas, all farm placements at max earn <strong>${yen(ids.filter(id=>byId(id).farm).reduce((sum,id)=>sum+computeBuild(lineupBuild(byId(id))).out.allIncome,0))} per wave</strong> before refunds, challenges and other bonuses.</p><button class="link" data-econ>Compare farm income</button></section></div>`
 }
 function traitTag(name){
  const t=traitMap[name]
@@ -2163,12 +2170,14 @@ function showDialog(key){
  let html=''
  if(key==='search'||key==='saved')html=`${key==='search'?`<label class="textInput">${icon('search')}<input type="search" id="query" placeholder="Unit, attack, passive, command or trait" aria-label="Unit, attack, passive, command or trait" autocomplete="off" autofocus></label>`:''}<div id="results"></div>`
  if(key==='filters')html=[['Rarity','rare',rarity,rarityList],['Damage type','damage',damage,['Physical','Magical','True']]].map(([label,id,val,opts])=>`<div class="field"><strong>${label}</strong>${select(id,label,Object.fromEntries(['',...opts].map(v=>[v,v||'All'])),val)}</div>`).join('')+`<label class="savedOnly"><input id="onlySaved" type="checkbox" ${onlySaved?'checked':''}>Saved units only</label><div class="flexBetween"><button class="link" data-reset>Reset</button><button class="action" data-apply>Apply filters</button></div>`
- if(key==='help')html=`<div class="explain"><p>The guide uses 28 playable units, 84 passives and attack patterns from 98 screenshots. The Dec 25 update checked every upgrade against the in-game wiki. Sandbox tests checked Misfortune, Aura, overlapping damage, Heat Aura, Emperor, Tempo and Party Time. Doom’s Ether test also matched in Story. Tiers estimate overall usefulness across waves without simulating maps or enemy counts.</p>
+ if(key==='help')html=`<div class="explain"><p>Overall ranks the value of one team slot in a typical run. We weigh sustained damage, coverage, downtime and team utility. These grades reflect unit stats and Sandbox tests. We haven’t simulated clear times.</p>
  <h3>Read the board</h3><p>S is highest and D is lowest. The leftmost units are our first picks within each row. Open a unit for the passive effects behind its grade in that role.</p>
  <h3>Wave length</h3><p>Short runs reward early damage and boss finishers. A 20-wave run gives more time for team effects and stacks. Infinite favors sustained damage, scaling and control. All waves balances these modes. We assume ¥1,000 to start and enough later income to finish upgrades.</p>
- <h3>Damage and support</h3><p>Compare a team slot at normal placement limits, without traits. We use each upgrade’s AoE shape and size without assuming a fixed enemy count. Full covers the unit’s range. Hit count splits the attack’s damage across its hits. Effects that specify each hit use that split. Attack counters advance once per attack. We weigh passive triggers, uptime, damage type and setup. Extra hits, chains and map-wide abilities matter separately. For one copy against one target, raw DPS is damage per attack divided by SPA. Animation length stays separate. The damage filter includes unlocked modes.</p>
+ <h3>Builds and placements</h3><p>Each unit uses the trait shown on its card, legal copies, grade 67 rolls and a role-specific curse. The sample curse has a 12% benefit and a 2% penalty. Actual rolls vary. Farms use Midas and skip rolls and curses. Feddy keeps base SPA for stun timing.</p>
+ <p>We consider packs of four and single bosses. We weigh how often passives activate, allow time to earn stacks and prioritize early coverage over total cost. The table shows direct DPS for one maxed copy before stacks and temporary effects. Open a unit for its combined output at the placement cap.</p>
  <p>Support grades weigh strength, reliability and coverage. Where a passive leaves its multiplier unclear, we explain the effect and leave it out of the numbers.</p>
- <h3>Trait choices</h3><p>Recommended traits and curses are optional builds. Ether projections use the full listed +85% on ticks. Our tests did not show that bonus, so use the listed alternative on units where Ether ranks first. With Origin, max Party Time gave about +22.5% damage and cut both tested upgrade costs by 30%. With Ultra Knight’s 25% aura, that gave Butcher about +53.1% damage overall. Only Dancing Girl rolls buff traits such as Origin and Cooldown III. Farms use their own trait pool. The Hype Squad bonus was also 50% higher with Origin on waves 1–7. In base and max Sandbox tests, Pop King (Thriller) gave Butcher the listed +30% damage and −10% SPA for about 10s after the last hit. At max, Tempo dropped three times on one Balloon. We recommend Haste III for more frequent attacks.</p></div>`
+ <h3>Placement and traits</h3><p>Raga keeps Meme God in crowded formations. Houselander and Butcher can justify giving Emperor its own lane, with at most three nearby allies. A fourth removes the proximity bonus. The table assumes the recommended positioning.</p>
+ <p>Ether’s listed +85% tick bonus did not appear in our tests. Overall uses Emperor for Butcher and Knight for Jogu and Doom as attackers. Peak keeps the full Ether projection. For support, a wider aura or faster attack can matter more than damage.</p></div>`
  if(key==='econ')html=farmComparison()
  if(isMG()&&key==='filters')html='<div class="field"><strong>Role</strong>'+select('mgFilter','Role',{'':'All attackers',...mgRoles},mgRole)+'</div>'+html
  if(isMG()&&key==='help'){titles.help='Meme God rankings';html=mgHelp()}
@@ -2184,10 +2193,10 @@ function searchResults(){
  const q=lower($('#query')?.value||'')
  $('#query')?.removeAttribute('aria-activedescendant')
  const matchingTitle=u=>q&&(u.passives.find(([title])=>lower(title).includes(q))?.[0]||(u.id===3&&['Haxor Panel 1337',...haxorCommands.map(([name])=>name)].find(name=>lower(name).includes(q))))
- const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):[...rankOrder(),byId(7)]).filter(u=>[u.short,u.name,u.element,...attackTypes(u),gameNames[u.id]||'',u.id===1?'Gojo':'',...((attacks[u.id]||[]).map(m=>m[1]+' '+m[2])),isPeak()&&u.id!==7?peakBuild(u).trait:u.trait,etherLeader(u.id)?currentTrait(u):'',u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q))||matchingTitle(u))
+ const results=dialogPage==='saved'?savedHere().map(byId):(isMG()?mgUnits:isCurses()?rankOrder().filter(hasCurse):[...rankOrder(),byId(7)]).filter(u=>[u.short,u.name,u.element,...attackTypes(u),gameNames[u.id]||'',u.id===1?'Gojo':'',...((attacks[u.id]||[]).map(m=>m[1]+' '+m[2])),isPeak()&&u.id!==7?peakBuild(u).trait:u.trait,usesOverall()&&u.id!==7?viewedBuild(u).trait:'',etherLeader(u.id)?currentTrait(u):'',u.rarity,...u.roles.map(r=>roles[r])].some(s=>lower(s).includes(q))||matchingTitle(u))
  $('#results').innerHTML=results.map(u=>{
    const title=matchingTitle(u)
-   return `<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${!isMG()&&etherLeader(u.id)&&(!isPeak()||peakBuild(u).trait==='Ether')?`Projected best · use ${currentTrait(u)} now`:title?escapeHTML(title):gameNames[u.id]||`${u.rarity} · ${u.element} · ${attackTypes(u).join(" / ")}`}</small></span>${u.id===7?'<small>Unreleased</small>':isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:u.trait)}</button>`
+   return `<button class="result" data-unit="${u.id}">${portrait(u)}<span><strong>${u.name}</strong><small>${!usesOverall()&&!isMG()&&etherLeader(u.id)&&(!isPeak()||peakBuild(u).trait==='Ether')?`Projected best · use ${currentTrait(u)} now`:title?escapeHTML(title):gameNames[u.id]||`${u.rarity} · ${u.element} · ${attackTypes(u).join(" / ")}`}</small></span>${u.id===7?'<small>Unreleased</small>':isMG()?'<span class="tiny t'+mgBoardGrade(u.id)+'">'+tierColors[mgBoardGrade(u.id)]+'</span>':traitTag(isPeak()?peakBuild(u).trait:usesOverall()?viewedBuild(u).trait:u.trait)}</button>`
  }).join('')||`<div class="empty">${dialogPage==='saved'?'Use the bookmark on a unit’s profile to save it here.':'No matching units.'}</div>`
 }
 function bookmark(){
@@ -2230,8 +2239,8 @@ function partyPrices(){
  <small>Each row shows one nearby Mr. B.E.S.T payout with and without Origin on Dancing Girl. The farm outside range always paid ¥250. Origin increased only the bonus by 50%, adding ¥1,975 over seven waves. Amplify projects to ¥600 extra on waves 1–2, then another ¥60 every two waves.</small></div>`
 }
 function standardReason(u,view){
- const current=page==='teams'&&modes.includes(strategy)?({29:'buff',23:'buff',3:'cc'})[u.id]:page==='teams'?strategy:page==='tiers'?role:''
- const r=u.farm&&page==='teams'?'farm':u.roles.includes(current)?current:u.farm?'farm':u.roles[0]
+ const r=viewedRole(u)
+ const preset=usesOverall()?overallBuild(u,r):null
  const ranks=[['all','All'],['15','15 waves'],['20','20 waves'],['inf','Infinite'],['peak','Peak']]
  const [,damage,spa]=u.rows.at(-1)
  const row=ranks.map(([key,label])=>`<div${view===key?' class="current"':''}><small>${label}</small>${peakTag(grade(u.id,r,key))}</div>`).join('')
@@ -2246,7 +2255,7 @@ function standardReason(u,view){
  ${u.id===6?partyPrices():''}
  ${[6,8,30].includes(u.id)?knightPartyTest():''}
  ${[5,30].includes(u.id)?earthAuraTest():''}
- ${r==='dps'?damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa}):''}`
+ ${r==='dps'?(preset?damageExample(u,computeBuild(preset).out,preset,true):damageExample(u,{damage,dps:damage/spa,slot:u.cap*damage/spa})):''}`
 }
 // Recorded values stay separate from the current build's calculated stats.
 const sandboxFindings={
@@ -2261,14 +2270,15 @@ function sandboxNote(u){
  return test?`<details class="sandboxNote"><summary>Sandbox test · ${test[0]} ${icon('down',18)}</summary><p>${test[1]}</p></details>`:''
 }
 // Isolated conditions for a single target. Never feed these back into raw DPS.
-function damageExample(u,s,b){
+function damageExample(u,s,b,overall=false){
  const {damage,dps,slot}=s
  const part=damage/(attacks[u.id]?.at(-1)[4]||1)
  const cap=s.cap??u.cap
  const effect=b?computeBuild(b).combat:combatDetail(u.id,'',{damage,dps,spa:damage/dps,cap})
  const line=(amount,label)=>`<p class="rankExample"><strong>${num(amount)}</strong> ${label}</p>`
  switch(u.id){
- case 1:return line(flashDamage(damage*1.1),'damage from a Red Black Flash, compared with '+num(flashDamage(damage))+' on Blue. Hollow Nuke at ten charges deals '+num(damage*5)+' per enemy using pre-mode damage.')
+ case 1:if(overall)return line(flashDamage(damage),'damage on a timed Red Black Flash. The displayed Red attack already includes its 10% bonus.')
+   return line(flashDamage(damage*1.1),'damage from a Red Black Flash, compared with '+num(flashDamage(damage))+' on Blue. Hollow Nuke at ten charges deals '+num(damage*5)+' per enemy using pre-mode damage.')
  case 3:return line(dps*misfortuneFactor(50),'direct DPS at 50 bonus stacks, excluding Slash and the nuke. The three hits split one attack. Before Enhance, each Slash tick deals 5% of the triggering hit.')
  case 8:return line(effect.slot,'DPS with five Slash ticks per attack across '+cap+' placement'+(cap===1?'':'s')+'. Each full attack deals '+(b?.trait==='Ether'?'4.2375':'2.75')+'× direct damage before Rupture.')
  case 9:return line(dps*3,'basic DPS per copy against a boss at 25% HP, before resistance.')
@@ -2281,9 +2291,10 @@ function damageExample(u,s,b){
    return `<tr><td>${num(a)}</td><td>${num(n)}</td><td>${num(n*2)}</td></tr>`
   }).join('')
   return `<div class="aura"><table aria-label="Estimated Speed DPS"><thead><tr><th>Aura</th><th>DPS</th><th>Rage DPS</th></tr></thead><tbody>${rows}</tbody></table>
-  <small>${b?'Peak build':'No traits or rolls'} · Sandbox stats fit +1% of base damage per 10 Aura. SPA falls to half by 1,000. Range stays fixed. Rage doubles damage for 15s. Figures above 1,000 are projections. Reaching a cap of 2,000 takes 20 resets.</small></div>`
+  <small>${overall?'Overall build':b?'Peak build':'No traits or rolls'} · Sandbox stats fit +1% of base damage per 10 Aura. SPA falls to half by 1,000. Range stays fixed. Rage doubles damage for 15s. Figures above 1,000 are projections. Reaching a cap of 2,000 takes 20 resets.</small></div>`
  }
- case 16:return line(slot*1.65*1.18,'estimated DPS with two Playful Cloud copies. This assumes a 30% roll per hit and both ticks landing (+18%). The three-attack sample averaged +17.1%.')
+ case 16:if(overall)return line(slot,'direct DPS with both Knights using Inverted Spear. Playful Cloud adds Slash but loses full-area true damage.')
+   return line(slot*1.65*1.18,'estimated DPS with two Playful Cloud copies. This assumes a 30% roll per hit and both ticks landing (+18%). The three-attack sample averaged +17.1%.')
  case 18:return line(kidAttack(damage,1).bonus,'estimated extra true damage on attack 7 with one stack and no nearby allies. At base, attacks 7 and 8 each showed one bonus worth 67% of the full attack. This projects the same effect at max upgrade.')
  case 20:return line(effect.hotDps,'DPS per copy with all five Green Flames ticks inside Heat Aura, up from '+num(effect.dps)+' outside. The aura doubles ticks only.')
  case 23:return line(part*.33,'extra magical damage one second after one of the six hits, before Brotherhood.')
@@ -2312,18 +2323,19 @@ function unitPanel(id){
  const scores=u.roles.map(k=>`<span><span class="tiny t${tierColors.indexOf(grade(id,k,viewing))}">${grade(id,k,viewing)}</span>${roles[k]}</span>`).join('')
  let cost=0
  detail.innerHTML=isPeak()?peakPanel(u):isMG()?mgPanel(u):`<div class="dialogHead"><span class="dim">Unit details</span><div><button class="square" id="favorite" data-fav></button>${btnClose}</div></div>
- <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${attackTypes(u).join(" / ")} · ${u.element} · Max ${u.cap} placed</div></div></div>
+ <div class="unitHeader">${portrait(u)}<div><div class="eyebrow ${u.rarity}">${u.rarity}</div><h2 id="unit-title">${u.name}</h2><div class="dim">${attackTypes(u).join(" / ")} · ${u.element} · Base limit ${u.cap}</div></div></div>
  <div class="scores">${scores}<small>${waves[viewing]}</small></div>
- <div class="figures">${[[u.farm?'Max ¥ / wave':'Max raw DPS',u.farm?yen(final[1]):dps(final)],['Placement',yen(rows[0][0])],['Max cost',yen(u.full)],['Max-upgrade range',final[3]??'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ ${usesOverall()?overallSummary(u,viewedRole(u)):`<div class="figures">${[[u.farm?'Max ¥ / wave':'Max raw DPS',u.farm?yen(final[1]):dps(final)],['Placement',yen(rows[0][0])],['Max cost',yen(u.full)],['Max-upgrade range',final[3]??'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
  ${isCurses()?cursePanel(u):''}
  ${standardReason(u,viewing)}
+ ${usesOverall()&&viewedRole(u)==='dps'?traitTradeoff(u,viewedBuild(u)):''}
  ${sandboxNote(u)}
  ${attackProfile(u)}
- ${haxorPanel(u,final[1])}
- <h3>Best traits</h3><div class="traitDetails">${[u.trait,u.alt].map((n,i)=>`<div><small>${etherLeader(u.id)?(i?'Equip now':'Projected best'):(i?'Alternative':'Top pick')}</small>${traitTag(n)}<p>${traitMap[n].desc}</p></div>`).join('')}</div>
- <p>${u.why}</p>${isCurses()?'':cursePanel(u)}
+ ${haxorPanel(u,usesOverall()?computeBuild(viewedBuild(u)).out.damage:final[1])}
+ <h3>${usesOverall()?'General trait options · all roles':'Best traits'}</h3><div class="traitDetails">${[u.trait,u.alt].map((n,i)=>`<div><small>${etherLeader(u.id)?(i?'Equip now':'Projected best'):(i?'Alternative':'Top pick')}</small>${traitTag(n)}<p>${traitMap[n].desc}</p></div>`).join('')}</div>
+ <p>${u.why}</p>${isCurses()||usesOverall()?'':cursePanel(u)}
  ${passiveList(u)}
- <details><summary>Upgrade stats · Lv 50 ${icon('down',18)}</summary>
+ <details><summary>Upgrade stats · Lv 50 · Base values ${icon('down',18)}</summary>
  <div class="overflow"><table><thead><tr><th>Level</th><th>Cost</th><th>Total</th>${u.farm?'<th>¥ / wave</th>':'<th>DMG</th><th>SPA</th><th>Range</th><th>DPS</th>'}</tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${i?'U'+i:'Base'}</td><td>${yen(r[0])}</td><td>${yen(cost+=r[0])}</td>${u.farm?`<td>${yen(r[1])}</td>`:`<td>${num(r[1])}</td><td>${r[2]||'—'}</td><td>${r[3]}</td><td>${dps(r)}</td>`}</tr>`).join('')}</tbody></table></div></details>
  <small class="qualifier">${u.farm?'Base Yen before challenges, traits and other bonuses.':'Raw DPS is per placement, before passives, traits and curses. SPA is seconds per attack.'}</small>`
@@ -2333,7 +2345,10 @@ function unitPanel(id){
  detail.scrollTop=0
 }
 async function copyTeam(b){
- const message=`Meme Defense · ${teamName(strategy)} · ${strategies[strategy].title}\n`+teamIds(strategy,farm).map(id=>byId(id).name+' — '+currentTrait(byId(id))+(etherLeader(id)?' for now (Ether projected)':'')).join('\n')
+ const message=`Meme Defense · ${teamName(strategy)} · ${strategies[strategy].title}\n`+teamIds(strategy,farm).map(id=>{
+  const u=byId(id),b=lineupBuild(u)
+  return u.name+' — '+kitText(b)+' · '+computeBuild(b).out.cap+'×'
+ }).join('\n')
  try{await navigator.clipboard.writeText(message)}
  catch{
    const el=document.createElement('textarea')
@@ -3411,7 +3426,7 @@ function bGo(id){
  const params=new URLSearchParams()
  if(isMG())params.set('trait','Meme God')
  else if(etherLeader(id))params.set('trait',byId(id).trait)
- const next=isPeak()?peakBuild(byId(id)):buildFromParams(id,params)
+ const next=isPeak()?peakBuild(byId(id)):usesOverall()?viewedBuild(byId(id)):buildFromParams(id,params)
  if(isCurses()&&hasCurse(byId(id))){
    const [gain,cost]=bPair(byId(id))
    next.curse={gain,cost,bonus:10,loss:2}
@@ -3638,7 +3653,7 @@ function peakBuild(u,r=role){
  return buildFromParams(u.id,new URLSearchParams({trait,n:trait==='Knight'?2:trait==='Financier'?5:0,damage:22,spa:-12,range:12,gain}))
 }
 function peakSwitch(){
- return `<div class="peakSwitch" role="group" aria-label="Ranking criteria"><button data-ranking="standard" aria-pressed="${!isPeak()}">Standard</button><button data-ranking="peak" aria-pressed="${isPeak()}">${icon('trophy',17)}Peak potential</button></div>`
+ return `<div class="peakSwitch" role="group" aria-label="Ranking criteria"><button data-ranking="standard" aria-pressed="${!isPeak()}">Overall</button><button data-ranking="peak" aria-pressed="${isPeak()}">${icon('trophy',17)}Peak potential</button></div>`
 }
 function switchRank(which){
  if(isPeak()===(which==='peak'))return
@@ -3663,7 +3678,7 @@ function peakSidebar(){
  ${ids.map(id=>`<button data-unit="${id}">${portrait(byId(id))}${byId(id).short}<span>${peakTag(grade(id,role,'all'))}${icon('arrow',15)}${peakTag(grade(id,role,'peak'))}</span></button>`).join('')}</section>`:''}`
 }
 function peakHelp(){
- return `<div class="explain"><p>Peak potential ranks a unit’s strongest contribution in one team slot. Standard weighs how reliably you get that value over a run.</p>
+ return `<div class="explain"><p>Peak potential ranks a unit’s strongest contribution in one team slot. Overall weighs how reliably you get that value over a run.</p>
  <h3>What counts</h3><p>Start from the max upgrade and the placement limit after the chosen trait. Allow full stacks, favorable stages, compatible allies and well-timed abilities. Each weapon, form or random outcome gets its own window. Peak ignores price and setup time.</p>
  <h3>What the numbers mean</h3><p>Peak considers Ether with its listed DoT bonus. Where it would lead, the unit panel compares that projection with today’s recommended build. Builds use the strongest grade 67 rolls for available stats and a recommended trait for this role. The example curse trades a 2% penalty for a 12% benefit. Its actual limits are unconfirmed. Adjust the roll in Builder. Farms skip curses and stat rolls.</p>
  <p>Tables and comparisons show build stats before unit passives, damage over time and teammate effects. The tiers account for those effects separately, so a bigger DPS number can still rank lower.</p>
@@ -3708,9 +3723,121 @@ function peakPanel(u){
 }
 
 ;
+// Overall grades model one slot in a regular run. Use the same setup for the
+// board, comparisons, team plan, profile and "Build" link. Peak has its own presets.
+const isOverall=()=>page==='tiers'&&!isPeak()
+const usesOverall=()=>isOverall()||page==='teams'
+function overallRole(u,r=role){
+ return u.roles.includes(r)?r:u.farm?'farm':u.roles[0]
+}
+function teamRole(u,plan=strategy){
+ if(u.farm)return 'farm'
+ if(plan==='burn')return ({29:'buff',3:'cc',6:'buff'})[u.id]||'dps'
+ if(modes.includes(plan))return ({29:'buff',6:'buff'})[u.id]||'dps'
+ return overallRole(u,plan)
+}
+const viewedRole=u=>page==='teams'?teamRole(u):overallRole(u,page==='tiers'?role:'')
+function overallTrait(u,r=role){
+ r=overallRole(u,r)
+ if(u.farm)return 'Midas'
+ if(r==='buff'&&[22,23,25,30].includes(u.id))return 'Bullseye'
+ if(r==='debuff'&&u.id===20)return 'Bullseye'
+ if(r==='debuff'&&u.id===32)return 'Haste III'
+ if(r==='cc'&&[3,10].includes(u.id))return 'Bullseye'
+ if(r==='cc'&&[30,32].includes(u.id))return 'Haste III'
+ if(r==='dps'&&[5,21,22,33,34,35].includes(u.id))return 'Knight'
+ if(r==='dps'&&u.id===29)return 'Meme God'
+ return currentTrait(u)
+}
+function overallBuild(u,r=role,step=u.rows.length-1){
+ r=overallRole(u,r)
+ const trait=overallTrait(u,r)
+ const params=new URLSearchParams({trait,up:step})
+ if(!u.farm){
+  // Feddy's stun has a five-second lockout. Keep the matching base interval.
+  const sync=u.id===34&&r==='cc'
+  params.set('damage',22)
+  params.set('spa',sync?0:-12)
+  params.set('range',12)
+  let [gain,cost]=bPair(u)
+  if(trait==='Bullseye'&&r!=='dps')[gain,cost]=['range','damage']
+  if(r==='dps'&&[5,21,22,29,33,34,35,36].includes(u.id))[gain,cost]=['spa','range']
+  if(gain)params.set('gain',[gain,cost,12,2].join(','))
+  if(u.id===1)params.set('form','Red')
+  if(u.id===16)params.set('form','Inverted Spear')
+ }
+ return buildFromParams(u.id,params)
+}
+const viewedBuild=(u,step)=>overallBuild(u,viewedRole(u),step)
+function buildPair(b){
+ const c=b.curse
+ return c?`<span class="cursePair">${curseTag(c.gain,true)}${curseTag(c.cost,false)}</span>`:''
+}
+function kitText(b){
+ const c=b.curse
+ return b.trait+(b.form?' · '+b.form:'')+(c?' · '+curseStats[c.gain].bonus+' / '+curseStats[c.cost].cost:'')
+}
+const overallNotes={
+ 1:'Red keeps its damage bonus on Black Flash. Manual casts are extra burst, and Domain pauses his attacks.',
+ 3:'Assists build Misfortune without taking the finishing blow. Full coverage and repeated stuns stay useful even after he spends the balance.',
+ 8:'Give Emperor a lane with at most three other units nearby. If that is impractical, use Knight on two copies. Each can keep its own Slash active.',
+ 9:'Emperor doubles both trait bonuses here. U4 gives more sustained fire. Take U5 for abilities and the boss finish. Crowding him can cost about 70% of direct DPS.',
+ 10:'Give him early kills. A shared lane slows Devour, and only enemies within eight studs take orbit damage.',
+ 12:'Meme God keeps the full bonus in a crowded lane. Emperor can beat it with three or fewer neighbors. Wave damage builds reliably, while Spin depends on the enemies or Doom.',
+ 14:'His damage needs finishing blows. Longer runs reward that investment, but teammates can take kills and gaps drain Aura.',
+ 16:'Knight keeps two copies. Inverted Spear gives reliable full-area true damage. Switch to Playful Cloud when both copies can focus a tough enemy.',
+ 18:'The long interval delays the sixth and seventh attacks. Extra true damage helps in long fights, but a full circle of idle allies is situational.',
+ 20:'Knight keeps two independent burns. Fast enemies can leave before all five ticks land, and doubling the burn takes a second slot for Jogu.',
+ 23:'Two Knights in mutual range keep Brotherhood active on both. The ranking allows for ordinary Black Flash chances.',
+ 25:'Two Knights can cover the lane. Burn and explosions reward tight waves, but isolated bosses provide no chain kills.',
+ 27:'The boss bonus works without sleep. Six quiet seconds for the stronger opener are less common in continuous waves.',
+ 29:'Meme God helps his slow attacks hit harder. As a buffer, use Haste III instead to tag enemies for Tempo.',
+ 32:'Five skeletons improve damage and attack frequency. Their own hits depend on positioning, so the table counts only her attacks.'
+}
+function overallSummary(u,r){
+ const b=overallBuild(u,r),s=computeBuild(b).out
+ const stats=u.farm?[['Per wave',yen(s.income)],['All copies',yen(s.allIncome)]]:bAttack(u)?
+  [['DPS per copy',num(s.dps)],s.cap>1?['DPS at cap',num(s.slot)]:['Damage',num(s.damage)],['SPA',bFmt(s.spa,3)+'s'],['Range',bFmt(s.range,2)]]:
+  [['Range',mgNum(s.range)],['Party Time','+22.5%'],['Upgrade savings','30%']]
+ const explain=b.trait==='Emperor'?' Assumes 0–3 nearby allies and range below 35.':b.trait==='Knight'?' No extra Knight range assumed.':''
+ const rolls=u.farm?'Midas income before refunds or challenges.':(bAttack(u)?'+22% damage, '+(b.rolls.spa.value?'−12% SPA':'base SPA')+', ':'')+'+12% range. Sample curse · 12% gain, 2% penalty.'+explain
+ return `<h3>Overall · ${roles[r]} build</h3>
+ <div class="peakLoad">${traitTag(b.trait)}<small>${s.cap} ${s.cap===1?'copy':'copies'}${b.form?' · '+b.form:''}</small>${buildPair(b)}</div>
+ <p class="peakHint">Lv 50 · Max upgrade. ${rolls}</p>
+ <div class="figures">${stats.map(([key,v])=>`<div><small>${key}</small><b>${v}</b></div>`).join('')}</div>
+ ${bAttack(u)?'<p class="peakHint">Direct DPS before temporary bonuses, passive stacks and damage over time.</p>':''}
+ ${r==='dps'&&overallNotes[u.id]?'<p class="tip">'+overallNotes[u.id]+'</p>':''}`
+}
+function lineupBuild(u,plan=strategy){
+ return overallBuild(u,teamRole(u,plan))
+}
+function traitTradeoff(u,b){
+ const scenarios=[['Meme God',0],['Emperor',3],['Emperor',4]]
+ if(u.cap>1)scenarios.push(['Knight',0])
+ const rows=scenarios.map(([trait,condition])=>{
+   const s=computeBuild({...b,trait,condition}).out
+   const label=trait==='Emperor'?trait+(condition===3?' · 0–3':' · 4+'):trait
+   return `<tr><td>${label}</td><td>${s.cap}</td><td>${bFmt(s.range,1)}</td><td>${num(s.slot)}</td></tr>`
+ }).join('')
+ // Use the same trait formula as the calculator. Vary only range and proximity.
+ const ratio=(preRange,n)=>{
+   const effect=traitEffects({...b,trait:'Emperor',condition:n},preRange)
+   return (bPercent(effect.damage)/bPercent(effect.spa))/(mgEffects.damage/mgEffects.spa)
+ }
+ const relative=(preRange,n)=>bSign((ratio(preRange,n)-1)*100)
+ const cutoff=`<strong>Does Emperor need both bonuses?</strong>
+ <table aria-label="Emperor direct DPS relative to Meme God"><thead><tr><th>Others nearby</th><th>Below 35</th><th>35 or more</th></tr></thead>
+ <tbody>${[3,4].map(n=>`<tr><td>${n===3?'0–3':'4+'}</td><td>${relative(30,n)}</td><td>${relative(40,n)}</td></tr>`).join('')}</tbody></table>
+ <small>Percent change in Emperor DPS compared with Meme God. Use Emperor’s final range. ${u.id===9?'Houselander doubles Emperor’s damage and SPA bonuses.':'With up to three other units nearby, Emperor wins even at 35+ range. With four or more, Meme God wins.'} Values at 35+ are projections from the trait description.</small>`
+ return `<details class="tradeoff"><summary>Emperor vs. Meme God${u.cap>1?' vs. Knight':''} ${icon('down',18)}</summary>
+ <div class="aura"><table aria-label="Direct DPS with all legal copies"><thead><tr><th>Trait</th><th>Copies</th><th>Range</th><th>DPS</th></tr></thead><tbody>${rows}</tbody></table>
+ <small>Same rolls, curse and attack mode. DPS includes all legal copies on one target. Excludes ticks, buffs, extra Knight range and Meme God’s unspecified passive.</small>${cutoff}</div></details>`
+}
+
+;
 // The comparison uses the same upgrade rows and trait math as the board.
 function openCompare(firstId) {
-  const boosted = isMG(), peak=isPeak()
+  const boosted = isMG(), peak=isPeak(), overall=usesOverall()
   const pool = [...(boosted ? mgUnits : isCurses() ? curseUnits : liveRoster)].sort((a,b)=>a.name.localeCompare(b.name, 'en', {numeric:true}))
   const canPick = id=>pool.some(u=>u.id===id)
   const seen = Array.from(document.querySelectorAll('#content [data-unit]:not(.mini)'), el=>+el.dataset.unit).filter(canPick)
@@ -3744,7 +3871,7 @@ function openCompare(firstId) {
       <span class="vs-emblem" aria-hidden="true">vs</span>
     </div>
     <div class="vs-tools">
-      <strong>${boosted ? traitTag('Meme God') : 'Normal stats'}</strong>
+      <strong>${boosted ? traitTag('Meme God') : overall?'Overall builds':'Normal stats'}</strong>
       <div role="group" aria-label="Upgrade level" class="vs-tabs">
         <button type="button" data-vs-stage="base" aria-pressed="false">Base</button>
         <button type="button" data-vs-stage="max" aria-pressed="true">Max</button>
@@ -3757,8 +3884,8 @@ function openCompare(firstId) {
   document.body.append(box)
 
   function readUnit(u) {
-    if(peak){
-      const build=computeBuild(peakBuild(u)),s=build.out
+    if(peak||overall){
+      const build=computeBuild(peak?peakBuild(u):viewedBuild(u,maxed?u.rows.length-1:0)),s=build.out
       const withTicks=build.b.trait==='Ether'?fullTickDps(build):null
       return {withTicks,cap:s.cap,cost:s.total,fullCost:s.cap*s.total,range:s.range||null,dps:s.dps||null,allDps:s.slot||null,hit:s.damage||null,spa:s.spa||null,income:s.income||null,allIncome:s.allIncome||null}
     }
@@ -3813,24 +3940,24 @@ function openCompare(firstId) {
       ${metric('cost',maxed?'Max cost':'Place cost',yen,true)}
       ${metric('cap','Placements')}
       ${multi?metric('allDps','DPS · all copies')+metric('withTicks','DPS with ticks · all copies')+metric('allIncome','¥/wave · all copies',yen)+metric('fullCost','Cost · all copies',yen,true):''}
-      ${boosted?'':`<div class="vs-line vs-traits">${traitTag(peak?peakBuild(pair[0]).trait:pair[0].trait)}<span>Best trait</span>${traitTag(peak?peakBuild(pair[1]).trait:pair[1].trait)}</div>`}`
-    const projected=u=>!boosted&&(peak?peakBuild(u).trait:u.trait)==='Ether'
+      ${boosted?'':`<div class="vs-line vs-traits">${traitTag(peak?peakBuild(pair[0]).trait:overall?viewedBuild(pair[0]).trait:pair[0].trait)}<span>${overall?'Equipped':'Best trait'}</span>${traitTag(peak?peakBuild(pair[1]).trait:overall?viewedBuild(pair[1]).trait:pair[1].trait)}</div>`}`
+    const projected=u=>!overall&&!boosted&&(peak?peakBuild(u).trait:u.trait)==='Ether'
     if(pair.some(projected)){
       const now=u=>projected(u)?traitTag(currentTrait(u)):'<span>—</span>'
       box.querySelector('.vs-stats').insertAdjacentHTML('beforeend',`<div class="vs-line vs-traits">${now(pair[0])}<span>Equip now</span>${now(pair[1])}</div>`)
     }
     if(pair.some(hasCurse)){
-      const side=u=>(peak?peakPair(u):cursePair(u))||'<span aria-label="Not applicable">—</span>'
+      const side=u=>(peak?peakPair(u):overall?buildPair(viewedBuild(u)):cursePair(u))||'<span aria-label="Not applicable">—</span>'
       box.querySelector('.vs-stats').insertAdjacentHTML('beforeend',`<div class="vs-line vs-curses">${side(pair[0])}<span>Curse</span>${side(pair[1])}</div>`)
     }
     box.querySelector('.vs-note').textContent =
       `Per copy${multi?' unless marked “all copies”':''}. ` +
-      (peak?'Includes recommended traits and applicable grade 67 rolls and example curses. Farm income uses wave five. Tiers also consider passive effects.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
+      (overall?'Includes the equipped trait, rolls and sample curse where applicable. Direct DPS excludes stacks, ticks and temporary buffs.'+(maxed?' Red and Inverted Spear are selected where available.':''):peak?'Includes recommended traits and applicable grade 67 rolls and example curses. Farm income uses wave five. Tiers also consider passive effects.':boosted?'Includes the listed Meme God bonuses. Excludes passives and curses.':
         (farms?'Lv 50 unit stats':'Lv 50 combat units')+(pair.some(hasCurse)?'. Excludes traits, curses and passives.':'. Excludes traits and passives.')) + (pair.some(projected)?' Ether assumes +85% damage over time. Our tests didn’t show the bonus.':'')
     const context=pair.map((u,i)=>{
       const {hit,dps}=stats[i]
       switch(u.id){
-        case 1:return maxed?'Red Black Flash deals '+num(flashDamage(hit*1.1))+' per cast.':'Black Flash deals '+num(flashDamage(hit))+' per cast.'
+        case 1:return maxed?'Red Black Flash deals '+num(flashDamage(overall?hit:hit*1.1))+' per cast.':'Black Flash deals '+num(flashDamage(hit))+' per cast.'
         case 10:return 'At 100 stacks, Banned adds 35% to direct damage and raises the orbit to 8,775 DPS within eight studs.'
         case 12:return 'Eight Spin stacks give '+num(dps*1.3/.84)+' DPS before wave bonuses.'
         case 20:return 'Mana Fissure kills help Raga build Spin.'
@@ -3894,7 +4021,7 @@ async function makeTierPoster(){
  if(!rows.length)throw Error('No visible units')
  const peak=isPeak(),rankRole=role,mg=isMG(),dps=mg||role==='dps',income=!mg&&role==='farm'
  const count=rows.reduce((sum,row)=>sum+row.cards.length,0)
- const title=(mg?'Meme God':roles[role])+' tier list'
+ const title=(mg?'Meme God':(peak?'':'Overall ')+roles[role])+' tier list'
  const meta=waves[mg?mgMode:mode]+'   ·   '+count+(count===1?' unit':' units')
  const filters=[mg&&mgRole&&roles[mgRole],rarity,damage,onlySaved&&'Saved units'].filter(Boolean).join('   ·   ')
  const logo=document.querySelector('.logo img')
@@ -3904,7 +4031,7 @@ async function makeTierPoster(){
  const pitch=cols===2?286:cols===3?244:214,size=pitch-40
  const pad=42,badge=cols<4?112:132,gap=16
  const w=pad*2+badge+24+cols*pitch
- const top=202+(filters?43:0),box=size+(peak||dps||income?112:81)
+ const top=202+(filters?43:0),box=size+112
  const h=top+rows.length*(box+gap)+76
  const canvas=document.createElement('canvas')
  canvas.width=w;canvas.height=h
@@ -3965,6 +4092,7 @@ async function makeTierPoster(){
  }
  function stat(unit){
    if(peak)return peakBuild(unit,rankRole).trait
+   if(!mg)return overallTrait(unit,rankRole)
    const last=unit.rows.at(-1)
    if(income)return yen(last[1])+' / wave'
    if(dps)return num(mg?mgStats(unit).dps:last[1]/last[2])+' DPS'
@@ -4001,7 +4129,7 @@ async function makeTierPoster(){
      }
    })
  })
- const note=peak?(rankRole==='dps'?'Ether assumes +85% DoT':'Peak builds with active passives'):dps?'Raw DPS at max upgrade':income?'Base income at max upgrade':'Unofficial unit rankings'
+ const note=peak?(rankRole==='dps'?'Ether assumes +85% DoT':'Peak builds with active passives'):!mg?'Overall · Recommended traits':dps?'Raw DPS at max upgrade':income?'Base income at max upgrade':'Unofficial unit rankings'
  label(note,pad,h-39,21,muted,w*.385,'left',500)
  label('omgitsdamon.github.io/meme-defense/',w-pad,h-39,21,accent,w*.49,'right',500)
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG export failed')),'image/png'))
@@ -4070,9 +4198,9 @@ function statTable(units,mg){
  const asc=sortKey===key?sortAsc:!mg
  const rows=units.map((u,index)=>{
    const last=u.rows.at(-1),s=mgStats(u)
-   if(isPeak()){
-     const {out}=computeBuild(peakBuild(u))
-     return {u,index,name:u.name,rank:peakRanks[role].findIndex(g=>g.includes(u.id)),dps:out.dps||null,place:out.place,cost:out.total,spa:out.spa||null,reach:out.range||null,cap:out.cap,income:out.income}
+   if(!mg){
+     const {out}=computeBuild(isPeak()?peakBuild(u):overallBuild(u))
+     return {u,index,name:u.name,rank:grades(role,mode).findIndex(g=>g.includes(u.id)),dps:out.dps||null,place:out.place,cost:out.total,spa:out.spa||null,reach:out.range||null,cap:out.cap,income:out.income}
    }
    return {u,index,name:u.name,rank:mg?mgBoardGrade(u.id):grades(role,mode).findIndex(g=>g.includes(u.id)),base:s.baseDps,boost:s.dps,gain:s.baseDps?mgEffects.damage/mgEffects.spa/u.cap:null,
    dps:!u.farm&&last[2]?last[1]/last[2]:null,place:u.rows[0][0],cost:u.full,spa:last[2]||null,reach:last[3]||null,cap:u.cap,income:last[1]}
@@ -4085,13 +4213,13 @@ function statTable(units,mg){
  const head=cols.map(k=>`<button data-sort="${k}" class="c-${k}" aria-label="Sort by ${sortNames[k]}${k===key?(asc?', ascending':', descending'):''}" aria-pressed="${k===key}">${sortNames[k]}${icon(k===key?(asc?'up':'down'):'sort',14)}</button>`).join('')
  const cell=(r,k)=>{
    const u=r.u,v=r[k]
-   if(k==='name')return `<span class="unitName c-name">${portrait(u)}<span>${u.name}<small>${mg?'Max '+u.cap+' → 1':isPeak()?peakBuild(u).trait:u.element+' · '+attackTypes(u).join(' / ')}</small></span></span>`
+   if(k==='name')return `<span class="unitName c-name">${portrait(u)}<span>${u.name}<small>${mg?'Max '+u.cap+' → 1':isPeak()?peakBuild(u).trait:overallTrait(u)}</small></span></span>`
    if(k==='rank')return `<span class="c-rank"><span class="tiny t${v}">${tierColors[v]}</span></span>`
    const value=v==null?'—':k==='gain'?v.toFixed(2)+'×':k==='cost'||k==='income'||k==='place'?yen(v):k==='spa'?mgNum(v)+'s':k==='reach'?mgNum(v):num(v)
    return `<span class="c-${k}">${value}</span>`
  }
  return `<div class="statsWrap ${mg?'mg-table':'normalStats'} ${farming?'farmStats':''}"><div class="statLine statHead">${head}</div>${rows.map(r=>`<button data-unit="${r.u.id}" class="statLine ${mg?'mg-row':''}">${cols.map(k=>cell(r,k)).join('')}</button>`).join('')}</div>
- ${mg?'':`<p class="statsNote">${isPeak()?farming?'Financier income per copy on wave five, before farm passives.':'Per copy before passives and damage over time. '+(role==='dps'?'Ether assumes +85% DoT. Open a unit for its current alternative.':'Open a unit for its peak conditions.'):farming?'Income per maxed farm before passive payouts.':'Max-upgrade raw DPS per placement before passives and traits. SPA is seconds per attack.'}</p>`}`
+ ${mg?'':`<p class="statsNote">${isPeak()?farming?'Financier income per copy on wave five, before farm passives.':'Per copy before passives and damage over time. '+(role==='dps'?'Ether assumes +85% DoT. Open a unit for its current alternative.':'Open a unit for its peak conditions.'):farming?'Midas income per copy before refunds and challenges.':'Overall builds at max upgrade. DPS is per copy before stacks, ticks and temporary buffs. Gowjo uses Red and Toju uses Inverted Spear.'}</p>`}`
 }
 function animateIn(node,from,ms=200){
  if(node&&!reduceMotion.matches&&node.animate)node.animate([from,{transform:'none',opacity:1}],{duration:ms,easing:'cubic-bezier(.17,.74,.24,1)'})
@@ -4190,7 +4318,7 @@ async function shareView(){
  clearPoster()
  const job=posterJob
  const canSave=!!$('#rows .tier')
- const label=page==='builder'?[byId(build.id).name,'Lv '+build.level,build.step?'Upgrade '+build.step:'Base',build.form,build.trait,bPassiveLabel(build)].filter(Boolean).join(' · '):isCurses()?['Curse guide',curseStats[curseFocus]?.bonus,roles[curseRole]].filter(Boolean).join(' · '):page==='teams'?(teamName(strategy))+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
+ const label=page==='builder'?[byId(build.id).name,'Lv '+build.level,build.step?'Upgrade '+build.step:'Base',build.form,build.trait,bPassiveLabel(build)].filter(Boolean).join(' · '):isCurses()?['Curse guide',curseStats[curseFocus]?.bonus,roles[curseRole]].filter(Boolean).join(' · '):page==='teams'?(teamName(strategy))+' · '+(farm===2?'2 farms':'1 farm'):page==='traits'?(traitTab==='library'?'Trait library':'Best traits'): [isMG()?'Meme God':(isOverall()?'Overall · ':'')+roles[role],isMG()&&mgView==='dps'?'Raw DPS':waves[isMG()?mgMode:mode]].join(' · ')
  shareURL=publicLink()
  modal.className='shareDialog'
  dialogPage='share'
